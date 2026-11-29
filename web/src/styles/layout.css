@@ -572,13 +572,6 @@
 .gym-hero h1 em {
   font-style: normal;
   color: var(--panel-accent);
-  font-family: var(--font-name-script);
-  font-size: 0.85em;
-  font-weight: 400;
-  letter-spacing: 0;
-  text-transform: none;
-  /* The script has one weight; a hairline stroke in the text's own colour gives it a little more body. */
-  -webkit-text-stroke: 0.4px currentColor;
 }
 .gym-hero__gym {
   margin-top: var(--space-2);
