@@ -9,7 +9,9 @@ import { BrandMark } from "../ui/Brand.tsx";
 import { Button, IconButton } from "../ui/Button.tsx";
 import { Avatar } from "../ui/Feedback.tsx";
 import { MadeBy } from "../ui/MadeBy.tsx";
+import { ScreenTop } from "./ScreenTop.tsx";
 import { Sheet } from "../ui/Sheet.tsx";
+import { ThemeCycleButton, ThemePicker } from "../ui/ThemePicker.tsx";
 
 /** Phones show this many places as tabs, then the Account tab. */
 const MAX_PLACE_TABS = 3;
@@ -38,7 +40,6 @@ function usePlaces(): Place[] {
 
 interface NarrowLayoutProps {
   title: string;
-  subtitle?: string;
   children: ReactNode;
   actions?: ReactNode;
   wide?: boolean;
@@ -46,7 +47,7 @@ interface NarrowLayoutProps {
   hero?: ReactNode;
 }
 
-export function NarrowLayout({ title, subtitle, children, actions, wide, hero }: NarrowLayoutProps) {
+export function NarrowLayout({ title, children, actions, wide, hero }: NarrowLayoutProps) {
   const { session, signOut } = useSession();
   const path = usePath();
   const places = usePlaces();
@@ -84,22 +85,15 @@ export function NarrowLayout({ title, subtitle, children, actions, wide, hero }:
                 {user.email}
               </div>
             </div>
+            <ThemeCycleButton />
             <IconButton label="Sign out" icon={<PiSignOutBold />} onClick={leave} />
           </div>
         </aside>
       )}
 
       <div className="shell__main">
-        {!hero && (
-          <header className={user ? "topbar topbar--mobile" : "topbar"}>
-            <BrandMark size={32} />
-            <span className="topbar__center">
-              <span className="topbar__title">{title}</span>
-              {subtitle && <span className="topbar__sub">{subtitle}</span>}
-            </span>
-          </header>
-        )}
         <div className={user ? "shell__scroll" : "shell__scroll shell__scroll--plain"}>
+          {!hero && <ScreenTop name={title} always={!user} />}
           {hero}
           <main className={wide ? "narrow__body narrow__body--wide" : "narrow__body"}>
             {actions && <div className="narrow__tools">{actions}</div>}
@@ -141,6 +135,7 @@ export function NarrowLayout({ title, subtitle, children, actions, wide, hero }:
                 </span>
               </Link>
             ))}
+            <ThemePicker />
             <Button variant="danger-ghost" block icon={<PiSignOutBold />} onClick={leave}>
               Sign out
             </Button>

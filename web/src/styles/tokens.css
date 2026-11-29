@@ -1,6 +1,7 @@
 /* Design tokens. Components use only these variables, never raw colours.
  * Look: bold fitness (Cult.fit-like energy) on a light theme. Near-black ink, one blue accent,
- * black pill buttons, condensed extra-bold headings. Always light, whatever the phone's setting. */
+ * black pill buttons, condensed extra-bold headings. Light by default; [data-theme="dark"] on <html> (see lib/theme.ts)
+ * swaps the surfaces, text and status colours below. */
 :root {
   color-scheme: light;
   --font-sans: "Archivo Variable", "Archivo", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -63,6 +64,16 @@
   --warning-soft: #fff1dc;
   --danger: #c0271d;
   --danger-soft: #fde9e7;
+  /* A danger colour to fill a button or badge behind white text. */
+  --danger-fill: #c0271d;
+  /* The Axiom Labs mark's five shades. */
+  --axiom-1: #aeb5c0;
+  --axiom-2: #263244;
+  --axiom-3: #596374;
+  --axiom-4: #111a28;
+  --axiom-5: #394455;
+  /* The dark QR poster card: dark in both themes. */
+  --poster-bg: #0e0e10;
   --neutral-soft: #efefeb;
 
   --overlay: rgba(14, 14, 16, 0.5);
@@ -108,3 +119,57 @@
 }
 
 
+
+/* Dark theme: only the colours that depend on the page's lightness change. The accent fill, the dark hero panels and the
+ * photo screens already read well on dark, so they stay as they are. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+
+  --bg: #0d0e11;
+  --surface: #16171b;
+  --surface-2: #1e2025;
+  --surface-3: #2a2c33;
+  --border: #272930;
+  --border-strong: #3a3d46;
+  --text: #f1f1f4;
+  --text-2: #cfd0d6;
+  --text-3: #9b9ca6;
+
+  /* The main button flips: a light pill with dark text. */
+  --ink: #f1f1f4;
+  --ink-hover: #d9dae0;
+  --on-ink: #0d0e11;
+
+  --accent-strong: #2b8be0;
+  --accent-strong-hover: #5aaef5;
+  --accent-soft: #14283b;
+  --accent-soft-text: #8cc6fa;
+  --accent-ink: #5aaef5;
+  --accent-glow: rgba(59, 156, 240, 0.4);
+
+  --panel-bg: #1b1d24;
+
+  --art-shadow: rgba(0, 0, 0, 0.3);
+
+  --success: #4cd9a0;
+  --success-soft: #10291f;
+  --warning: #f5a742;
+  --warning-soft: #302410;
+  --danger: #ff7a70;
+  --danger-soft: #34171a;
+  --danger-fill: #d6392e;
+
+  /* The Axiom mark, lifted so its dark planes show on a dark page. */
+  --axiom-1: #e3e8f0;
+  --axiom-2: #8496b3;
+  --axiom-3: #a3aec1;
+  --axiom-4: #55678a;
+  --axiom-5: #6f819f;
+  --neutral-soft: #23252b;
+
+  --overlay: rgba(0, 0, 0, 0.62);
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3), 0 4px 16px rgba(0, 0, 0, 0.25);
+  --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.5);
+  --shadow-pop: 0 16px 40px rgba(0, 0, 0, 0.5);
+  --focus-ring: 0 0 0 3px rgba(90, 174, 245, 0.55);
+}

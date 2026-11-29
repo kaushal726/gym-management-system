@@ -28,7 +28,7 @@ const TYPE_TONE: Record<Followup["type"], "warning" | "danger" | "accent" | "neu
 };
 
 export function FollowupsPage() {
-  const { gymId, base } = useAdmin();
+  const { gymId, base, reloadFollowups } = useAdmin();
   const toast = useToast();
   const [view, setView] = useState<View>("open");
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -39,6 +39,7 @@ export function FollowupsPage() {
     try {
       await api.post(`/gyms/${gymId}/followups/${f.id}/contacted`, { note: null });
       toast(`${f.member.name.split(" ")[0]} marked as contacted`);
+      reloadFollowups();
       reload();
     } catch (err) {
       toast(errorMessage(err), "error");

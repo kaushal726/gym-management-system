@@ -463,4 +463,6 @@ export interface GymDetailsInput {
   slug: string;
   phone: string | null;
   address: string | null;
+  /** The gym's own GymDesk plan valid-till date. Leave out to keep it; null clears it. */
+  validTill?: IsoDate | null;
 }

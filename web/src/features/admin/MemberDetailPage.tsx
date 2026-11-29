@@ -9,7 +9,7 @@ import { formatDate, formatDateTime } from "../../lib/format.ts";
 import { Link, navigate, useQueryParam } from "../../lib/router.tsx";
 import { STATUS_LABEL, STATUS_TONE } from "../../lib/states.ts";
 import { useApi } from "../../lib/useApi.ts";
-import { Button, ButtonLink } from "../../components/ui/Button.tsx";
+import { Button } from "../../components/ui/Button.tsx";
 import { Avatar, Badge, ErrorState, Notice, Skeleton, StateBadge } from "../../components/ui/Feedback.tsx";
 import { useToast } from "../../components/ui/Toast.tsx";
 import { FreezeList, PaymentList, SubscriptionList } from "../member/MemberSections.tsx";
@@ -21,6 +21,7 @@ import { MemberMoreSheet } from "./MemberMoreSheet.tsx";
 import { PaymentDetailSheet, SubscriptionDetailSheet } from "./RecordSheets.tsx";
 import { BATCH_LABEL } from "../../../../shared/constants.ts";
 import { EditPlanSheet } from "./EditPlanSheet.tsx";
+import { ActionTile, ActionTiles } from "../../components/ui/ActionTile.tsx";
 
 type Open =
   | { kind: "activate"; plan: "MEMBERSHIP" | "PT" }
@@ -120,29 +121,18 @@ export function MemberDetailPage({ memberId }: { memberId: string }) {
         )}
 
         {!rejected && !archived && (
-          <div className="detail-actions">
-            <div className="detail-actions__main">
-              <Button variant="primary" icon={pending || member.status !== "JOINED" ? <PiPlayCircleBold /> : <PiArrowsClockwiseBold />} onClick={() => setOpen({ kind: "activate", plan: "MEMBERSHIP" })}>
-                {pending ? "Activate" : data.isFirstSubscription ? "Start plan" : "Renew"}
-              </Button>
-              {dueSub && (
-                <Button icon={<PiWalletBold />} onClick={() => setOpen({ kind: "pay", sub: dueSub })}>
-                  Take {formatRupees(dueSub.duePaise)}
-                </Button>
-              )}
-            </div>
-            <div className="detail-actions__quick">
-              <ButtonLink href={whatsappLink(member.phone, memberWhatsappText(data.membership, { memberName: member.name, gymName: gym.name }))} external icon={<PiWhatsappLogoBold />}>
-                WhatsApp
-              </ButtonLink>
-              <ButtonLink href={callLink(member.phone)} external icon={<PiPhoneBold />}>
-                Call
-              </ButtonLink>
-              <Button icon={<PiDotsThreeBold />} onClick={() => setOpen({ kind: "more" })}>
-                More
-              </Button>
-            </div>
-          </div>
+          <ActionTiles>
+            <ActionTile
+              tone="primary"
+              icon={pending || member.status !== "JOINED" ? <PiPlayCircleBold /> : <PiArrowsClockwiseBold />}
+              label={pending ? "Activate" : data.isFirstSubscription ? "Start plan" : "Renew"}
+              onClick={() => setOpen({ kind: "activate", plan: "MEMBERSHIP" })}
+            />
+            {dueSub && <ActionTile icon={<PiWalletBold />} label={`Take ${formatRupees(dueSub.duePaise)}`} onClick={() => setOpen({ kind: "pay", sub: dueSub })} />}
+            <ActionTile href={whatsappLink(member.phone, memberWhatsappText(data.membership, { memberName: member.name, gymName: gym.name }))} external icon={<PiWhatsappLogoBold />} label="WhatsApp" />
+            <ActionTile href={callLink(member.phone)} external icon={<PiPhoneBold />} label="Call" />
+            <ActionTile icon={<PiDotsThreeBold />} label="More" onClick={() => setOpen({ kind: "more" })} />
+          </ActionTiles>
         )}
         {(rejected || archived) && (
           <div style={{ display: "flex", gap: 8 }}>

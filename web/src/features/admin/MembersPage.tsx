@@ -42,11 +42,6 @@ export function MembersPage() {
           <h1>Members</h1>
           <p>{data ? `${data.counts.all} people` : " "}</p>
         </div>
-        <div className="page-head__actions">
-          <Button variant="primary" icon={<PiPlusBold />} onClick={() => navigate(`${base}/members?add=1`)}>
-            Add member
-          </Button>
-        </div>
       </div>
 
       <div className="card">
@@ -95,6 +90,11 @@ export function MembersPage() {
         )}
       </div>
 
+
+      <button type="button" className="fab" onClick={() => navigate(`${base}/members?add=1`)}>
+        <PiPlusBold aria-hidden />
+        <span>Add member</span>
+      </button>
 
       <MemberFormSheet
         open={addOpen}

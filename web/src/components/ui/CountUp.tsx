@@ -3,11 +3,16 @@ import { useEffect, useRef, useState } from "react";
 
 const DURATION_MS = 700;
 
+function reducedMotion(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 export function CountUp({ value, format = (n) => String(n) }: { value: number; format?: (n: number) => string }) {
-  const [shown, setShown] = useState(value);
+  // Starts at 0 when it will count, so the final number never flashes before the count begins.
+  const [shown, setShown] = useState(() => (reducedMotion() ? value : 0));
   const from = useRef(0);
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || value === 0) {
+    if (reducedMotion() || value === 0) {
       setShown(value);
       from.current = value;
       return;
@@ -25,5 +30,13 @@ export function CountUp({ value, format = (n) => String(n) }: { value: number; f
     frame = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(frame);
   }, [value]);
-  return <span className="tabular">{format(shown)}</span>;
+  // The final number is laid out invisibly underneath, so the space is the same from the first frame and nothing around it moves.
+  return (
+    <span className="count-up tabular">
+      <span className="count-up__space" aria-hidden>
+        {format(value)}
+      </span>
+      <span className="count-up__live">{format(shown)}</span>
+    </span>
+  );
 }

@@ -5,7 +5,7 @@ import { useState } from "react";
 import { PiCheckCircleDuotone, PiCheckSquareDuotone, PiClockDuotone, PiCurrencyInrDuotone, PiPhoneCallDuotone, PiQrCodeDuotone, PiStackDuotone, PiTrayDuotone, PiUsersThreeDuotone, PiWarningDuotone } from "react-icons/pi";
 import type { Dashboard } from "../../../../shared/api.ts";
 import { formatRupees } from "../../../../shared/money.ts";
-import { formatDate } from "../../lib/format.ts";
+import { formatDayDate } from "../../lib/format.ts";
 import { Link } from "../../lib/router.tsx";
 import { useApi } from "../../lib/useApi.ts";
 import { useSession } from "../../lib/session.tsx";
@@ -54,6 +54,32 @@ function Metric({ href, label, value, tone, icon }: { href: string; label: strin
   );
 }
 
+/** The same shape and height as the loaded hero (big number, then three figures), so the page does not jump when the data arrives.
+ * The heights are the loaded ones: the number 72px and its label 20px under a 6px gap; each figure 25px, a 2px gap, its label 18px. */
+function TodayHeroSkeleton() {
+  const faint = { opacity: 0.2 };
+  return (
+    <>
+      <div className="today__headline" aria-hidden>
+        <Skeleton width={96} height={72} radius={10} style={faint} />
+        <span style={{ display: "flex", alignItems: "center", height: 20, marginTop: 6 }}>
+          <Skeleton width={130} height={13} radius={6} style={faint} />
+        </span>
+      </div>
+      <div className="today__strip" aria-hidden>
+        {[0, 1, 2].map((i) => (
+          <div key={i}>
+            <Skeleton width={64} height={25} radius={6} style={faint} />
+            <span style={{ display: "flex", alignItems: "center", height: 18 }}>
+              <Skeleton width={52} height={12} radius={6} style={faint} />
+            </span>
+          </div>
+        ))}
+      </div>
+    </>
+  );
+}
+
 export function TodayPage() {
   const { gymId, base, gym, isOwner, plan } = useAdmin();
   const { session } = useSession();
@@ -73,13 +99,13 @@ export function TodayPage() {
     <div className="page today">
       <section className="hero-card today__hero enter">
         <div>
-          <p className="hero-card__eyebrow">{data ? formatDate(data.today) : " "}</p>
+          <p className="hero-card__eyebrow">{formatDayDate()}</p>
           <h1>
             {greeting()}, <em>{first}</em>
           </h1>
         </div>
         {loading && !data ? (
-          <Skeleton height={56} radius={12} style={{ opacity: 0.2 }} />
+          <TodayHeroSkeleton />
         ) : (
           data && (
             <>
