@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 import "@fontsource-variable/archivo/wdth.css";
 import "@fontsource/barlow-condensed/latin-700.css";
 import "@fontsource/barlow-condensed/latin-800.css";
-import "@fontsource/pacifico/latin-400.css";
 import "./styles/tokens.css";
 import "./styles/base.css";
 import "./styles/ui.css";
