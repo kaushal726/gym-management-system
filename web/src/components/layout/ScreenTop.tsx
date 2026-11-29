@@ -2,7 +2,7 @@
  * page), then the gym's name with the day and date under it, and on the right the bell with the open follow-ups.
  * Desktop with a sidebar hides it: the sidebar already names the gym and has the follow-ups count. */
 import type { ReactNode } from "react";
-import { PiArrowLeftBold, PiBellBold } from "react-icons/pi";
+import { PiArrowLeftBold, PiBellBold, PiBellRingingBold } from "react-icons/pi";
 import { formatDayDate } from "../../lib/format.ts";
 import { Link } from "../../lib/router.tsx";
 
@@ -12,7 +12,7 @@ interface Props {
   aside?: ReactNode;
   /** The page one level up, shown as a square back button. */
   back?: { href: string; label: string };
-  /** The bell: where it goes and how many are open (nothing is drawn on it for zero). */
+  /** The bell: where it goes and how many are open. With some open, the whole button turns red and shows the count inside it. */
   bell?: { href: string; count: number };
   /** Show on desktop too (screens with no sidebar). */
   always?: boolean;
@@ -35,9 +35,13 @@ export function ScreenTop({ name, aside, back, bell, always = false }: Props) {
           </span>
         </div>
         {bell && (
-          <Link href={bell.href} className="screen-top__button" aria-label={bell.count > 0 ? `Follow-ups, ${bell.count} open` : "Follow-ups"}>
-            <PiBellBold aria-hidden />
-            {bell.count > 0 && <span className="nav-badge screen-top__count">{bell.count > 99 ? "99+" : bell.count}</span>}
+          <Link
+            href={bell.href}
+            className={bell.count > 0 ? "screen-top__button screen-top__button--alert" : "screen-top__button"}
+            aria-label={bell.count > 0 ? `Follow-ups, ${bell.count} open` : "Follow-ups"}
+          >
+            {bell.count > 0 ? <PiBellRingingBold aria-hidden /> : <PiBellBold aria-hidden />}
+            {bell.count > 0 && <span className="screen-top__count">{bell.count > 99 ? "99+" : bell.count}</span>}
           </Link>
         )}
       </div>
