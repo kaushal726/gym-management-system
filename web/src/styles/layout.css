@@ -222,6 +222,20 @@
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+/* Phones: the title takes its own row and its buttons sit under it, spread across the full width: no half-empty rows. */
+@media (max-width: 767px) {
+  .page-head:has(> .btn:not(.btn--icon), > .page-head__actions) > div:first-child {
+    flex: 1 1 100%;
+  }
+  .page-head > .btn:not(.btn--icon),
+  .page-head__actions {
+    flex: 1 1 100%;
+  }
+  .page-head__actions > .btn {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
 .two-col {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
