@@ -1,13 +1,12 @@
 /* /platform/gyms/:id — one gym from the platform side: plan and valid-till, pause/resume, archive, owner,
  * details, team and health numbers. Never the gym's members' money. */
 import { useState } from "react";
-import { PiArchiveBold, PiArrowCounterClockwiseBold, PiArrowLeftBold, PiArrowSquareOutBold, PiDotsThreeBold, PiEyeBold, PiPauseBold, PiPencilSimpleBold, PiPlayBold, PiUserCheckBold, PiWalletBold, PiWalletDuotone } from "react-icons/pi";
+import { PiArchiveBold, PiArrowCounterClockwiseBold, PiArrowSquareOutBold, PiDotsThreeBold, PiEyeBold, PiPauseBold, PiPencilSimpleBold, PiPlayBold, PiUserCheckBold, PiWalletBold, PiWalletDuotone } from "react-icons/pi";
 import type { PlatformGymDetail } from "../../../../shared/api.ts";
 import { formatRupees } from "../../../../shared/money.ts";
 import { GYM_ACCESS_LABEL, SAAS_GRACE_DAYS } from "../../../../shared/saas.ts";
 import { formatDate, formatDateTime } from "../../lib/format.ts";
 import { api } from "../../lib/api.ts";
-import { Link } from "../../lib/router.tsx";
 import { ROLE_LABEL } from "../../lib/states.ts";
 import { useApi } from "../../lib/useApi.ts";
 import { useSession } from "../../lib/session.tsx";
@@ -20,6 +19,7 @@ import { useToast } from "../../components/ui/Toast.tsx";
 import { ACCESS_TONE } from "./PlatformPage.tsx";
 import { BillingSheet, DetailsSheet, OwnerSheet } from "./PlatformSheets.tsx";
 import { ActionTile, ActionTiles } from "../../components/ui/ActionTile.tsx";
+import { BackLink } from "../../components/ui/BackLink.tsx";
 
 type Open = "billing" | "owner" | "details" | "pause" | "resume" | "archive" | "restore" | null;
 
@@ -46,14 +46,10 @@ export function PlatformGymPage({ gymId }: { gymId: string }) {
     reload();
   };
 
-  const back = (
-    <Link href="/platform" className="muted" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 14, fontWeight: 600, minHeight: 32 }}>
-      <PiArrowLeftBold aria-hidden /> All gyms
-    </Link>
-  );
+  const back = <BackLink href="/platform" label="All gyms" />;
   if (error && !data) {
     return (
-      <NarrowLayout title="Platform console" wide>
+      <NarrowLayout title="Platform console" wide back={{ href: "/platform", label: "All gyms" }}>
         {back}
         <ErrorState message={error.message} onRetry={reload} />
       </NarrowLayout>
@@ -61,7 +57,7 @@ export function PlatformGymPage({ gymId }: { gymId: string }) {
   }
   if (loading && !data) {
     return (
-      <NarrowLayout title="Platform console" wide>
+      <NarrowLayout title="Platform console" wide back={{ href: "/platform", label: "All gyms" }}>
         {back}
         <Skeleton height={160} radius={12} />
         <Skeleton height={220} radius={12} />
@@ -73,7 +69,7 @@ export function PlatformGymPage({ gymId }: { gymId: string }) {
   const statusAction = open === "pause" || open === "resume" || open === "archive" || open === "restore" ? open : null;
 
   return (
-    <NarrowLayout title="Platform console" wide>
+    <NarrowLayout title="Platform console" wide back={{ href: "/platform", label: "All gyms" }}>
       {back}
       <div className="card card--pad enter" style={{ display: "flex", flexDirection: "column", gap: 14 }}>
         <div style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start" }}>

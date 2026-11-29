@@ -5,7 +5,7 @@ import type { GymSettings, PlatformGymDetail, StaffGym } from "../../../../share
 import type { StaffRole } from "../../../../shared/constants.ts";
 import { syncCheckins } from "../../lib/offlineCheckins.ts";
 import { ROLE_LABEL } from "../../lib/states.ts";
-import { Link, navigate, usePath } from "../../lib/router.tsx";
+import { Link, matchPath, navigate, usePath } from "../../lib/router.tsx";
 import { useSession } from "../../lib/session.tsx";
 import { useApi } from "../../lib/useApi.ts";
 import { Avatar, Skeleton } from "../../components/ui/Feedback.tsx";
@@ -254,7 +254,12 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
 
         <div className="shell__main">
           <div className="shell__scroll">
-            <ScreenTop name={gym.data.name} aside={viewing ? <span className="screen-top__tag">Owner's view</span> : undefined} />
+            <ScreenTop
+              name={gym.data.name}
+              aside={viewing ? <span className="screen-top__tag">Owner's view</span> : undefined}
+              back={matchPath("/admin/:gymId/members/:memberId", path) ? { href: `${base}/members`, label: "Members" } : undefined}
+              bell={{ href: `${base}/followups`, count: followups.data?.open ?? 0 }}
+            />
             {!viewing && <PlanAlert access={staff.access} validTill={staff.validTill} role={staff.role} />}
             {children}
             <MadeBy />

@@ -1,12 +1,12 @@
 /* One member at the desk: where they stand, what they owe, and every action the desk can take. */
 import { useState } from "react";
-import { PiArrowLeftBold, PiArrowsClockwiseBold, PiCheckSquareBold, PiDotsThreeBold, PiLightningBold, PiPencilSimpleBold, PiPhoneBold, PiPlayCircleBold, PiWalletBold, PiWhatsappLogoBold } from "react-icons/pi";
+import { PiArrowsClockwiseBold, PiCheckSquareBold, PiDotsThreeBold, PiLightningBold, PiPencilSimpleBold, PiPhoneBold, PiPlayCircleBold, PiWalletBold, PiWhatsappLogoBold } from "react-icons/pi";
 import type { MemberDetail, Payment, Subscription } from "../../../../shared/api.ts";
 import { formatRupees } from "../../../../shared/money.ts";
 import { callLink, formatMobile, whatsappLink } from "../../../../shared/phone.ts";
 import { memberWhatsappText } from "../../../../shared/renewalMessage.ts";
 import { formatDate, formatDateTime } from "../../lib/format.ts";
-import { Link, navigate, useQueryParam } from "../../lib/router.tsx";
+import { navigate, useQueryParam } from "../../lib/router.tsx";
 import { STATUS_LABEL, STATUS_TONE } from "../../lib/states.ts";
 import { useApi } from "../../lib/useApi.ts";
 import { Button } from "../../components/ui/Button.tsx";
@@ -22,6 +22,7 @@ import { PaymentDetailSheet, SubscriptionDetailSheet } from "./RecordSheets.tsx"
 import { BATCH_LABEL } from "../../../../shared/constants.ts";
 import { EditPlanSheet } from "./EditPlanSheet.tsx";
 import { ActionTile, ActionTiles } from "../../components/ui/ActionTile.tsx";
+import { BackLink } from "../../components/ui/BackLink.tsx";
 
 type Open =
   | { kind: "activate"; plan: "MEMBERSHIP" | "PT" }
@@ -74,9 +75,7 @@ export function MemberDetailPage({ memberId }: { memberId: string }) {
 
   return (
     <div className="page">
-      <Link href={`${base}/members`} className="muted" style={{ display: "inline-flex", alignItems: "center", gap: 6, fontSize: 14, fontWeight: 600, minHeight: 32 }}>
-        <PiArrowLeftBold aria-hidden /> Members
-      </Link>
+      <BackLink href={`${base}/members`} label="Members" />
 
       <div className="card card--pad enter" style={{ display: "flex", flexDirection: "column", gap: 16 }}>
         <div style={{ display: "flex", gap: 16, alignItems: "center" }}>
