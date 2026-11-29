@@ -86,6 +86,14 @@ gymRoutes.get("/dashboard", async (c) => {
   });
 });
 
+/** How many follow-ups are still open: the number on the Follow-ups tab. Cheap, so the app can ask for it on every screen. */
+gymRoutes.get("/followups/count", async (c) => {
+  const { gym } = currentStaff(c);
+  const today = todayIn(gym.timezone);
+  const row = await c.env.DB.prepare("SELECT COUNT(*) AS n FROM followups WHERE gym_id = ?1 AND contacted_at IS NULL AND for_date >= ?2").bind(gym.id, addDays(today, -FOLLOWUP_LOOKBACK_DAYS)).first<{ n: number }>();
+  return c.json({ open: row?.n ?? 0 });
+});
+
 gymRoutes.get("/followups", async (c) => {
   const { gym } = currentStaff(c);
   const today = todayIn(gym.timezone);

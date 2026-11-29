@@ -1,7 +1,7 @@
 /* The maker line at the foot of every page: the Axiom Labs mark, and under it who made the app. The company name lives here, so it is changed in one place. */
 import { AxiomMark } from "./AxiomMark.tsx";
 
-const MAKER = "Axiom Labs";
+const MAKER = "Axiom";
 
 export function MadeBy() {
   return (

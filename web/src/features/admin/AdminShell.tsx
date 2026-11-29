@@ -17,7 +17,9 @@ import { StatusScreen } from "../../components/layout/StatusScreen.tsx";
 import { ApiRequestError } from "../../lib/api.ts";
 import { gymIsOpen } from "../../../../shared/saas.ts";
 import { PlanAlert } from "./PlanStatus.tsx";
+import { ScreenTop } from "../../components/layout/ScreenTop.tsx";
 import { MadeBy } from "../../components/ui/MadeBy.tsx";
+import { ThemeCycleButton, ThemePicker } from "../../components/ui/ThemePicker.tsx";
 
 interface AdminContextValue {
   gymId: string;
@@ -27,6 +29,8 @@ interface AdminContextValue {
   isOwner: boolean;
   gym: GymSettings;
   reloadGym: () => void;
+  /** Asks again how many follow-ups are open (after one is marked done). */
+  reloadFollowups: () => void;
   base: string;
   /** The platform admin looking at a gym that isn't theirs: every page shows what the owner sees, and changes are refused. */
   viewing: boolean;
@@ -47,12 +51,14 @@ interface NavItem {
   ownerOnly?: boolean;
   needsCheckin?: boolean;
   group?: "main" | "manage";
+  /** A count shown on the item when it is above zero. */
+  badge?: number;
 }
 
-function navItems(base: string): NavItem[] {
+function navItems(base: string, openFollowups: number): NavItem[] {
   return [
     { href: base, label: "Today", icon: <PiHouseBold />, group: "main" },
-    { href: `${base}/followups`, label: "Follow-ups", icon: <PiPhoneCallBold />, group: "main" },
+    { href: `${base}/followups`, label: "Follow-ups", icon: <PiPhoneCallBold />, group: "main", badge: openFollowups },
     { href: `${base}/members`, label: "Members", icon: <PiUsersThreeBold />, group: "main" },
     { href: `${base}/checkins`, label: "Check-ins", icon: <PiCheckSquareBold />, needsCheckin: true, group: "main" },
     { href: `${base}/plans`, label: "Plans", icon: <PiStackBold />, group: "manage" },
@@ -62,6 +68,16 @@ function navItems(base: string): NavItem[] {
     { href: `${base}/settings`, label: "Settings", icon: <PiGearSixBold />, group: "manage" },
     { href: `${base}/audit`, label: "Audit log", icon: <PiShieldCheckBold />, ownerOnly: true, group: "manage" },
   ];
+}
+
+/** The item's icon, with its count on a small dot when there is one. */
+function NavIcon({ item }: { item: NavItem }) {
+  return (
+    <span className="nav-icon">
+      {item.icon}
+      {item.badge != null && item.badge > 0 && <span className="nav-badge" aria-label={`${item.badge} open`}>{item.badge > 99 ? "99+" : item.badge}</span>}
+    </span>
+  );
 }
 
 function isCurrent(path: string, href: string, base: string) {
@@ -106,6 +122,7 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
   const viewedGym = useApi<PlatformGymDetail>(viewing ? `/platform/gyms/${gymId}` : null);
   const staff: StaffGym | undefined = ownStaff ?? (viewedGym.data ? { gymId, gymName: viewedGym.data.gym.name, gymSlug: viewedGym.data.gym.slug, role: "OWNER", access: viewedGym.data.gym.access, validTill: viewedGym.data.gym.validTill } : undefined);
   const gym = useApi<GymSettings>(staff ? `/gyms/${gymId}/settings` : null);
+  const followups = useApi<{ open: number }>(staff && !viewing ? `/gyms/${gymId}/followups/count` : null);
   const base = `/admin/${gymId}`;
 
   useEffect(() => {
@@ -165,13 +182,13 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
   if (!gym.data) return <ShellSkeleton />;
 
   const isOwner = staff.role === "OWNER";
-  const items = navItems(base).filter((i) => (!i.ownerOnly || isOwner) && (!i.needsCheckin || gym.data!.checkinEnabled));
+  const items = navItems(base, followups.data?.open ?? 0).filter((i) => (!i.ownerOnly || isOwner) && (!i.needsCheckin || gym.data!.checkinEnabled));
   const otherGyms = session!.staffOf.filter((s) => s.gymId !== gymId);
   const bottom = items.slice(0, 3);
   const current = items.find((i) => isCurrent(path, i.href, base));
 
   return (
-    <AdminContext.Provider value={{ gymId, plan: { access: staff.access, validTill: staff.validTill }, role: staff.role, isOwner, gym: gym.data, reloadGym: gym.reload, base, viewing }}>
+    <AdminContext.Provider value={{ gymId, plan: { access: staff.access, validTill: staff.validTill }, role: staff.role, isOwner, gym: gym.data, reloadGym: gym.reload, reloadFollowups: followups.reload, base, viewing }}>
       <div className="shell">
         <aside className="shell__sidebar" aria-label="Main">
           <div className="brand">
@@ -195,7 +212,7 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
               .filter((i) => i.group === "main")
               .map((i) => (
                 <Link key={i.href} href={i.href} className="side-nav__item" aria-current={isCurrent(path, i.href, base) ? "page" : undefined}>
-                  {i.icon}
+                  <NavIcon item={i} />
                   {i.label}
                 </Link>
               ))}
@@ -204,7 +221,7 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
               .filter((i) => i.group === "manage")
               .map((i) => (
                 <Link key={i.href} href={i.href} className="side-nav__item" aria-current={isCurrent(path, i.href, base) ? "page" : undefined}>
-                  {i.icon}
+                  <NavIcon item={i} />
                   {i.label}
                 </Link>
               ))}
@@ -230,19 +247,14 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
                 {session!.user!.email}
               </div>
             </div>
+            <ThemeCycleButton />
             <IconButton label="Sign out" icon={<PiSignOutBold />} onClick={() => void signOut().then(() => navigate("/"))} />
           </div>
         </aside>
 
         <div className="shell__main">
-          <header className="topbar topbar--mobile">
-            <BrandMark size={32} />
-            <span className="topbar__center">
-              <span className="topbar__title">{gym.data.name}</span>
-              <span className="topbar__sub">{viewing ? "Owner's view" : ROLE_LABEL[staff.role]}</span>
-            </span>
-          </header>
           <div className="shell__scroll">
+            <ScreenTop name={gym.data.name} aside={viewing ? <span className="screen-top__tag">Owner's view</span> : undefined} />
             {!viewing && <PlanAlert access={staff.access} validTill={staff.validTill} role={staff.role} />}
             {children}
             <MadeBy />
@@ -250,7 +262,7 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
           <nav className="bottom-nav" aria-label="Main">
             {bottom.map((i) => (
               <Link key={i.href} href={i.href} className="bottom-nav__item" aria-current={isCurrent(path, i.href, base) ? "page" : undefined}>
-                {i.icon}
+                <NavIcon item={i} />
                 {i.label}
               </Link>
             ))}
@@ -274,7 +286,7 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
           )}
           {items.slice(3).map((i) => (
             <Link key={i.href} href={i.href} className="list-row" onClick={() => setMoreOpen(false)}>
-              {i.icon}
+              <NavIcon item={i} />
               <span className="list-row__main">
                 <span className="list-row__title">{i.label}</span>
               </span>
@@ -288,6 +300,9 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
               </span>
             </Link>
           ))}
+          <div style={{ padding: "var(--space-3) var(--space-5)" }}>
+            <ThemePicker />
+          </div>
           <button type="button" className="list-row" onClick={() => void signOut().then(() => navigate("/"))}>
             <PiSignOutBold />
             <span className="list-row__main">

@@ -3,10 +3,10 @@ import { useState } from "react";
 import { PiCopyBold, PiDownloadSimpleBold, PiPrinterBold, PiShareNetworkBold } from "react-icons/pi";
 import { errorMessage } from "../../lib/api.ts";
 import { buildQrPoster, downloadBlob } from "../../lib/qrPoster.ts";
-import { Button, ButtonLink } from "../../components/ui/Button.tsx";
 import { QrPosterView } from "../../components/ui/QrPosterView.tsx";
 import { useToast } from "../../components/ui/Toast.tsx";
 import { useAdmin } from "./AdminShell.tsx";
+import { ActionTile, ActionTiles } from "../../components/ui/ActionTile.tsx";
 
 type Busy = "download" | "share" | null;
 
@@ -69,22 +69,12 @@ export function GymQrPage() {
 
       <section className="card qr-card enter">
         <QrPosterView {...poster} />
-        <div className="qr-card__actions">
-          <Button variant="primary" block icon={<PiDownloadSimpleBold />} loading={busy === "download"} disabled={busy !== null} onClick={() => void download()}>
-            Download QR
-          </Button>
-          {canShareFiles() && (
-            <Button variant="secondary" block icon={<PiShareNetworkBold />} loading={busy === "share"} disabled={busy !== null} onClick={() => void share()}>
-              Share
-            </Button>
-          )}
-          <Button variant="secondary" block icon={<PiCopyBold />} onClick={() => void copy()}>
-            Copy link
-          </Button>
-          <ButtonLink href={`/poster/${gym.slug}`} variant="secondary" block icon={<PiPrinterBold />}>
-            Print poster
-          </ButtonLink>
-        </div>
+        <ActionTiles>
+          <ActionTile tone="primary" icon={<PiDownloadSimpleBold />} label="Download" loading={busy === "download"} disabled={busy !== null} onClick={() => void download()} />
+          {canShareFiles() && <ActionTile icon={<PiShareNetworkBold />} label="Share" loading={busy === "share"} disabled={busy !== null} onClick={() => void share()} />}
+          <ActionTile icon={<PiCopyBold />} label="Copy link" onClick={() => void copy()} />
+          <ActionTile href={`/poster/${gym.slug}`} icon={<PiPrinterBold />} label="Print" />
+        </ActionTiles>
       </section>
     </div>
   );

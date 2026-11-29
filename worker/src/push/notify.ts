@@ -55,3 +55,12 @@ export async function ownerUserIds(db: D1Database, gymId: string): Promise<strin
     .all<{ user_id: string }>();
   return results.map((r) => r.user_id);
 }
+
+/** The people who work through the follow-up list: the owner and the managers. */
+export async function followupStaffIds(db: D1Database, gymId: string): Promise<string[]> {
+  const { results } = await db
+    .prepare("SELECT user_id FROM gym_staff WHERE gym_id = ?1 AND role IN ('OWNER', 'MANAGER') AND active = 1 AND user_id IS NOT NULL")
+    .bind(gymId)
+    .all<{ user_id: string }>();
+  return results.map((r) => r.user_id);
+}

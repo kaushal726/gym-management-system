@@ -19,6 +19,7 @@ import { Sheet } from "../../components/ui/Sheet.tsx";
 import { useToast } from "../../components/ui/Toast.tsx";
 import { ACCESS_TONE } from "./PlatformPage.tsx";
 import { BillingSheet, DetailsSheet, OwnerSheet } from "./PlatformSheets.tsx";
+import { ActionTile, ActionTiles } from "../../components/ui/ActionTile.tsx";
 
 type Open = "billing" | "owner" | "details" | "pause" | "resume" | "archive" | "restore" | null;
 
@@ -93,17 +94,11 @@ export function PlatformGymPage({ gymId }: { gymId: string }) {
         {gym.status === "ACTIVE" && gym.access === "PAUSED" && <Notice tone="danger">Paused automatically: the plan ended on {formatDate(gym.validTill)} and the {SAAS_GRACE_DAYS}-day grace is over. Record a payment to reopen.</Notice>}
         {gym.access === "GRACE" && <Notice tone="warning">The plan ended on {formatDate(gym.validTill)}. It pauses itself after {SAAS_GRACE_DAYS} days.</Notice>}
         {gym.ownerEmail === session?.user?.email && <Notice tone="warning">The owner is your platform email. Change it to the gym owner's own Gmail.</Notice>}
-        <ButtonLink href={`/admin/${gym.id}`} variant="primary" icon={<PiEyeBold />} block>
-          Open owner's view
-        </ButtonLink>
-        <div className="form-grid form-grid--2">
-          <Button icon={<PiWalletBold />} onClick={() => setOpen("billing")}>
-            Record payment
-          </Button>
-          <Button icon={<PiDotsThreeBold />} onClick={() => setMenu(true)}>
-            More
-          </Button>
-        </div>
+        <ActionTiles>
+          <ActionTile href={`/admin/${gym.id}`} tone="primary" icon={<PiEyeBold />} label="Owner's view" />
+          <ActionTile icon={<PiWalletBold />} label="Payment" onClick={() => setOpen("billing")} />
+          <ActionTile icon={<PiDotsThreeBold />} label="More" onClick={() => setMenu(true)} />
+        </ActionTiles>
       </div>
 
       <div className="stats stats--2 enter-stagger">

@@ -12,7 +12,9 @@ import { SessionProvider } from "./lib/session.tsx";
 import { ToastProvider } from "./components/ui/Toast.tsx";
 import { captureInstallPrompt } from "./lib/install.ts";
 import { registerServiceWorker } from "./lib/push.ts";
+import { startTheme } from "./lib/theme.ts";
 
+startTheme();
 captureInstallPrompt();
 void registerServiceWorker();
 

@@ -50,7 +50,7 @@ export async function renderGoogleButton(parent: HTMLElement, clientId: string, 
     initializedFor = clientId;
   }
   parent.innerHTML = "";
-  const dark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+  const dark = document.documentElement.dataset.theme === "dark";
   // Google accepts 200-400px; measure the real box so the button fills it exactly and never spills out.
   const width = Math.max(GOOGLE_MIN_WIDTH, Math.min(GOOGLE_MAX_WIDTH, Math.floor(parent.getBoundingClientRect().width) || GOOGLE_MAX_WIDTH));
   id.renderButton(parent, { type: "standard", theme: dark ? "filled_black" : "outline", size: "large", text: "continue_with", shape: "pill", width });

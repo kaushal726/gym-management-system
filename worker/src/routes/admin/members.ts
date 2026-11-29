@@ -66,6 +66,8 @@ memberRoutes.get("/members", async (c) => {
   const items = (await loadRoster(c.env.DB, gym, today)).map((e) => toListItem(e, today));
   const counts = Object.fromEntries(MEMBER_FILTERS.map((f) => [f, items.filter((i) => matchesFilter(i, f)).length])) as Record<MemberFilter, number>;
   const list = items.filter((i) => matchesFilter(i, filter) && matchesSearch(i, query));
+  // Expiring: the plan that ends first comes first.
+  if (filter === "expiring") list.sort((a, b) => (a.daysLeft ?? 0) - (b.daysLeft ?? 0) || a.name.localeCompare(b.name));
   return c.json<{ items: MemberListItem[]; counts: Record<MemberFilter, number> }>({ items: list, counts });
 });
 

@@ -61,7 +61,7 @@
   background: var(--border);
 }
 .btn--danger {
-  background: var(--danger);
+  background: var(--danger-fill);
   color: #fff;
 }
 .btn--danger-ghost {
@@ -428,6 +428,70 @@ select.input {
   color: var(--text);
   font-weight: 500;
   overflow-wrap: anywhere;
+}
+
+/* Action tiles: small squares, icon over label, left-aligned, instead of long full-width buttons. */
+.action-tiles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: flex-start;
+}
+.action-tile {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 76px;
+  min-height: 72px;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 650;
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) ease, transform var(--dur-fast) ease;
+}
+.action-tile:hover:not(:disabled) {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+.action-tile:active:not(:disabled) {
+  transform: scale(0.97);
+}
+.action-tile:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+.action-tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+.action-tile svg {
+  width: 22px;
+  height: 22px;
+}
+.action-tile__label {
+  white-space: nowrap;
+}
+.action-tile--primary {
+  border-color: transparent;
+  background: var(--ink);
+  color: var(--on-ink);
+}
+.action-tile--primary:hover:not(:disabled) {
+  background: var(--ink-hover);
+}
+.action-tile--danger {
+  border-color: transparent;
+  background: var(--danger-soft);
+  color: var(--danger);
 }
 
 /* ---------- Lists ---------- */
@@ -803,14 +867,19 @@ a.stat:hover {
   padding: var(--space-3) var(--space-5) var(--space-5);
   overscroll-behavior: contain;
 }
+/* Phones: the buttons are compact, square-cornered and left-aligned, the main action first, instead of two wide pills. */
 .sheet__foot {
   display: flex;
+  flex-direction: row-reverse;
+  justify-content: flex-end;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-5) var(--space-4);
   border-top: 1px solid var(--border);
 }
 .sheet__foot .btn {
-  flex: 1;
+  flex: 0 0 auto;
+  min-width: 112px;
+  border-radius: var(--radius-sm);
 }
 @media (min-width: 768px) {
   .sheet-backdrop {
@@ -831,10 +900,11 @@ a.stat:hover {
     display: none;
   }
   .sheet__foot {
+    flex-direction: row;
     justify-content: flex-end;
   }
   .sheet__foot .btn {
-    flex: 0 0 auto;
+    border-radius: var(--radius-pill);
   }
 }
 
@@ -876,7 +946,7 @@ a.stat:hover {
   height: 18px;
 }
 .toast--error {
-  background: var(--danger);
+  background: var(--danger-fill);
   color: #fff;
 }
 
@@ -1150,8 +1220,10 @@ a.stat:hover {
 }
 
 /* ---------- Route changes and hover ---------- */
+/* Backwards, not both: once the fade is over nothing stays applied, so a fixed button inside the page (the floating Add member)
+ * is placed against the screen and not against this wrapper. */
 .route-enter {
-  animation: route-in 260ms var(--ease-out) both;
+  animation: route-in 260ms var(--ease-out) backwards;
 }
 @keyframes route-in {
   from {
@@ -1341,11 +1413,28 @@ a.stat:hover {
   }
 }
 
+/* A counting number holds the room of its final value, so the layout never shifts while it counts. */
+.count-up {
+  display: inline-grid;
+}
+.count-up > * {
+  grid-area: 1 / 1;
+}
+.count-up__space {
+  visibility: hidden;
+}
+
 /* ---------- Today (staff home) ---------- */
 .today__hero {
   gap: var(--space-5) !important;
   flex-direction: column !important;
   align-items: stretch !important;
+}
+@media (max-width: 1023px) {
+  /* On phones the date sits under the gym's name at the top of the page. */
+  .today__hero .hero-card__eyebrow {
+    display: none;
+  }
 }
 .today__headline {
   display: flex;
@@ -1718,7 +1807,7 @@ a.stat:hover {
   height: 6px;
   margin-top: var(--space-3);
   border-radius: 3px;
-  background: rgba(14, 14, 16, 0.1);
+  background: var(--surface-3);
   overflow: hidden;
 }
 .plan-alert__bar > span {

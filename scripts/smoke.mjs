@@ -257,8 +257,15 @@ ok(r.body.daily.find((d) => d.gymId === gymId)?.skipped === true, "second run th
 r = await owner.get(`${G}/followups`);
 ok(r.body.items.filter((f) => f.member.id === raviId && f.type === "EXPIRY_M5").length === 1, "no duplicate reminder after the rerun");
 const fu = r.body.items.find((f) => f.member.id === raviId);
+r = await owner.get(`${G}/followups/count`);
+const openBefore = r.body.open;
+ok(r.status === 200 && Number.isInteger(openBefore) && openBefore >= 1, "the Follow-ups tab count shows the open follow-ups", r.body);
 r = await manager.post(`${G}/followups/${fu.id}/contacted`, { note: "Will renew Sunday" });
 ok(r.status === 200, "manager marks a follow-up as contacted");
+r = await manager.get(`${G}/followups/count`);
+ok(r.status === 200 && r.body.open === openBefore - 1, "the count drops by one once it is contacted", r.body);
+r = await owner.get(`${G}/members?filter=expiring`);
+ok(r.status === 200 && r.body.items.every((m, i, all) => i === 0 || (all[i - 1].daysLeft ?? 0) <= (m.daysLeft ?? 0)), "the expiring list puts the plan that ends first on top", r.body.items.map((m) => m.daysLeft));
 
 // Exports
 r = await owner.get(`${G}/export/members.csv`);
@@ -372,6 +379,19 @@ r = await admin.patch(P, { name: "Iron Paradise Gym", slug: `${slug}-new`, phone
 ok(r.status === 200, "platform edits the gym's details");
 r = await ravi.get(`/api/public/gyms/${slug}-new`);
 ok(r.status === 200 && r.body.gym.name === "Iron Paradise Gym", "the new web address works");
+const validBefore = (await admin.get(P)).body.gym.validTill;
+r = await admin.patch(P, { name: "Iron Paradise Gym", slug: `${slug}-new`, phone: null, address: "MG Road", validTill: "2031-01-15" });
+ok(r.status === 200, "platform sets the gym's valid-till date directly", r.body);
+r = await admin.get(P);
+ok(r.body.gym.validTill === "2031-01-15", "the new valid-till date is saved", r.body.gym.validTill);
+r = await admin.patch(P, { name: "Iron Paradise Gym", slug: `${slug}-new`, phone: null, address: "MG Road" });
+ok(r.status === 200 && (await admin.get(P)).body.gym.validTill === "2031-01-15", "an edit that does not name the date keeps it");
+r = await admin.patch(P, { name: "Iron Paradise Gym", slug: `${slug}-new`, phone: null, address: "MG Road", validTill: "not-a-date" });
+ok(r.status === 400 && r.body.field === "validTill", "a bad date is refused", r.body);
+r = await owner.patch(P, { name: "x", slug: "x-y-z", phone: null, address: null, validTill: "2099-01-01" });
+ok(r.status === 403, "a gym owner cannot move its own valid-till date");
+r = await admin.patch(P, { name: "Iron Paradise Gym", slug: `${slug}-new`, phone: null, address: "MG Road", validTill: validBefore });
+ok(r.status === 200, "the date is put back for the checks that follow");
 
 r = await admin.post(`${P}/owner`, { email: "admin@gymdesk.test", reason: "x" });
 ok(r.status === 400, "ownership cannot go to the platform admin");
@@ -392,7 +412,7 @@ ok(r.status === 201, "a second gym exists for cross-gym checks");
 const memberSub = (await newOwner.get(`${G}/members/${raviId}`)).body.subscriptions[0].id;
 const auditBefore = (await newOwner.get(`${G}/audit`)).body.items.length;
 const gymCalls = [
-  ["GET", "/dashboard"], ["GET", "/members"], ["GET", `/members/${raviId}`], ["GET", "/followups"], ["GET", "/settings"], ["GET", "/plans"],
+  ["GET", "/dashboard"], ["GET", "/followups/count"], ["GET", "/members"], ["GET", `/members/${raviId}`], ["GET", "/followups"], ["GET", "/settings"], ["GET", "/plans"],
   ["GET", "/staff"], ["GET", "/audit"], ["GET", "/reports/collections"], ["GET", "/export/members.csv"], ["GET", "/export/payments.csv"], ["GET", "/checkins"],
   ["POST", "/members"], ["POST", `/members/${raviId}/subscriptions`], ["POST", `/subscriptions/${memberSub}/payments`], ["POST", `/payments/${firstPaymentId}/void`],
   ["POST", `/subscriptions/${memberSub}/cancel`], ["POST", `/subscriptions/${memberSub}/freezes`], ["POST", `/members/${raviId}/reject`], ["POST", `/members/${raviId}/archive`],

@@ -167,11 +167,13 @@ platformRoutes.patch("/gyms/:id", requirePlatformAdmin, async (c) => {
   const user = currentUser(c);
   const gym = await gymOr404(c.env.DB, c.req.param("id"));
   const body = asBody(await c.req.json());
-  const next = { name: text(body, "name", { max: 80 }), slug: readSlug(body), phone: optionalText(body, "phone", { max: 20 }), address: optionalText(body, "address", { max: 200 }) };
+  // The valid-till date is only touched when the request names it, so older callers keep working.
+  const validTill = "validTill" in body ? optionalDate(body, "validTill") : gym.valid_till;
+  const next = { name: text(body, "name", { max: 80 }), slug: readSlug(body), phone: optionalText(body, "phone", { max: 20 }), address: optionalText(body, "address", { max: 200 }), validTill };
   await ensureSlugFree(c.env.DB, next.slug, gym.id);
   await c.env.DB.batch([
-    c.env.DB.prepare("UPDATE gyms SET name = ?1, slug = ?2, phone = ?3, address = ?4 WHERE id = ?5").bind(next.name, next.slug, next.phone, next.address, gym.id),
-    auditStatement(c.env.DB, { gymId: gym.id, actorId: user.id, action: "PLATFORM_GYM_EDIT", entity: "gym", entityId: gym.id, before: { name: gym.name, slug: gym.slug, phone: gym.phone, address: gym.address }, after: next }),
+    c.env.DB.prepare("UPDATE gyms SET name = ?1, slug = ?2, phone = ?3, address = ?4, valid_till = ?5 WHERE id = ?6").bind(next.name, next.slug, next.phone, next.address, next.validTill, gym.id),
+    auditStatement(c.env.DB, { gymId: gym.id, actorId: user.id, action: "PLATFORM_GYM_EDIT", entity: "gym", entityId: gym.id, before: { name: gym.name, slug: gym.slug, phone: gym.phone, address: gym.address, validTill: gym.valid_till }, after: next }),
   ]);
   return c.json({ ok: true });
 });

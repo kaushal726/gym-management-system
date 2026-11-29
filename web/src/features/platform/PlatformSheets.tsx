@@ -164,11 +164,11 @@ export function OwnerSheet({ open, gym, onClose, onDone }: SheetProps) {
 }
 
 export function DetailsSheet({ open, gym, onClose, onDone }: SheetProps) {
-  const [form, setForm] = useState<GymDetailsInput>({ name: gym.name, slug: gym.slug, phone: gym.phone, address: gym.address });
+  const [form, setForm] = useState<GymDetailsInput>({ name: gym.name, slug: gym.slug, phone: gym.phone, address: gym.address, validTill: gym.validTill });
   const { busy, error, setError, run, fieldError } = useForm();
   useEffect(() => {
     if (open) {
-      setForm({ name: gym.name, slug: gym.slug, phone: gym.phone, address: gym.address });
+      setForm({ name: gym.name, slug: gym.slug, phone: gym.phone, address: gym.address, validTill: gym.validTill });
       setError(null);
     }
   }, [open, gym, setError]);
@@ -199,6 +199,7 @@ export function DetailsSheet({ open, gym, onClose, onDone }: SheetProps) {
           <TextField label="Desk phone" optional value={form.phone ?? ""} onChange={(e) => setForm({ ...form, phone: e.target.value || null })} error={fieldError("phone")} />
           <TextField label="Address" optional value={form.address ?? ""} onChange={(e) => setForm({ ...form, address: e.target.value || null })} error={fieldError("address")} />
         </div>
+        <TextField label="GymDesk valid till" optional type="date" value={form.validTill ?? ""} onChange={(e) => setForm({ ...form, validTill: e.target.value || null })} error={fieldError("validTill")} hint="Sets the date directly. To log money the gym paid, use Payment." />
         {error && !error.field && <Notice tone="danger">{error.message}</Notice>}
       </div>
     </Sheet>

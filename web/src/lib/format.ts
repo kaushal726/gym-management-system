@@ -21,6 +21,11 @@ export function formatDateTime(iso: string | null | undefined): string {
   return new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" });
 }
 
+/** Today as "Sunday, 29 November", on this device. */
+export function formatDayDate(date: Date = new Date()): string {
+  return date.toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" });
+}
+
 export function formatTime(iso: string): string {
   return new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit" });
 }

@@ -10,7 +10,7 @@ import type { Env } from "../env.ts";
 import { newId, nowIso } from "../lib/ids.ts";
 import { loadRoster, toListItem, type RosterEntry } from "../db/queries.ts";
 import type { GymRow } from "../db/rows.ts";
-import { ownerUserIds } from "../push/notify.ts";
+import { followupStaffIds, ownerUserIds } from "../push/notify.ts";
 import { gymAccess, gymIsOpen, saasReminderDue } from "../../../shared/saas.ts";
 
 interface QueuedReminder {
@@ -118,11 +118,19 @@ export async function runDailyForGym(env: Env, gym: GymRow, today: IsoDate): Pro
   const parts = [`${count("pending")} pending`, `${count("expiring")} expiring this week`, `${count("grace")} in grace`, `${formatRupees(duesTotal)} dues`];
   const owners = await ownerUserIds(db, gym.id);
   for (const ownerId of owners) {
-    writes.push(queueStatement(db, gym.id, ownerId, `Good morning, ${gym.name}`, `${parts.join(" · ")}. ${fresh.length} follow-ups today.`, `/admin/${gym.id}`, `digest-${today}`, null));
+    writes.push(queueStatement(db, gym.id, ownerId, `Good morning, ${gym.name}`, `${parts.join(" · ")}.`, `/admin/${gym.id}`, `digest-${today}`, null));
     if (saasReminderDue(saas, today) && gym.valid_till) {
       writes.push(
         queueStatement(db, gym.id, ownerId, "GymDesk plan renewal", `Your GymDesk plan ends on ${displayDate(gym.valid_till)}. Please renew to keep the desk running without a break.`, `/admin/${gym.id}`, `saas-${today}`, null),
       );
+    }
+  }
+
+  // The follow-up list is ready: tell the people who work through it, and open it straight on that list.
+  if (fresh.length > 0) {
+    const body = `${fresh.length === 1 ? "1 member is" : `${fresh.length} members are`} waiting for a call or message. Tap to open the list.`;
+    for (const staffId of await followupStaffIds(db, gym.id)) {
+      writes.push(queueStatement(db, gym.id, staffId, "Follow-ups for today", body, `/admin/${gym.id}/followups`, `followups-${today}`, null));
     }
   }
 
