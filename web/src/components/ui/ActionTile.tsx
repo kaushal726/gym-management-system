@@ -1,5 +1,5 @@
 /* A small square action: the icon over its label. A row of these replaces long full-width buttons, and they sit left-aligned. */
-import type { ReactNode } from "react";
+import { Children, type CSSProperties, type ReactNode } from "react";
 import { Link } from "../../lib/router.tsx";
 
 type Tone = "default" | "primary" | "danger";
@@ -45,7 +45,18 @@ export function ActionTile({ icon, label, tone = "default", href, external, onCl
   );
 }
 
-/** The row the tiles sit in. */
+/** How many tiles share a row: up to three in one row, four as two by two, more as rows of three. */
+export function tileColumns(count: number): number {
+  if (count <= 3) return Math.max(1, count);
+  return count === 4 ? 2 : 3;
+}
+
+/** The tiles, spread across the full width. Every row is filled edge to edge: a last row with fewer tiles stretches them, so there are no gaps. */
 export function ActionTiles({ children }: { children: ReactNode }) {
-  return <div className="action-tiles">{children}</div>;
+  const columns = tileColumns(Children.toArray(children).length);
+  return (
+    <div className="action-tiles" style={{ "--tile-cols": columns } as CSSProperties}>
+      {children}
+    </div>
+  );
 }
