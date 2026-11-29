@@ -122,7 +122,7 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
   const viewedGym = useApi<PlatformGymDetail>(viewing ? `/platform/gyms/${gymId}` : null);
   const staff: StaffGym | undefined = ownStaff ?? (viewedGym.data ? { gymId, gymName: viewedGym.data.gym.name, gymSlug: viewedGym.data.gym.slug, role: "OWNER", access: viewedGym.data.gym.access, validTill: viewedGym.data.gym.validTill } : undefined);
   const gym = useApi<GymSettings>(staff ? `/gyms/${gymId}/settings` : null);
-  const followups = useApi<{ open: number }>(staff && !viewing ? `/gyms/${gymId}/followups/count` : null);
+  const followups = useApi<{ open: number }>(staff ? `/gyms/${gymId}/followups/count` : null);
   const base = `/admin/${gymId}`;
 
   useEffect(() => {
