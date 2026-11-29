@@ -10,6 +10,8 @@
   --font-display: var(--font-sans);
   /* A sporty condensed face for a gym's own pages (its name over its photo). */
   --font-hero: "Barlow Condensed", "Archivo Variable", system-ui, sans-serif;
+  /* The member's own name in their greeting ("Hi, Sneha"): a round cursive, in normal case. */
+  --font-name-script: "Pacifico", "Brush Script MT", cursive;
   --heading-stretch: 84%;
   --display-stretch: 72%;
 

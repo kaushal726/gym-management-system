@@ -45,9 +45,11 @@ interface NarrowLayoutProps {
   wide?: boolean;
   /** A welcome block at the very top. When given there is no header bar: the hero is the top of the page. */
   hero?: ReactNode;
+  /** The page one level up: a back button in the top bar on phones. */
+  back?: { href: string; label: string };
 }
 
-export function NarrowLayout({ title, children, actions, wide, hero }: NarrowLayoutProps) {
+export function NarrowLayout({ title, children, actions, wide, hero, back }: NarrowLayoutProps) {
   const { session, signOut } = useSession();
   const path = usePath();
   const places = usePlaces();
@@ -93,7 +95,7 @@ export function NarrowLayout({ title, children, actions, wide, hero }: NarrowLay
 
       <div className="shell__main">
         <div className={user ? "shell__scroll" : "shell__scroll shell__scroll--plain"}>
-          {!hero && <ScreenTop name={title} always={!user} />}
+          {!hero && <ScreenTop name={title} back={back} always={!user} />}
           {hero}
           <main className={wide ? "narrow__body narrow__body--wide" : "narrow__body"}>
             {actions && <div className="narrow__tools">{actions}</div>}
