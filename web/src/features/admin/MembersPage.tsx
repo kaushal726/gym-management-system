@@ -1,4 +1,4 @@
-/* Members: a filter dropdown (same rules as the dashboard counts), search by name or phone, add a walk-in. */
+/* Members: filter pills (same rules as the dashboard counts), search by name or phone, add a walk-in. */
 import { useEffect, useState } from "react";
 import { PiMagnifyingGlassBold, PiPlusBold, PiUsersThreeDuotone } from "react-icons/pi";
 import type { MemberFilter, MemberListItem } from "../../../../shared/api.ts";
@@ -8,7 +8,7 @@ import { localToday } from "../../lib/format.ts";
 import { navigate, useQueryParam } from "../../lib/router.tsx";
 import { useApi } from "../../lib/useApi.ts";
 import { Button } from "../../components/ui/Button.tsx";
-import { SelectField } from "../../components/ui/Field.tsx";
+import { FilterPills } from "../../components/ui/FilterPills.tsx";
 import { EmptyState, ErrorState, ListSkeleton, Notice } from "../../components/ui/Feedback.tsx";
 import { useAdmin } from "./AdminShell.tsx";
 import { MemberFormSheet } from "./MemberFormSheet.tsx";
@@ -53,14 +53,7 @@ export function MembersPage() {
             <PiMagnifyingGlassBold className="input-affix__prefix" aria-hidden />
             <input className="input" type="search" placeholder="Search name or mobile" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search members" />
           </div>
-          <SelectField label="Show" value={filter} onChange={(e) => setFilter(e.target.value as MemberFilter)}>
-            {VISIBLE_FILTERS.map((f) => (
-              <option key={f} value={f}>
-                {FILTER_LABEL[f]}
-                {data ? ` (${data.counts[f]})` : ""}
-              </option>
-            ))}
-          </SelectField>
+          <FilterPills value={filter} onChange={setFilter} label="Show members" options={VISIBLE_FILTERS.map((f) => ({ value: f, label: FILTER_LABEL[f], count: data?.counts[f] }))} />
         </div>
         {error && !data ? (
           <ErrorState message={error.message} onRetry={reload} />

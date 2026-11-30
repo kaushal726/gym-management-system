@@ -753,6 +753,24 @@ button.list-row:hover {
   font-variant-numeric: tabular-nums;
   opacity: 0.75;
 }
+/* A row of filter pills (FilterPills): scrolls sideways edge to edge on a phone, wraps on a wide screen. */
+.pills {
+  position: relative;
+  margin-inline: calc(-1 * var(--space-4));
+  padding-inline: var(--space-4);
+  scroll-padding-inline: var(--space-4);
+}
+.chip[data-empty="true"]:not([aria-pressed="true"]) {
+  color: var(--text-3);
+}
+@media (min-width: 768px) {
+  .pills {
+    flex-wrap: wrap;
+    overflow: visible;
+    margin-inline: 0;
+    padding-inline: 0;
+  }
+}
 
 /* ---------- Stats ---------- */
 .stats {
