@@ -78,8 +78,6 @@ memberRoutes.post("/members", async (c) => {
   const input = readMemberInput(asBody(await c.req.json()), todayIn(gym.timezone), parseBatches(gym.batches));
   if (!input.email) throw badInput("email", "Please enter the member's Gmail so they can sign in.");
   await assertRoomForMember(c.env.DB, gym);
-  const taken = await c.env.DB.prepare("SELECT 1 FROM members WHERE gym_id = ?1 AND phone = ?2").bind(gym.id, input.phone).first();
-  if (taken) throw new ApiError(409, "This phone number is already registered at this gym.", "phone");
   if (input.email) await assertEmailFree(c.env.DB, gym.id, input.email, null);
   const linkUserId = await linkableUserId(c.env.DB, gym.id, input.email);
   const id = newId();
@@ -139,8 +137,6 @@ memberRoutes.patch("/members/:memberId", async (c) => {
   const input = readMemberInput(asBody(await c.req.json()), todayIn(gym.timezone), batchChoices(parseBatches(gym.batches), member.batch));
   const statements: D1PreparedStatement[] = [];
   if (input.phone !== member.phone) {
-    const taken = await c.env.DB.prepare("SELECT 1 FROM members WHERE gym_id = ?1 AND phone = ?2 AND id <> ?3").bind(gym.id, input.phone, member.id).first();
-    if (taken) throw new ApiError(409, "This phone number is already registered at this gym.", "phone");
     statements.push(
       c.env.DB.prepare("INSERT INTO member_phone_history (id, gym_id, member_id, old_phone, new_phone, changed_by, changed_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)").bind(
         newId(),
