@@ -5,10 +5,11 @@ import { PENDING_EXPIRY_DAYS } from "../../../shared/constants.ts";
 import { addDays, hourIn, todayIn, type IsoDate } from "../../../shared/dates.ts";
 import { matchesFilter } from "../../../shared/filters.ts";
 import { formatRupees } from "../../../shared/money.ts";
+import { followupNudge } from "../../../shared/followupNudge.ts";
 import { displayDate, reminderMessage, remindersFor, type ReminderType } from "../../../shared/reminders.ts";
 import type { Env } from "../env.ts";
 import { newId, nowIso } from "../lib/ids.ts";
-import { loadRoster, toListItem, type RosterEntry } from "../db/queries.ts";
+import { countOpenFollowups, loadRoster, toListItem, type RosterEntry } from "../db/queries.ts";
 import type { GymRow } from "../db/rows.ts";
 import { followupStaffIds, ownerUserIds } from "../push/notify.ts";
 import { gymAccess, gymIsOpen, saasReminderDue } from "../../../shared/saas.ts";
@@ -115,7 +116,8 @@ export async function runDailyForGym(env: Env, gym: GymRow, today: IsoDate): Pro
   const items = roster.map((e) => toListItem(e, today));
   const count = (f: Parameters<typeof matchesFilter>[1]) => items.filter((i) => matchesFilter(i, f)).length;
   const duesTotal = items.filter((i) => !i.archived).reduce((sum, i) => sum + i.duePaise, 0);
-  const parts = [`${count("pending")} pending`, `${count("expiring")} expiring this week`, `${count("grace")} in grace`, `${formatRupees(duesTotal)} dues`];
+  const expiring = count("expiring");
+  const parts = [`${count("pending")} pending`, `${expiring} expiring this week`, `${count("grace")} in grace`, `${formatRupees(duesTotal)} dues`];
   const owners = await ownerUserIds(db, gym.id);
   for (const ownerId of owners) {
     writes.push(queueStatement(db, gym.id, ownerId, `Good morning, ${gym.name}`, `${parts.join(" · ")}.`, `/admin/${gym.id}`, `digest-${today}`, null));
@@ -126,11 +128,11 @@ export async function runDailyForGym(env: Env, gym: GymRow, today: IsoDate): Pro
     }
   }
 
-  // The follow-up list is ready: tell the people who work through it, and open it straight on that list.
-  if (fresh.length > 0) {
-    const body = `${fresh.length === 1 ? "1 member is" : `${fresh.length} members are`} waiting for a call or message. Tap to open the list.`;
+  // The morning push for the people who work through the follow-up list: who is waiting for a call, and which plans end this week.
+  const nudge = followupNudge({ waiting: (await countOpenFollowups(db, gym.id, today)) + fresh.length, expiring });
+  if (nudge) {
     for (const staffId of await followupStaffIds(db, gym.id)) {
-      writes.push(queueStatement(db, gym.id, staffId, "Follow-ups for today", body, `/admin/${gym.id}/followups`, `followups-${today}`, null));
+      writes.push(queueStatement(db, gym.id, staffId, nudge.title, nudge.body, `/admin/${gym.id}/${nudge.page}`, `followups-${today}`, null));
     }
   }
 

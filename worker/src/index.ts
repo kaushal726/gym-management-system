@@ -12,6 +12,7 @@ import { memberRoutes } from "./routes/admin/members.ts";
 import { billingRoutes } from "./routes/admin/billing.ts";
 import { gymRoutes } from "./routes/admin/gym.ts";
 import { runDueGyms } from "./cron/daily.ts";
+import { runEveningNudges } from "./cron/nudge.ts";
 import { drainPushQueue } from "./cron/drain.ts";
 import { clearExpiredRates } from "./lib/rateLimit.ts";
 
@@ -44,8 +45,9 @@ app.post("/dev/cron", async (c) => {
   const date = c.req.query("date");
   const forced = date && isIsoDate(date) ? date : todayIn("Asia/Kolkata");
   const daily = await runDueGyms(c.env, new Date(), forced);
+  const evening = await runEveningNudges(c.env, new Date(), forced);
   const pushes = await drainPushQueue(c.env);
-  return c.json({ date: forced, daily, pushes });
+  return c.json({ date: forced, daily, evening, pushes });
 });
 
 app.notFound(() => {
@@ -97,6 +99,7 @@ export default {
     ctx.waitUntil(
       (async () => {
         await runDueGyms(env, new Date());
+        await runEveningNudges(env, new Date());
         await drainPushQueue(env);
         await clearExpiredRates(env.DB, Date.now());
       })(),

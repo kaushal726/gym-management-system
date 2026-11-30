@@ -13,6 +13,9 @@ export const NO_SHOW_DAYS = 10;
 export const EXPIRING_WINDOW_DAYS = 7;
 /** How far back the follow-up list looks for rows nobody has handled. */
 export const FOLLOWUP_LOOKBACK_DAYS = 30;
+/** The evening follow-up push goes out from this hour (gym time); an hourly run that missed it may still send until the last hour. */
+export const EVENING_NUDGE_HOUR = 19;
+export const EVENING_NUDGE_LAST_HOUR = 21;
 export const MAX_GRACE_DAYS = 30;
 export const MAX_FREEZE_DAYS = 180;
 /** Default radius for the optional location check on check-in. */

@@ -13,7 +13,7 @@ import { auditStatement } from "../../lib/audit.ts";
 import { ApiError, badInput, conflict, notFound } from "../../lib/http.ts";
 import { newId, nowIso } from "../../lib/ids.ts";
 import { asBody, bool, email, int, oneOf, optionalInt, optionalNum, optionalText, paise, text, type Body } from "../../lib/validate.ts";
-import { loadRoster, paymentsBetween, toListItem } from "../../db/queries.ts";
+import { countOpenFollowups, loadRoster, paymentsBetween, toListItem } from "../../db/queries.ts";
 import { toGymSettings, toPayment, toPlan, type PlanRow } from "../../db/rows.ts";
 import { toCsv } from "../../lib/csv.ts";
 import { notifyUsers, ownerUserIds } from "../../push/notify.ts";
@@ -50,7 +50,7 @@ gymRoutes.get("/dashboard", async (c) => {
   const owner = role === "OWNER";
   const [roster, followups, checkins] = await Promise.all([
     loadRoster(c.env.DB, gym, today),
-    c.env.DB.prepare("SELECT COUNT(*) AS n FROM followups WHERE gym_id = ?1 AND contacted_at IS NULL AND for_date >= ?2").bind(gym.id, addDays(today, -FOLLOWUP_LOOKBACK_DAYS)).first<{ n: number }>(),
+    countOpenFollowups(c.env.DB, gym.id, today),
     c.env.DB.prepare("SELECT COUNT(*) AS n FROM attendance WHERE gym_id = ?1 AND day = ?2").bind(gym.id, today).first<{ n: number }>(),
   ]);
   const items = roster.map((e) => toListItem(e, today));
@@ -75,7 +75,7 @@ gymRoutes.get("/dashboard", async (c) => {
       frozen: count("frozen"),
       pending: count("pending"),
       withDues: count("dues"),
-      openFollowups: followups?.n ?? 0,
+      openFollowups: followups,
       checkinsToday: checkins?.n ?? 0,
     },
     duesTotalPaise: items.filter((i) => !i.archived).reduce((sum, i) => sum + i.duePaise, 0),
@@ -90,8 +90,7 @@ gymRoutes.get("/dashboard", async (c) => {
 gymRoutes.get("/followups/count", async (c) => {
   const { gym } = currentStaff(c);
   const today = todayIn(gym.timezone);
-  const row = await c.env.DB.prepare("SELECT COUNT(*) AS n FROM followups WHERE gym_id = ?1 AND contacted_at IS NULL AND for_date >= ?2").bind(gym.id, addDays(today, -FOLLOWUP_LOOKBACK_DAYS)).first<{ n: number }>();
-  return c.json({ open: row?.n ?? 0 });
+  return c.json({ open: await countOpenFollowups(c.env.DB, gym.id, today) });
 });
 
 gymRoutes.get("/followups", async (c) => {
