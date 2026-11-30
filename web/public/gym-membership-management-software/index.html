@@ -122,7 +122,7 @@
       }
       section {
         padding: 84px 0;
-        scroll-margin-top: 64px;
+        scroll-margin-top: 16px;
       }
 
       /* Buttons */
@@ -179,64 +179,28 @@
         flex: none;
       }
 
-      /* Top bar: the brand sits in the middle */
-      .topbar {
-        position: sticky;
-        top: 0;
-        z-index: 40;
-        background: rgba(14, 14, 16, 0.9);
-        backdrop-filter: blur(14px);
-        -webkit-backdrop-filter: blur(14px);
-        border-bottom: 1px solid transparent;
-        transition: border-color 0.2s ease;
-      }
-      .topbar.is-scrolled {
-        border-bottom-color: rgba(255, 255, 255, 0.12);
-      }
+      /* Top bar: just the brand in the middle. It scrolls away with the page. */
       .topbar .wrap {
-        display: grid;
-        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        display: flex;
         align-items: center;
-        height: 64px;
+        justify-content: center;
+        height: 72px;
       }
       .brand {
-        grid-column: 2;
         display: inline-flex;
         align-items: center;
         gap: 10px;
         color: var(--teal);
         font-weight: 800;
         font-stretch: 82%;
-        font-size: 26px;
+        font-size: 28px;
         letter-spacing: 0.01em;
         text-decoration: none;
       }
       .brand img {
-        width: 34px;
-        height: 34px;
-        border-radius: 9px;
-      }
-      .topbar .btn {
-        grid-column: 3;
-        justify-self: end;
-        min-height: 42px;
-        padding: 0 16px;
-        font-size: 15px;
-        white-space: nowrap;
-      }
-      @media (max-width: 440px) {
-        .brand {
-          font-size: 23px;
-          gap: 8px;
-        }
-        .brand img {
-          width: 30px;
-          height: 30px;
-        }
-        .topbar .btn {
-          padding: 0 13px;
-          font-size: 14px;
-        }
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
       }
 
       /* Phone frame */
@@ -1211,7 +1175,7 @@
         max-width: 820px;
       }
       footer {
-        padding: 26px 0 104px;
+        padding: 26px 0 100px;
         background: var(--ink);
         color: rgba(255, 255, 255, 0.55);
         font-size: 14px;
@@ -1219,26 +1183,52 @@
         border-top: 1px solid rgba(255, 255, 255, 0.1);
       }
 
-      /* Sticky bottom bar on phones */
-      .dock {
+      /* Floating chat button, bottom right, always there */
+      .chatfab {
         position: fixed;
-        left: 0;
-        right: 0;
-        bottom: 0;
+        right: 16px;
+        bottom: calc(16px + env(safe-area-inset-bottom));
         z-index: 50;
-        padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
-        background: rgba(14, 14, 16, 0.94);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
-        border-top: 1px solid rgba(255, 255, 255, 0.12);
-        transform: translateY(110%);
-        transition: transform 0.35s ease;
+        isolation: isolate;
+        display: flex;
+        align-items: center;
+        height: 62px;
+        min-width: 62px;
+        border-radius: 999px;
+        background: #25d366;
+        color: #fff;
+        text-decoration: none;
+        box-shadow: 0 16px 32px -14px rgba(0, 0, 0, 0.55);
+        animation: fabin 0.7s var(--ease-spring) 1s both;
+        transition: transform 0.18s ease;
       }
-      .dock.is-on {
-        transform: none;
+      .chatfab:active {
+        transform: scale(0.94);
       }
-      .dock .btn {
-        width: 100%;
+      .chatfab::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        z-index: -1;
+        border-radius: inherit;
+        background: #25d366;
+        animation: fabpulse 2.6s ease-out 2s infinite;
+      }
+      .chatfab svg {
+        flex: none;
+        width: 32px;
+        height: 32px;
+        margin: 0 15px;
+      }
+      .chatfab__label {
+        max-width: 0;
+        overflow: hidden;
+        white-space: nowrap;
+        font-weight: 800;
+        font-size: 17px;
+        opacity: 0;
+        color: #fff;
+        animation: fablabel 15s ease-in-out 3s infinite;
       }
 
       /* Motion */
@@ -1300,6 +1290,43 @@
           transform: translateY(-12px) scale(0.92);
         }
       }
+      @keyframes fabin {
+        from {
+          opacity: 0;
+          transform: translateY(40px) scale(0.5);
+        }
+      }
+      @keyframes fabpulse {
+        0% {
+          opacity: 0.55;
+          transform: scale(1);
+        }
+        70%,
+        100% {
+          opacity: 0;
+          transform: scale(1.28);
+        }
+      }
+      @keyframes fablabel {
+        0%,
+        4% {
+          max-width: 0;
+          opacity: 0;
+          padding-right: 0;
+        }
+        9%,
+        30% {
+          max-width: 150px;
+          opacity: 1;
+          padding-right: 22px;
+        }
+        36%,
+        100% {
+          max-width: 0;
+          opacity: 0;
+          padding-right: 0;
+        }
+      }
       @keyframes notifcycle {
         0%,
         4% {
@@ -1327,7 +1354,8 @@
           animation: none !important;
           transition: none !important;
         }
-        .reel__tap {
+        .reel__tap,
+        .chatfab::before {
           display: none;
         }
         .js .reveal,
@@ -1416,8 +1444,9 @@
           width: 340px;
           height: 440px;
         }
-        .dock {
-          display: none;
+        .chatfab {
+          right: 28px;
+          bottom: 28px;
         }
         footer {
           padding-bottom: 40px;
@@ -1447,11 +1476,9 @@
     <header class="topbar dark" id="top">
       <div class="wrap">
         <a class="brand" href="#top" aria-label="GymDesk">
-          <img src="/icon.svg" alt="" width="34" height="34" />
+          <img src="/icon.svg" alt="" width="36" height="36" />
           GymDesk
         </a>
-        <a class="btn btn--accent" data-contact href="#plans" hidden>Talk to us</a>
-        <a class="btn btn--accent" data-no-contact href="#plans">See plans</a>
       </div>
     </header>
 
@@ -1863,12 +1890,10 @@
 
     <footer>GymDesk · Made by Axiom</footer>
 
-    <div class="dock" id="dock" hidden>
-      <a class="btn btn--accent" data-contact href="#plans">
-        <svg aria-hidden="true"><use href="#i-whatsapp" /></svg>
-        Chat on WhatsApp
-      </a>
-    </div>
+    <a class="chatfab" data-contact href="#plans" hidden aria-label="Chat on WhatsApp">
+      <svg aria-hidden="true"><use href="#i-whatsapp" /></svg>
+      <span class="chatfab__label">Chat with us</span>
+    </a>
 
     <script>
       (function () {
@@ -1891,19 +1916,6 @@
             a.hidden = true;
           });
         }
-
-        var topbar = document.querySelector(".topbar");
-        var dock = document.getElementById("dock");
-        var hero = document.querySelector(".hero");
-        function onScroll() {
-          topbar.classList.toggle("is-scrolled", window.scrollY > 8);
-          if (hasContact) {
-            dock.hidden = false;
-            dock.classList.toggle("is-on", window.scrollY > hero.offsetHeight * 0.55);
-          }
-        }
-        window.addEventListener("scroll", onScroll, { passive: true });
-        onScroll();
 
         /* Scroll reveal. Scenes and lock screens start their pop-ups when they come into view. */
         var targets = document.querySelectorAll(".reveal, .scene, .notify, .reel");
