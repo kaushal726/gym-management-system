@@ -110,7 +110,10 @@ const raviId = r.body.memberId;
 r = await ravi.post(`/api/public/gyms/${slug}/register`, reg);
 ok(r.status === 200 && r.body.memberId === raviId, "registering twice returns the same request");
 r = await copycat.post(`/api/public/gyms/${slug}/register`, { ...reg, name: "Copy Cat" });
-ok(r.status === 409 && r.body.field === "phone", "someone else cannot register the same phone", r.body);
+ok(r.status === 201 && r.body.memberId !== raviId, "someone else can register with the same phone: only the Gmail has to be unique", r.body);
+const copycatId = r.body.memberId;
+r = await owner.post(`${G}/members/${copycatId}/reject`, { reason: "Duplicate sign-up (smoke test)" });
+ok(r.status === 200, "the desk rejects the extra sign-up so later counts stay as they were", r.body);
 r = await owner.get(`${G}/members/${raviId}`);
 ok(r.body.member.inviteEmail === `ravi-${RUN}@gymdesk.test` && r.body.member.linkedEmail === `ravi-${RUN}@gymdesk.test`, "a QR sign-up saves their Gmail on the member record", r.body.member);
 r = await ravi.get(`/api/public/gyms/${slug}`);
@@ -735,8 +738,8 @@ r = await newOwner.patch(`${G}/members/${ashaBefore.id}`, { ...ashaEdit, email: 
 ok(r.status === 200, "the desk can save a linked member's form with their own Gmail shown in it", r.body);
 r = await newOwner.get(`${G}/members/${ashaBefore.id}`);
 ok(r.body.member.inviteEmail === `asha-${RUN}@gymdesk.test`, "saving it records the Gmail on the member", r.body.member);
-r = await asha.call("PATCH", ME, { ...ashaEdit, phone: phone(901) });
-ok(r.status === 409 && r.body.field === "phone", "she can't take a number another member here has", r.body);
+r = await newOwner.patch(`${G}/members/${copycatId}`, { name: "Copy Cat", phone: ashaBefore.phone, email: `copy-${RUN}@gymdesk.test` });
+ok(r.status === 200, "the desk can give a member a number another member here already has", r.body);
 r = await asha.call("PATCH", ME, { ...ashaEdit, phone: "12345" });
 ok(r.status === 400 && r.body.field === "phone", "a bad mobile number is refused", r.body);
 r = await asha.call("PATCH", ME, { ...ashaEdit, name: "" });
@@ -874,6 +877,21 @@ ok(JSON.stringify(r.body.batches) === JSON.stringify(["MORNING", "EVENING"]), "s
   ok(r.status === 200, "removing the staff member frees the place", r.body);
   r = await starter.post(`${S}/staff`, { email: `s2-${RUN}@gymdesk.test`, role: "TRAINER" });
   ok(r.status === 201, "so another can be added", r.body);
+
+  // The same phone can belong to two members; only the Gmail is unique. Archived members don't use up the limit.
+  const sharedPhone = phone(2999);
+  const ids = [];
+  for (const n of [1, 2]) {
+    r = await starter.post(`${S}/members`, { email: `family${n}-${RUN}@gymdesk.test`, name: `Family ${n}`, phone: sharedPhone, dob: null, gender: null, emergencyName: null, emergencyPhone: null, guardianName: null, guardianPhone: null });
+    ok(r.status === 201, `desk adds family member ${n} on a shared number`, r.body);
+    ids.push(r.body.id);
+  }
+  r = await starter.post(`${S}/members`, { email: `family1-${RUN}@gymdesk.test`, name: "Family 3", phone: sharedPhone, dob: null, gender: null, emergencyName: null, emergencyPhone: null, guardianName: null, guardianPhone: null });
+  ok(r.status === 409 && r.body.field === "email", "but the same Gmail twice is still refused", r.body);
+  for (const id of ids) {
+    r = await starter.post(`${S}/members/${id}/archive`, { reason: "Shared-number check" });
+    ok(r.status === 200, "the family members are archived again", r.body);
+  }
 
   // Fill the gym to its 80 members, then the 81st is refused everywhere.
   let firstMemberId = null;

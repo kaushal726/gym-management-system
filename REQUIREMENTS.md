@@ -47,7 +47,7 @@ GymDesk fixes those four. Everything else is secondary.
 3. Signed in, already linked to a member in this gym → member page.
 4. Not a member → form: name (prefilled from Google), phone, date of birth, gender, emergency contact name + phone, guardian name + phone if under 18, consent checkbox (DPDP).
 5. Submit → member `PENDING`. Screen shows "Show this screen at the desk" with name, Google picture and request number.
-6. Phone already exists in this gym → "Already registered — please see the desk." No new row.
+6. The same phone number can be used by more than one member in a gym (a family sharing a number, say). Only the Gmail is unique: a Gmail already used at this gym → "Already registered — please see the desk." No new row.
 7. `PENDING` older than 7 days → `LEAD` (kept for follow-up, never deleted).
 
 ### 4.2 Desk activation (approval = subscription + payment, one step)
@@ -103,7 +103,7 @@ Numbers are a hint, not proof (a photo of the QR works from anywhere).
 - Member status: `PENDING` (no plan yet), `JOINED` (has had a plan), `LEAD`, `REJECTED`. Whether they
   are active, in grace or expired today is worked out from their plan dates, never stored.
 - Grace period: per gym, default 3 days after `end`. Member counted as "in grace".
-- Phone: unique per gym, stored as 10-digit Indian mobile (`+91` assumed). Changes go to history.
+- Phone: not unique, so one number can belong to several members of a gym; stored as a 10-digit mobile (`+91` assumed). Changes go to history. The Gmail is what is unique per gym.
 - Plan price changes never touch existing subscriptions (they keep a snapshot).
 - Discount requires a reason. Backdated start requires a reason.
 - Every create/edit/void of a member, subscription, payment, freeze, plan, staff or setting writes an audit row with before/after.

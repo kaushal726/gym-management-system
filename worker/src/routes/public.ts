@@ -70,9 +70,6 @@ publicRoutes.post("/gyms/:slug/register", requireUser, async (c) => {
   const guardianName = optionalText(body, "guardianName", { max: 80 });
   const guardianPhone = optionalMobile(body, "guardianPhone");
 
-  const phoneTaken = await c.env.DB.prepare("SELECT 1 FROM members WHERE gym_id = ?1 AND phone = ?2").bind(gym.id, phone).first();
-  if (phoneTaken) throw new ApiError(409, MESSAGES.duplicatePhone, "phone");
-
   const emailTaken = await c.env.DB.prepare("SELECT 1 FROM members WHERE gym_id = ?1 AND invite_email = ?2").bind(gym.id, user.email.toLowerCase()).first();
   if (emailTaken) throw new ApiError(409, "This Gmail is already registered at this gym. Please see the desk.", "email");
 
@@ -228,8 +225,6 @@ publicRoutes.patch("/me/gyms/:gymId", requireUser, async (c) => {
   const phoneChanged = input.phone !== member.phone;
   const statements: D1PreparedStatement[] = [];
   if (phoneChanged) {
-    const taken = await c.env.DB.prepare("SELECT 1 FROM members WHERE gym_id = ?1 AND phone = ?2 AND id <> ?3").bind(gym.id, input.phone, member.id).first();
-    if (taken) throw new ApiError(409, MESSAGES.duplicatePhone, "phone");
     statements.push(
       c.env.DB.prepare("INSERT INTO member_phone_history (id, gym_id, member_id, old_phone, new_phone, changed_by, changed_at) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)").bind(newId(), gym.id, member.id, member.phone, input.phone, user.id, nowIso()),
     );
