@@ -104,8 +104,6 @@ const raviPhone = phone(1);
 const reg = { name: "Ravi Sharma", phone: `+91 ${raviPhone}`, dob: "1995-04-12", gender: "MALE", emergencyName: "Sunita", emergencyPhone: phone(2), guardianName: null, guardianPhone: null, consent: true };
 r = await ravi.post(`/api/public/gyms/${slug}/register`, { ...reg, consent: false });
 ok(r.status === 400 && r.body.field === "consent", "registration needs consent", r.body);
-r = await ravi.post(`/api/public/gyms/${slug}/register`, { ...reg, dob: "2012-01-01" });
-ok(r.status === 400 && r.body.field === "guardianName", "a minor needs a guardian", r.body);
 r = await ravi.post(`/api/public/gyms/${slug}/register`, reg);
 ok(r.status === 201, "member registers", r.body);
 const raviId = r.body.memberId;
@@ -698,6 +696,14 @@ ok(r.status === 201, "a person picks the evening batch at QR sign-up", r.body);
 const joinerId = r.body.memberId;
 r = await newOwner.get(`${G}/members/${joinerId}`);
 ok(r.body.member.batch === "EVENING", "the desk sees the evening batch on the sign-up", r.body.member);
+const youngJoiner = await new Client("Young Joiner").login(`young-${RUN}@gymdesk.test`);
+r = await youngJoiner.post(`/api/public/gyms/${slug}-new/register`, { ...reg, name: "Young Joiner", phone: phone(944), dob: addDays(today, -365 * 12), guardianName: null, guardianPhone: null });
+ok(r.status === 201, "a child signs up at the QR with no guardian details", r.body);
+r = await newOwner.post(`${G}/members`, { email: `deskchild-${RUN}@gymdesk.test`, name: "Desk Child", phone: phone(926), dob: addDays(today, -365 * 9) });
+ok(r.status === 201, "the desk adds a child with no guardian details", r.body);
+const deskChild = r.body.id;
+r = await newOwner.post(`${G}/members/${deskChild}/subscriptions`, { planId: monthly, startDate: addDays(today, -10), finalPricePaise: 150000, discountReason: null, joiningFeePaise: 0, backdateReason: null, trainerName: null, payment: null });
+ok(r.status === 201, "the owner backdates a plan without giving a reason", r.body);
 
 // Members edit their own basic details (never the Gmail); worst cases: other people, other gyms, bad input.
 const ME = `/api/public/me/gyms/${gymId}`;
@@ -737,7 +743,7 @@ ok(r.status === 400 && r.body.field === "batch", "an unknown batch is refused", 
 r = await asha.call("PATCH", ME, { ...ashaEdit, dob: "2099-01-01" });
 ok(r.status === 400 && r.body.field === "dob", "a birthday in the future is refused", r.body);
 r = await asha.call("PATCH", ME, { ...ashaEdit, dob: addDays(today, -365 * 10) });
-ok(r.status === 400 && r.body.field === "guardianName", "a child needs a guardian", r.body);
+ok(r.status === 200, "a child without a guardian is accepted", r.body);
 r = await asha.call("PATCH", ME, { ...ashaEdit, dob: addDays(today, -365 * 10), guardianName: "Father", guardianPhone: phone(961) });
 ok(r.status === 200, "a child with a guardian is accepted", r.body);
 r = await asha.call("PATCH", ME, { ...ashaEdit, batch: null, gender: null, emergencyName: null, emergencyPhone: null });

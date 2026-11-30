@@ -189,12 +189,10 @@ export function MemberDetailPage({ memberId }: { memberId: string }) {
                 <dd>{formatDate(member.dob)}</dd>
                 <dt>Emergency</dt>
                 <dd>{member.emergencyName ? `${member.emergencyName}${member.emergencyPhone ? ` · ${formatMobile(member.emergencyPhone)}` : ""}` : "—"}</dd>
-                {member.guardianName && (
+                {(member.guardianName || member.guardianPhone) && (
                   <>
                     <dt>Guardian</dt>
-                    <dd>
-                      {member.guardianName} · {formatMobile(member.guardianPhone ?? "")}
-                    </dd>
+                    <dd>{[member.guardianName, member.guardianPhone ? formatMobile(member.guardianPhone) : null].filter(Boolean).join(" · ")}</dd>
                   </>
                 )}
                 <dt>Google</dt>

@@ -70,10 +70,7 @@ billingRoutes.post("/members/:memberId/subscriptions", async (c) => {
 
   const startDate = date(body, "startDate");
   const backdateReason = optionalText(body, "backdateReason", { max: 200 });
-  if (startDate < today) {
-    if (role !== "OWNER") throw new ApiError(403, "Only the owner can start a plan on a past date.", "startDate");
-    if (!backdateReason) throw badInput("backdateReason", "Please give a reason for the past start date.");
-  }
+  if (startDate < today && role !== "OWNER") throw new ApiError(403, "Only the owner can start a plan on a past date.", "startDate");
   if (daysBetween(today, startDate) > MAX_FUTURE_START_DAYS) throw badInput("startDate");
   const endDate = planEndDate(startDate, { durationMonths: plan.duration_months, durationDays: plan.duration_days });
 

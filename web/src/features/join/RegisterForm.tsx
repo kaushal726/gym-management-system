@@ -83,10 +83,8 @@ export function RegisterForm({ slug, gymName, batches, onDone }: { slug: string;
       <Segmented label="Batch" optional value={form.batch as Batch} onChange={(v) => set("batch", v)} options={batches.map((b) => ({ value: b, label: BATCH_LABEL[b] }))} />
       {minor && (
         <div className="form-grid form-grid--2">
-          <Notice tone="info">Members under 18 need a parent or guardian's details.</Notice>
-          <span className="hide-mobile" />
-          <TextField label="Parent or guardian's name" value={form.guardianName} onChange={(e) => set("guardianName", e.target.value)} error={fieldError("guardianName")} />
-          <TextField label="Parent or guardian's mobile" type="tel" inputMode="numeric" value={form.guardianPhone} onChange={(e) => set("guardianPhone", e.target.value)} error={fieldError("guardianPhone")} />
+          <TextField label="Parent or guardian's name" optional value={form.guardianName} onChange={(e) => set("guardianName", e.target.value)} error={fieldError("guardianName")} />
+          <TextField label="Parent or guardian's mobile" optional type="tel" inputMode="numeric" value={form.guardianPhone} onChange={(e) => set("guardianPhone", e.target.value)} error={fieldError("guardianPhone")} />
         </div>
       )}
       <div className="form-grid form-grid--2">

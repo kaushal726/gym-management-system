@@ -138,8 +138,8 @@ export function MemberFormSheet({ open, gymId, today, member, batches, selfEdit 
         <Segmented label="Batch" optional value={form.batch as Batch} onChange={(v) => set("batch", v)} options={batchChoices(batches, member?.batch).map((b) => ({ value: b, label: BATCH_LABEL[b] }))} />
         {minor && (
           <div className="form-grid form-grid--2">
-            <TextField label="Guardian's name" value={form.guardianName} onChange={(e) => set("guardianName", e.target.value)} error={fieldError("guardianName")} />
-            <TextField label="Guardian's mobile" type="tel" inputMode="numeric" value={form.guardianPhone} onChange={(e) => set("guardianPhone", e.target.value)} error={fieldError("guardianPhone")} />
+            <TextField label="Guardian's name" optional value={form.guardianName} onChange={(e) => set("guardianName", e.target.value)} error={fieldError("guardianName")} />
+            <TextField label="Guardian's mobile" optional type="tel" inputMode="numeric" value={form.guardianPhone} onChange={(e) => set("guardianPhone", e.target.value)} error={fieldError("guardianPhone")} />
           </div>
         )}
         <div className="form-grid form-grid--2">
