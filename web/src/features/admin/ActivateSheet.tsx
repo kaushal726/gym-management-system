@@ -147,7 +147,7 @@ export function ActivateSheet({ open, detail, kind, onClose, onDone }: Props) {
             />
             <MoneyField label="Price" value={price} onChange={(e) => setPrice(e.target.value)} error={fieldError("finalPricePaise")} hint={discounted && plan ? `List price ${formatRupees(plan.pricePaise)}` : undefined} />
           </div>
-          {backdated && <TextField label="Why a past start date?" value={backdateReason} onChange={(e) => setBackdateReason(e.target.value)} placeholder="Joined earlier, entering from the register" error={fieldError("backdateReason")} />}
+          {backdated && <TextField label="Why a past start date?" optional value={backdateReason} onChange={(e) => setBackdateReason(e.target.value)} placeholder="Joined earlier, entering from the register" error={fieldError("backdateReason")} />}
           {discounted && <TextField label="Reason for the changed price" value={discountReason} onChange={(e) => setDiscountReason(e.target.value)} placeholder="Student offer, festival discount…" error={fieldError("discountReason")} />}
           {kind === "PT" && <TextField label="Trainer" value={trainerName} onChange={(e) => setTrainerName(e.target.value)} placeholder="Trainer's name" error={fieldError("trainerName")} />}
           {firstMembership && <MoneyField label="Joining fee" value={joiningFee} onChange={(e) => setJoiningFee(e.target.value)} error={fieldError("joiningFeePaise")} hint="Only on the first membership. Set 0 to waive." />}

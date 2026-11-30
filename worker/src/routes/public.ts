@@ -65,10 +65,8 @@ publicRoutes.post("/gyms/:slug/register", requireUser, async (c) => {
   const phone = mobile(body, "phone");
   const dob = optionalDate(body, "dob");
   if (dob && (dob > today || ageOn(dob, today) > 100)) throw badInput("dob");
-  const minor = dob != null && ageOn(dob, today) < 18;
   const guardianName = optionalText(body, "guardianName", { max: 80 });
   const guardianPhone = optionalMobile(body, "guardianPhone");
-  if (minor && (!guardianName || !guardianPhone)) throw badInput(guardianName ? "guardianPhone" : "guardianName", "A parent or guardian's name and number are needed for members under 18.");
 
   const phoneTaken = await c.env.DB.prepare("SELECT 1 FROM members WHERE gym_id = ?1 AND phone = ?2").bind(gym.id, phone).first();
   if (phoneTaken) throw new ApiError(409, MESSAGES.duplicatePhone, "phone");
