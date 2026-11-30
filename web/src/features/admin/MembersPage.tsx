@@ -9,7 +9,7 @@ import { navigate, useQueryParam } from "../../lib/router.tsx";
 import { useApi } from "../../lib/useApi.ts";
 import { Button } from "../../components/ui/Button.tsx";
 import { SelectField } from "../../components/ui/Field.tsx";
-import { EmptyState, ErrorState, ListSkeleton } from "../../components/ui/Feedback.tsx";
+import { EmptyState, ErrorState, ListSkeleton, Notice } from "../../components/ui/Feedback.tsx";
 import { useAdmin } from "./AdminShell.tsx";
 import { MemberFormSheet } from "./MemberFormSheet.tsx";
 import { MemberRow } from "./MemberRow.tsx";
@@ -19,7 +19,7 @@ const SEARCH_DELAY_MS = 250;
 const VISIBLE_FILTERS: MemberFilter[] = MEMBER_FILTERS.filter((f) => f !== "frozen");
 
 export function MembersPage() {
-  const { gymId, base, gym } = useAdmin();
+  const { gymId, base, gym, reloadGym } = useAdmin();
   const filterParam = useQueryParam("filter");
   const filter: MemberFilter = (MEMBER_FILTERS as readonly string[]).includes(filterParam ?? "") ? (filterParam as MemberFilter) : "all";
   const addOpen = useQueryParam("add") === "1";
@@ -43,6 +43,9 @@ export function MembersPage() {
           <p>{data ? `${data.counts.all} people` : " "}</p>
         </div>
       </div>
+      {gym.plan.members >= gym.plan.memberLimit && (
+        <Notice tone="warning">Your plan allows {gym.plan.memberLimit} members and all of them are used. To add more, please upgrade your GymDesk plan.</Notice>
+      )}
 
       <div className="card">
         <div className="card__bar card__bar--tools">
@@ -102,7 +105,10 @@ export function MembersPage() {
         today={localToday()}
         batches={gym.batches}
         onClose={() => navigate(`${base}/members${filter === "all" ? "" : `?filter=${filter}`}`, { replace: true })}
-        onSaved={(id) => navigate(`${base}/members/${id}?activate=1`)}
+        onSaved={(id) => {
+          reloadGym();
+          navigate(`${base}/members/${id}?activate=1`);
+        }}
       />
     </div>
   );

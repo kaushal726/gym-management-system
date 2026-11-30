@@ -10,11 +10,13 @@ import { whatsappText } from "../../../../shared/renewalMessage.ts";
 import type { AppEnv } from "../../env.ts";
 import { currentStaff, currentUser, ownerOnly } from "../../auth/guards.ts";
 import { auditStatement } from "../../lib/audit.ts";
-import { ApiError, badInput, conflict, notFound } from "../../lib/http.ts";
+import { ApiError, MESSAGES, badInput, conflict, notFound } from "../../lib/http.ts";
 import { newId, nowIso } from "../../lib/ids.ts";
 import { asBody, bool, email, int, oneOf, optionalInt, optionalNum, optionalText, paise, text, type Body } from "../../lib/validate.ts";
 import { countOpenFollowups, loadRoster, paymentsBetween, toListItem } from "../../db/queries.ts";
-import { toGymSettings, toPayment, toPlan, type PlanRow } from "../../db/rows.ts";
+import { tierOf, toGymSettings, toPayment, toPlan, type GymRow, type PlanRow } from "../../db/rows.ts";
+import { FEATURE_LOCKED_CODE, assertRoomForStaff, planInfoFor, requireFeature } from "../../lib/tier.ts";
+import { tierAllows } from "../../../../shared/tiers.ts";
 import { toCsv } from "../../lib/csv.ts";
 import { notifyUsers, ownerUserIds } from "../../push/notify.ts";
 
@@ -158,7 +160,10 @@ gymRoutes.post("/followups/:followupId/contacted", async (c) => {
   return c.json({ ok: true });
 });
 
-gymRoutes.get("/settings", (c) => c.json<GymSettings>(toGymSettings(currentStaff(c).gym)));
+gymRoutes.get("/settings", async (c) => {
+  const { gym } = currentStaff(c);
+  return c.json<GymSettings>({ ...toGymSettings(gym), plan: await planInfoFor(c.env.DB, gym) });
+});
 
 gymRoutes.patch("/settings", async (c) => {
   const { gym, role } = currentStaff(c);
@@ -179,7 +184,7 @@ gymRoutes.patch("/settings", async (c) => {
     upiId,
     graceDays: int(body, "graceDays", 0, MAX_GRACE_DAYS),
     joiningFeePaise: paise(body, "joiningFeePaise"),
-    checkinEnabled: bool(body, "checkinEnabled"),
+    checkinEnabled: readCheckinSwitch(body, gym),
     checkinLat: lat,
     checkinLng: lng,
     checkinRadiusM: lat == null ? null : (optionalInt(body, "checkinRadiusM", 30, 5000) ?? DEFAULT_CHECKIN_RADIUS_M),
@@ -220,6 +225,14 @@ gymRoutes.patch("/settings", async (c) => {
   return c.json({ ok: true });
 });
 
+/** The check-in switch. A tier without check-in can't turn it on; its stored value is left as it was, so a later upgrade finds it as the owner left it. */
+function readCheckinSwitch(body: Body, gym: GymRow): boolean {
+  const wanted = bool(body, "checkinEnabled");
+  if (tierAllows(tierOf(gym), "checkin")) return wanted;
+  if (wanted) throw new ApiError(403, MESSAGES.featureLocked, "checkinEnabled", FEATURE_LOCKED_CODE);
+  return gym.checkin_enabled === 1;
+}
+
 const SETTING_LABELS: Partial<Record<keyof GymSettings, string>> = {
   name: "gym name",
   phone: "desk phone",
@@ -242,8 +255,8 @@ function readBatches(body: Body, current: Batch[]): Batch[] {
 }
 
 /** Names of the settings that differ, for the owner's notification. */
-function settingsChanges(before: GymSettings, after: Partial<GymSettings>): string[] {
-  return (Object.keys(SETTING_LABELS) as (keyof GymSettings)[]).filter((k) => k in after && before[k] !== after[k]).map((k) => SETTING_LABELS[k]!);
+function settingsChanges(before: Omit<GymSettings, "plan">, after: Partial<GymSettings>): string[] {
+  return (Object.keys(SETTING_LABELS) as (keyof typeof before)[]).filter((k) => k in after && before[k] !== after[k]).map((k) => SETTING_LABELS[k]!);
 }
 
 gymRoutes.get("/plans", async (c) => {
@@ -317,6 +330,7 @@ gymRoutes.post("/staff", ownerOnly, async (c) => {
   const user = currentUser(c);
   const body = asBody(await c.req.json());
   const address = email(body, "email");
+  await assertRoomForStaff(c.env.DB, gym);
   const role = oneOf(body, "role", TEAM_ROLES);
   const existingUser = await c.env.DB.prepare("SELECT id FROM users WHERE email = ?1").bind(address).first<{ id: string }>();
   const result = await c.env.DB.prepare(
@@ -344,6 +358,7 @@ gymRoutes.patch("/staff/:email", ownerOnly, async (c) => {
   }>();
   if (!before) throw notFound();
   if (before.role === "OWNER") throw conflict("The gym owner is set when the gym is onboarded. Please contact support to change it.");
+  if (active && before.active === 0) await assertRoomForStaff(c.env.DB, gym);
   await c.env.DB.batch([
     c.env.DB.prepare("UPDATE gym_staff SET active = ?1, role = ?2 WHERE gym_id = ?3 AND invite_email = ?4").bind(active ? 1 : 0, role, gym.id, address),
     auditStatement(c.env.DB, { gymId: gym.id, actorId: user.id, action: active ? "STAFF_EDIT" : "STAFF_REMOVE", entity: "staff", entityId: address, before: { role: before.role, active: before.active === 1 }, after: { role, active } }),
@@ -351,7 +366,7 @@ gymRoutes.patch("/staff/:email", ownerOnly, async (c) => {
   return c.json({ ok: true });
 });
 
-gymRoutes.get("/audit", ownerOnly, async (c) => {
+gymRoutes.get("/audit", ownerOnly, requireFeature("auditLog"), async (c) => {
   const { gym } = currentStaff(c);
   const before = c.req.query("before") ?? "9999";
   const { results } = await c.env.DB.prepare(
@@ -381,7 +396,7 @@ function reportRange(gymTimezone: string, from: string | undefined, to: string |
   return { start, end };
 }
 
-gymRoutes.get("/reports/collections", ownerOnly, async (c) => {
+gymRoutes.get("/reports/collections", ownerOnly, requireFeature("reports"), async (c) => {
   const { gym } = currentStaff(c);
   const { start, end } = reportRange(gym.timezone, c.req.query("from"), c.req.query("to"));
   const rows = await paymentsBetween(c.env.DB, gym.id, start, end);
@@ -402,7 +417,7 @@ gymRoutes.get("/reports/collections", ownerOnly, async (c) => {
   });
 });
 
-gymRoutes.get("/export/members.csv", ownerOnly, async (c) => {
+gymRoutes.get("/export/members.csv", ownerOnly, requireFeature("reports"), async (c) => {
   const { gym } = currentStaff(c);
   const today = todayIn(gym.timezone);
   const items = (await loadRoster(c.env.DB, gym, today)).map((e) => toListItem(e, today));
@@ -413,7 +428,7 @@ gymRoutes.get("/export/members.csv", ownerOnly, async (c) => {
   return c.body(csv, 200, { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${gym.slug}-members-${today}.csv"` });
 });
 
-gymRoutes.get("/export/payments.csv", ownerOnly, async (c) => {
+gymRoutes.get("/export/payments.csv", ownerOnly, requireFeature("reports"), async (c) => {
   const { gym } = currentStaff(c);
   const { start, end } = reportRange(gym.timezone, c.req.query("from"), c.req.query("to"));
   const rows = await paymentsBetween(c.env.DB, gym.id, start, end);

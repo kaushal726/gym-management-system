@@ -4,6 +4,7 @@ import { useState } from "react";
 import { PiBuildingsDuotone, PiPlusBold, PiUsersThreeDuotone, PiWarningBold } from "react-icons/pi";
 import type { PlatformGym } from "../../../../shared/api.ts";
 import { GYM_ACCESS_LABEL, type GymAccess } from "../../../../shared/saas.ts";
+import { TIER_SPECS } from "../../../../shared/tiers.ts";
 import { formatDate } from "../../lib/format.ts";
 import { Link, navigate } from "../../lib/router.tsx";
 import { useApi } from "../../lib/useApi.ts";
@@ -107,7 +108,9 @@ export function PlatformPage() {
                 <span className="list-row__main">
                   <span className="list-row__title">{g.name}</span>
                   <span className="list-row__sub">{g.ownerEmail ?? "No owner"}</span>
-                  <span className="list-row__sub">{g.activeMembers} active members</span>
+                  <span className="list-row__sub">
+                    {TIER_SPECS[g.tier].label} · {g.activeMembers} active members
+                  </span>
                 </span>
                 <span className="list-row__end">
                   <Badge tone={ACCESS_TONE[g.access]}>{GYM_ACCESS_LABEL[g.access]}</Badge>

@@ -16,6 +16,7 @@ import { readMemberDetails } from "../../lib/memberInput.ts";
 import { asBody, optionalEmail, optionalText, text, type Body } from "../../lib/validate.ts";
 import { freezesOfMember, getMember, loadRoster, paymentsOfMember, standing, subscriptionsOfMember, toListItem, toStateSummary, visitsOfMember } from "../../db/queries.ts";
 import { toMemberProfile, type MemberRow } from "../../db/rows.ts";
+import { assertRoomForMember, requireFeature } from "../../lib/tier.ts";
 
 export const memberRoutes = new Hono<AppEnv>();
 
@@ -76,6 +77,7 @@ memberRoutes.post("/members", async (c) => {
   const user = currentUser(c);
   const input = readMemberInput(asBody(await c.req.json()), todayIn(gym.timezone), parseBatches(gym.batches));
   if (!input.email) throw badInput("email", "Please enter the member's Gmail so they can sign in.");
+  await assertRoomForMember(c.env.DB, gym);
   const taken = await c.env.DB.prepare("SELECT 1 FROM members WHERE gym_id = ?1 AND phone = ?2").bind(gym.id, input.phone).first();
   if (taken) throw new ApiError(409, "This phone number is already registered at this gym.", "phone");
   if (input.email) await assertEmailFree(c.env.DB, gym.id, input.email, null);
@@ -206,6 +208,8 @@ memberRoutes.post("/members/:memberId/unarchive", async (c) => {
   const { gym } = currentStaff(c);
   const user = currentUser(c);
   const member = await memberOr404(c.env.DB, gym.id, c.req.param("memberId"));
+  // An archived member does not count toward the limit; bringing one back does.
+  if (member.archived_at && (member.status === "PENDING" || member.status === "JOINED")) await assertRoomForMember(c.env.DB, gym);
   await c.env.DB.batch([
     c.env.DB.prepare("UPDATE members SET archived_at = NULL, archived_reason = NULL WHERE id = ?1").bind(member.id),
     auditStatement(c.env.DB, { gymId: gym.id, actorId: user.id, action: "MEMBER_UNARCHIVE", entity: "member", entityId: member.id }),
@@ -274,7 +278,7 @@ memberRoutes.post("/members/:memberId/claim-link", async (c) => {
 });
 
 /** Check-in marked at the desk. `at` is set when the desk phone recorded it offline and is syncing now. */
-memberRoutes.post("/members/:memberId/checkin", async (c) => {
+memberRoutes.post("/members/:memberId/checkin", requireFeature("checkin"), async (c) => {
   const { gym } = currentStaff(c);
   const user = currentUser(c);
   const member = await memberOr404(c.env.DB, gym.id, c.req.param("memberId"));
@@ -299,7 +303,7 @@ memberRoutes.post("/members/:memberId/checkin", async (c) => {
   return c.json({ ok: true, result: state, alreadyToday: already != null });
 });
 
-memberRoutes.get("/checkins", async (c) => {
+memberRoutes.get("/checkins", requireFeature("checkin"), async (c) => {
   const { gym } = currentStaff(c);
   const day = c.req.query("day") ?? todayIn(gym.timezone);
   const { results } = await c.env.DB.prepare(

@@ -20,7 +20,9 @@ const ROLE_HELP: Record<TeamRole, string> = {
 };
 
 export function StaffPage() {
-  const { gymId } = useAdmin();
+  const { gymId, gym, reloadGym } = useAdmin();
+  const { staffLimit, staff: staffUsed } = gym.plan;
+  const atLimit = staffLimit != null && staffUsed >= staffLimit;
   const { session } = useSession();
   const toast = useToast();
   const { data, error, loading, reload } = useApi<{ items: StaffEntry[] }>(`/gyms/${gymId}/staff`);
@@ -39,6 +41,7 @@ export function StaffPage() {
       setEmail("");
       toast("Invite saved. They get access when they sign in with that Google account.");
       reload();
+      reloadGym();
     } catch (err) {
       setFormError({ message: errorMessage(err), field: errorField(err) });
     } finally {
@@ -50,6 +53,7 @@ export function StaffPage() {
       await api.patch(`/gyms/${gymId}/staff/${encodeURIComponent(s.email)}`, next);
       toast(next.active ? "Access updated" : "Access removed");
       reload();
+      reloadGym();
     } catch (err) {
       toast(errorMessage(err), "error");
     }
@@ -66,6 +70,7 @@ export function StaffPage() {
           Invite
         </Button>
       </div>
+      {atLimit && <Notice tone="warning">Your plan allows {staffLimit} staff besides you, and all of them are used. To add more, please upgrade your GymDesk plan.</Notice>}
       <div className="card">
         {error && !data ? (
           <ErrorState message={error.message} onRetry={reload} />

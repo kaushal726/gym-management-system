@@ -1,8 +1,9 @@
 /* The staff app frame: sidebar on desktop; top bar, bottom nav and a "More" sheet on phones. */
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { PiArrowsClockwiseBold, PiBuildingsBold, PiChartBarBold, PiCheckSquareBold, PiGearSixBold, PiHouseBold, PiListBold, PiPhoneCallBold, PiPlusBold, PiQrCodeBold, PiRepeatBold, PiShieldCheckBold, PiSignOutBold, PiStackBold, PiUserCheckBold, PiUsersThreeBold } from "react-icons/pi";
+import { PiArrowsClockwiseBold, PiBuildingsBold, PiChartBarBold, PiCheckSquareBold, PiGearSixBold, PiHouseBold, PiListBold, PiLockSimpleBold, PiPhoneCallBold, PiPlusBold, PiQrCodeBold, PiRepeatBold, PiShieldCheckBold, PiSignOutBold, PiStackBold, PiUserCheckBold, PiUsersThreeBold } from "react-icons/pi";
 import type { GymSettings, PlatformGymDetail, StaffGym } from "../../../../shared/api.ts";
 import type { StaffRole } from "../../../../shared/constants.ts";
+import type { TierFeature } from "../../../../shared/tiers.ts";
 import { syncCheckins } from "../../lib/offlineCheckins.ts";
 import { ROLE_LABEL } from "../../lib/states.ts";
 import { Link, matchPath, navigate, usePath } from "../../lib/router.tsx";
@@ -50,6 +51,9 @@ interface NavItem {
   icon: ReactNode;
   ownerOnly?: boolean;
   needsCheckin?: boolean;
+  /** The tier feature this page needs. Without it in the plan, the item shows a lock and the page says which plan has it. */
+  feature?: TierFeature;
+  locked?: boolean;
   group?: "main" | "manage";
   /** A count shown on the item when it is above zero. */
   badge?: number;
@@ -63,10 +67,10 @@ function navItems(base: string, openFollowups: number): NavItem[] {
     { href: `${base}/checkins`, label: "Check-ins", icon: <PiCheckSquareBold />, needsCheckin: true, group: "main" },
     { href: `${base}/plans`, label: "Plans", icon: <PiStackBold />, group: "manage" },
     { href: `${base}/qr`, label: "Gym QR", icon: <PiQrCodeBold />, group: "manage" },
-    { href: `${base}/reports`, label: "Reports", icon: <PiChartBarBold />, ownerOnly: true, group: "manage" },
+    { href: `${base}/reports`, label: "Reports", icon: <PiChartBarBold />, ownerOnly: true, feature: "reports", group: "manage" },
     { href: `${base}/staff`, label: "Staff", icon: <PiUserCheckBold />, ownerOnly: true, group: "manage" },
     { href: `${base}/settings`, label: "Settings", icon: <PiGearSixBold />, group: "manage" },
-    { href: `${base}/audit`, label: "Audit log", icon: <PiShieldCheckBold />, ownerOnly: true, group: "manage" },
+    { href: `${base}/audit`, label: "Audit log", icon: <PiShieldCheckBold />, ownerOnly: true, feature: "auditLog", group: "manage" },
   ];
 }
 
@@ -75,6 +79,7 @@ function NavIcon({ item }: { item: NavItem }) {
   return (
     <span className="nav-icon">
       {item.icon}
+      {item.locked && <PiLockSimpleBold className="nav-lock" aria-label="Not in your plan" />}
       {item.badge != null && item.badge > 0 && <span className="nav-badge" aria-label={`${item.badge} open`}>{item.badge > 99 ? "99+" : item.badge}</span>}
     </span>
   );
@@ -182,7 +187,10 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
   if (!gym.data) return <ShellSkeleton />;
 
   const isOwner = staff.role === "OWNER";
-  const items = navItems(base, followups.data?.open ?? 0).filter((i) => (!i.ownerOnly || isOwner) && (!i.needsCheckin || gym.data!.checkinEnabled));
+  const { features } = gym.data.plan;
+  const items = navItems(base, followups.data?.open ?? 0)
+    .filter((i) => (!i.ownerOnly || isOwner) && (!i.needsCheckin || gym.data!.checkinEnabled))
+    .map((i) => ({ ...i, locked: i.feature != null && !features[i.feature] }));
   const otherGyms = session!.staffOf.filter((s) => s.gymId !== gymId);
   const bottom = items.slice(0, 3);
   const current = items.find((i) => isCurrent(path, i.href, base));

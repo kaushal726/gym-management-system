@@ -1390,3 +1390,16 @@
   line-height: 18px;
   text-align: center;
 }
+
+/* A small lock on a nav icon whose page is not in the gym's plan. */
+.nav-lock {
+  position: absolute;
+  top: -5px;
+  right: -8px;
+  width: 12px;
+  height: 12px;
+  padding: 1px;
+  border-radius: var(--radius-pill);
+  background: var(--surface);
+  color: var(--text-3);
+}

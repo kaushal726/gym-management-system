@@ -4,10 +4,11 @@ import type { GymBillingInput, GymDetailsInput, PlatformGymDetail } from "../../
 import { addDays, planEndDate } from "../../../../shared/dates.ts";
 import { formatRupees, rupeesToPaise } from "../../../../shared/money.ts";
 import { SAAS_PAYMENT_MODES, type SaasPaymentMode } from "../../../../shared/saas.ts";
+import { TIERS, TIER_SPECS, type Tier } from "../../../../shared/tiers.ts";
 import { ApiRequestError, api, errorField, errorMessage } from "../../lib/api.ts";
 import { formatDate } from "../../lib/format.ts";
 import { Button } from "../../components/ui/Button.tsx";
-import { MoneyField, Segmented, TextAreaField, TextField } from "../../components/ui/Field.tsx";
+import { MoneyField, Segmented, SelectField, TextAreaField, TextField } from "../../components/ui/Field.tsx";
 import { Notice } from "../../components/ui/Feedback.tsx";
 import { Sheet } from "../../components/ui/Sheet.tsx";
 
@@ -164,11 +165,11 @@ export function OwnerSheet({ open, gym, onClose, onDone }: SheetProps) {
 }
 
 export function DetailsSheet({ open, gym, onClose, onDone }: SheetProps) {
-  const [form, setForm] = useState<GymDetailsInput>({ name: gym.name, slug: gym.slug, phone: gym.phone, address: gym.address, validTill: gym.validTill });
+  const [form, setForm] = useState<GymDetailsInput>({ name: gym.name, slug: gym.slug, phone: gym.phone, address: gym.address, validTill: gym.validTill, tier: gym.tier });
   const { busy, error, setError, run, fieldError } = useForm();
   useEffect(() => {
     if (open) {
-      setForm({ name: gym.name, slug: gym.slug, phone: gym.phone, address: gym.address, validTill: gym.validTill });
+      setForm({ name: gym.name, slug: gym.slug, phone: gym.phone, address: gym.address, validTill: gym.validTill, tier: gym.tier });
       setError(null);
     }
   }, [open, gym, setError]);
@@ -199,6 +200,13 @@ export function DetailsSheet({ open, gym, onClose, onDone }: SheetProps) {
           <TextField label="Desk phone" optional value={form.phone ?? ""} onChange={(e) => setForm({ ...form, phone: e.target.value || null })} error={fieldError("phone")} />
           <TextField label="Address" optional value={form.address ?? ""} onChange={(e) => setForm({ ...form, address: e.target.value || null })} error={fieldError("address")} />
         </div>
+        <SelectField label="Tier" value={form.tier ?? gym.tier} onChange={(e) => setForm({ ...form, tier: e.target.value as Tier })} error={fieldError("tier")} hint="Takes effect at once. Members and staff above a lower tier's limit stay; nobody new can be added.">
+          {TIERS.map((t) => (
+            <option key={t} value={t}>
+              {TIER_SPECS[t].label} · up to {TIER_SPECS[t].memberLimit} members
+            </option>
+          ))}
+        </SelectField>
         <TextField label="GymDesk valid till" optional type="date" value={form.validTill ?? ""} onChange={(e) => setForm({ ...form, validTill: e.target.value || null })} error={fieldError("validTill")} hint="Sets the date directly. To log money the gym paid, use Payment." />
         {error && !error.field && <Notice tone="danger">{error.message}</Notice>}
       </div>

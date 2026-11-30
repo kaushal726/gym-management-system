@@ -7,13 +7,15 @@ import { DEFAULT_GRACE_DAYS, DEFAULT_REMINDER_HOUR, DEFAULT_TIME_ZONE, SLUG_PATT
 import { todayIn } from "../../../shared/dates.ts";
 import { MAX_AMOUNT_PAISE } from "../../../shared/money.ts";
 import { SAAS_PAYMENT_MODES } from "../../../shared/saas.ts";
+import { TIERS, type Tier } from "../../../shared/tiers.ts";
 import type { AppEnv, Env } from "../env.ts";
 import { currentUser, isPlatformAdmin, requirePlatformAdmin, requireUser } from "../auth/guards.ts";
 import { auditStatement } from "../lib/audit.ts";
 import { ApiError, badInput, conflict, forbidden, notFound } from "../lib/http.ts";
 import { newId, nowIso } from "../lib/ids.ts";
 import { asBody, date, email, int, oneOf, optionalDate, optionalText, text, type Body } from "../lib/validate.ts";
-import { accessOf, type GymRow } from "../db/rows.ts";
+import { accessOf, tierOf, type GymRow } from "../db/rows.ts";
+import { COUNTED_MEMBER_CONDITION } from "../lib/tier.ts";
 
 export const platformRoutes = new Hono<AppEnv>();
 
@@ -31,6 +33,11 @@ async function ensureSlugFree(db: D1Database, slug: string, exceptGymId?: string
   if (taken && taken.id !== exceptGymId) throw new ApiError(409, "This web address is taken. Try another.", "slug");
 }
 
+/** The tier named in the request, or `fallback` when it isn't named, so callers that predate tiers keep working. */
+function readTier(body: Body, fallback: Tier): Tier {
+  return "tier" in body ? oneOf(body, "tier", TIERS) : fallback;
+}
+
 /** The platform admin's own email never owns a gym, so the console and a gym never mix. */
 function readOwnerEmail(env: Env, body: Body, field: string): string {
   const address = email(body, field);
@@ -38,18 +45,19 @@ function readOwnerEmail(env: Env, body: Body, field: string): string {
   return address;
 }
 
-async function createGym(env: Env, body: Body, ownerEmail: string, actorId: string, plan: { name: string | null; validTill: string | null }): Promise<string> {
+async function createGym(env: Env, body: Body, ownerEmail: string, actorId: string, plan: { name: string | null; validTill: string | null; tier: Tier }): Promise<string> {
   const db = env.DB;
   const slug = readSlug(body);
   await ensureSlugFree(db, slug);
   const id = newId();
   const now = nowIso();
   const name = text(body, "name", { max: 80 });
+  const { tier } = plan;
   const owner = await db.prepare("SELECT id FROM users WHERE email = ?1").bind(ownerEmail).first<{ id: string }>();
   await db.batch([
     db.prepare(
-      `INSERT INTO gyms (id, slug, name, phone, address, timezone, grace_days, reminder_hour, saas_plan_name, valid_till, created_by, created_at)
-       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12)`,
+      `INSERT INTO gyms (id, slug, name, phone, address, timezone, grace_days, reminder_hour, saas_plan_name, valid_till, created_by, created_at, tier)
+       VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13)`,
     ).bind(
       id,
       slug,
@@ -63,9 +71,10 @@ async function createGym(env: Env, body: Body, ownerEmail: string, actorId: stri
       plan.validTill,
       actorId,
       now,
+      tier,
     ),
     db.prepare("INSERT INTO gym_staff (gym_id, invite_email, user_id, role, active, created_by, created_at) VALUES (?1, ?2, ?3, 'OWNER', 1, ?4, ?5)").bind(id, ownerEmail, owner?.id ?? null, actorId, now),
-    auditStatement(db, { gymId: id, actorId, action: "GYM_CREATE", entity: "gym", entityId: id, after: { name, slug, ownerEmail, plan: plan.name, validTill: plan.validTill } }),
+    auditStatement(db, { gymId: id, actorId, action: "GYM_CREATE", entity: "gym", entityId: id, after: { name, slug, ownerEmail, plan: plan.name, validTill: plan.validTill, tier } }),
   ]);
   return id;
 }
@@ -74,6 +83,7 @@ interface GymListRow extends GymRow {
   owner_email: string | null;
   owner_last_login_at: string | null;
   members: number;
+  member_slots: number;
   active_members: number;
   pending: number;
   staff: number;
@@ -86,6 +96,7 @@ const GYM_LIST_SQL = `
     (SELECT st.invite_email FROM gym_staff st WHERE st.gym_id = g.id AND st.role = 'OWNER' AND st.active = 1) AS owner_email,
     (SELECT u.last_login_at FROM gym_staff st JOIN users u ON u.id = st.user_id WHERE st.gym_id = g.id AND st.role = 'OWNER' AND st.active = 1) AS owner_last_login_at,
     (SELECT COUNT(*) FROM members m WHERE m.gym_id = g.id AND m.status = 'JOINED' AND m.archived_at IS NULL AND m.anonymised_at IS NULL) AS members,
+    (SELECT COUNT(*) FROM members m WHERE m.gym_id = g.id AND ${COUNTED_MEMBER_CONDITION}) AS member_slots,
     (SELECT COUNT(DISTINCT s.member_id) FROM subscriptions s WHERE s.gym_id = g.id AND s.kind = 'MEMBERSHIP' AND s.cancelled_at IS NULL
        AND ?1 BETWEEN s.start_date AND s.end_date) AS active_members,
     (SELECT COUNT(*) FROM members m WHERE m.gym_id = g.id AND m.status = 'PENDING' AND m.archived_at IS NULL) AS pending,
@@ -102,9 +113,11 @@ function toPlatformGym(r: GymListRow): PlatformGym {
     access: accessOf(r),
     validTill: r.valid_till,
     saasPlanName: r.saas_plan_name,
+    tier: tierOf(r),
     ownerEmail: r.owner_email,
     ownerLastLoginAt: r.owner_last_login_at,
     members: r.members,
+    memberSlots: r.member_slots,
     activeMembers: r.active_members,
     pending: r.pending,
     staff: r.staff,
@@ -159,6 +172,7 @@ platformRoutes.post("/gyms", requirePlatformAdmin, async (c) => {
   const id = await createGym(c.env, body, readOwnerEmail(c.env, body, "ownerEmail"), user.id, {
     name: optionalText(body, "saasPlanName", { max: 60 }),
     validTill: optionalDate(body, "validTill"),
+    tier: readTier(body, "PRO"),
   });
   return c.json({ id }, 201);
 });
@@ -169,11 +183,11 @@ platformRoutes.patch("/gyms/:id", requirePlatformAdmin, async (c) => {
   const body = asBody(await c.req.json());
   // The valid-till date is only touched when the request names it, so older callers keep working.
   const validTill = "validTill" in body ? optionalDate(body, "validTill") : gym.valid_till;
-  const next = { name: text(body, "name", { max: 80 }), slug: readSlug(body), phone: optionalText(body, "phone", { max: 20 }), address: optionalText(body, "address", { max: 200 }), validTill };
+  const next = { name: text(body, "name", { max: 80 }), slug: readSlug(body), phone: optionalText(body, "phone", { max: 20 }), address: optionalText(body, "address", { max: 200 }), validTill, tier: readTier(body, tierOf(gym)) };
   await ensureSlugFree(c.env.DB, next.slug, gym.id);
   await c.env.DB.batch([
-    c.env.DB.prepare("UPDATE gyms SET name = ?1, slug = ?2, phone = ?3, address = ?4, valid_till = ?5 WHERE id = ?6").bind(next.name, next.slug, next.phone, next.address, next.validTill, gym.id),
-    auditStatement(c.env.DB, { gymId: gym.id, actorId: user.id, action: "PLATFORM_GYM_EDIT", entity: "gym", entityId: gym.id, before: { name: gym.name, slug: gym.slug, phone: gym.phone, address: gym.address, validTill: gym.valid_till }, after: next }),
+    c.env.DB.prepare("UPDATE gyms SET name = ?1, slug = ?2, phone = ?3, address = ?4, valid_till = ?5, tier = ?6 WHERE id = ?7").bind(next.name, next.slug, next.phone, next.address, next.validTill, next.tier, gym.id),
+    auditStatement(c.env.DB, { gymId: gym.id, actorId: user.id, action: "PLATFORM_GYM_EDIT", entity: "gym", entityId: gym.id, before: { name: gym.name, slug: gym.slug, phone: gym.phone, address: gym.address, validTill: gym.valid_till, tier: tierOf(gym) }, after: next }),
   ]);
   return c.json({ ok: true });
 });
@@ -248,6 +262,11 @@ platformRoutes.post("/gyms/:id/billing", requirePlatformAdmin, async (c) => {
 platformRoutes.post("/signup-gym", requireUser, async (c) => {
   const user = currentUser(c);
   if (c.env.ALLOW_GYM_SIGNUP !== "1" || isPlatformAdmin(c.env, user.email)) throw forbidden();
-  const id = await createGym(c.env, asBody(await c.req.json()), user.email, user.id, { name: null, validTill: null });
+  const id = await createGym(c.env, asBody(await c.req.json()), user.email, user.id, {
+    name: null,
+    validTill: null,
+    // Self-serve gyms never pick their own tier: they start on the smallest one and the platform admin moves them up.
+    tier: "STARTER",
+  });
   return c.json({ id }, 201);
 });
