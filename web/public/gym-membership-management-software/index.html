@@ -1,0 +1,2003 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>GymDesk | Run your gym from one app</title>
+    <meta name="description" content="Renewals, dues and follow-ups in one app. Plans from ₹299." />
+    <meta name="theme-color" content="#0e0e10" />
+    <link rel="canonical" href="https://gymdeskapp.pages.dev/gym-membership-management-software/" />
+    <link rel="icon" href="/icon.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="GymDesk | Run your gym from one app" />
+    <meta property="og:description" content="Renewals, dues and follow-ups in one app." />
+    <meta property="og:image" content="https://gymdeskapp.pages.dev/gym-membership-management-software/img/og.jpg" />
+    <meta property="og:url" content="https://gymdeskapp.pages.dev/gym-membership-management-software/" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preload" href="/gym-membership-management-software/fonts/archivo-latin-wdth-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <script>
+      document.documentElement.classList.add("js");
+    </script>
+    <style>
+      @font-face {
+        font-family: "Archivo Variable";
+        font-style: normal;
+        font-display: swap;
+        font-weight: 100 900;
+        font-stretch: 62% 125%;
+        src: url("/gym-membership-management-software/fonts/archivo-latin-wdth-normal.woff2") format("woff2-variations");
+      }
+
+      :root {
+        color-scheme: light;
+        --font: "Archivo Variable", system-ui, -apple-system, "Segoe UI", sans-serif;
+        --ink: #0e0e10;
+        --ink-2: #1a1b20;
+        --bg: #f4f4f1;
+        --surface: #ffffff;
+        --surface-2: #ecece8;
+        --line: #e1e1dc;
+        --text: #0e0e10;
+        --muted: #5b5b64;
+        --accent: #1479c8;
+        --accent-dark: #0f5f9e;
+        --accent-soft: #dcedfb;
+        --panel-accent: #3b9cf0;
+        --teal: #5eead4;
+        --on-dark-muted: rgba(255, 255, 255, 0.74);
+        --radius: 26px;
+        --gutter: 20px;
+        --max: 1160px;
+        --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+        --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+        -webkit-text-size-adjust: 100%;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--text);
+        font-family: var(--font);
+        font-size: 17px;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        overflow-x: hidden;
+      }
+      img {
+        display: block;
+        max-width: 100%;
+        height: auto;
+      }
+      h1,
+      h2,
+      h3,
+      p,
+      ul,
+      ol,
+      figure {
+        margin: 0;
+      }
+      ul,
+      ol {
+        padding: 0;
+        list-style: none;
+      }
+      a {
+        color: inherit;
+      }
+      :focus-visible {
+        outline: 3px solid var(--panel-accent);
+        outline-offset: 3px;
+        border-radius: 10px;
+      }
+      [hidden] {
+        display: none !important;
+      }
+
+      .wrap {
+        width: 100%;
+        max-width: var(--max);
+        margin: 0 auto;
+        padding: 0 var(--gutter);
+      }
+      .display {
+        font-weight: 800;
+        font-stretch: 82%;
+        letter-spacing: -0.02em;
+        line-height: 1;
+        text-wrap: balance;
+      }
+      .dark {
+        background: var(--ink);
+        color: #fff;
+      }
+      section {
+        padding: 84px 0;
+        scroll-margin-top: 64px;
+      }
+
+      /* Buttons */
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 56px;
+        padding: 0 30px;
+        border: 0;
+        border-radius: 999px;
+        font: inherit;
+        font-weight: 700;
+        font-size: 17px;
+        text-decoration: none;
+        cursor: pointer;
+        transition: transform 0.18s ease, background-color 0.18s ease, box-shadow 0.18s ease;
+      }
+      .btn:active {
+        transform: scale(0.97);
+      }
+      .btn--accent {
+        background: var(--accent);
+        color: #fff;
+      }
+      .btn--accent:hover {
+        background: var(--accent-dark);
+      }
+      .btn--ghost {
+        background: transparent;
+        color: #fff;
+        box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.4);
+      }
+      .btn--ghost:hover {
+        box-shadow: inset 0 0 0 1.5px #fff;
+      }
+      .btn--white {
+        background: #fff;
+        color: var(--ink);
+      }
+      .btn--ink {
+        background: var(--ink);
+        color: #fff;
+      }
+      .btn--line {
+        background: transparent;
+        color: var(--ink);
+        box-shadow: inset 0 0 0 1.5px var(--ink);
+      }
+      .btn svg {
+        width: 22px;
+        height: 22px;
+        flex: none;
+      }
+
+      /* Top bar: the brand sits in the middle */
+      .topbar {
+        position: sticky;
+        top: 0;
+        z-index: 40;
+        background: rgba(14, 14, 16, 0.9);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid transparent;
+        transition: border-color 0.2s ease;
+      }
+      .topbar.is-scrolled {
+        border-bottom-color: rgba(255, 255, 255, 0.12);
+      }
+      .topbar .wrap {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+        align-items: center;
+        height: 64px;
+      }
+      .brand {
+        grid-column: 2;
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        color: var(--teal);
+        font-weight: 800;
+        font-stretch: 82%;
+        font-size: 26px;
+        letter-spacing: 0.01em;
+        text-decoration: none;
+      }
+      .brand img {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+      }
+      .topbar .btn {
+        grid-column: 3;
+        justify-self: end;
+        min-height: 42px;
+        padding: 0 16px;
+        font-size: 15px;
+        white-space: nowrap;
+      }
+      @media (max-width: 440px) {
+        .brand {
+          font-size: 23px;
+          gap: 8px;
+        }
+        .brand img {
+          width: 30px;
+          height: 30px;
+        }
+        .topbar .btn {
+          padding: 0 13px;
+          font-size: 14px;
+        }
+      }
+
+      /* Phone frame */
+      .phone {
+        position: relative;
+        padding: 9px;
+        border-radius: 46px;
+        background: #17181c;
+        box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.14), 0 40px 70px -34px rgba(0, 0, 0, 0.5);
+      }
+      .phone__screen {
+        position: relative;
+        overflow: hidden;
+        border-radius: 38px;
+        background: var(--bg);
+        line-height: 0;
+      }
+      .phone__screen img {
+        width: 100%;
+      }
+      .qr-blur {
+        position: absolute;
+        left: 21%;
+        top: 44.4%;
+        width: 58%;
+        height: 25.2%;
+        border-radius: 8%;
+        backdrop-filter: blur(7px);
+        -webkit-backdrop-filter: blur(7px);
+        background: rgba(255, 255, 255, 0.35);
+      }
+
+      /* Pop-up cards that spring in around a phone */
+      .stage {
+        position: relative;
+        display: flex;
+        justify-content: center;
+        width: 100%;
+      }
+      .pop {
+        position: absolute;
+        z-index: 3;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 16px;
+        border-radius: 20px;
+        background: #fff;
+        color: var(--ink);
+        font-weight: 700;
+        font-size: 15px;
+        line-height: 1.25;
+        box-shadow: 0 22px 44px -22px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(0, 0, 0, 0.05);
+        opacity: 0;
+        transform: translateY(16px) scale(0.7);
+        white-space: nowrap;
+      }
+      .pop small {
+        display: block;
+        font-size: 12.5px;
+        font-weight: 600;
+        color: var(--muted);
+      }
+      .pop__ico {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        background: var(--accent-soft);
+        color: var(--accent-dark);
+      }
+      .pop__ico svg {
+        width: 22px;
+        height: 22px;
+      }
+      .pop--ok .pop__ico {
+        background: #d9f3e4;
+        color: #14733f;
+      }
+      .pop--warn .pop__ico {
+        background: #fde6df;
+        color: #b6361f;
+      }
+      .pop--ink {
+        background: var(--ink);
+        color: #fff;
+        box-shadow: 0 22px 44px -22px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.14);
+      }
+      .pop--ink small {
+        color: var(--on-dark-muted);
+      }
+      .pop--ink .pop__ico {
+        background: rgba(255, 255, 255, 0.14);
+        color: #fff;
+      }
+      .pop--bubble {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 4px;
+        max-width: 250px;
+        white-space: normal;
+        background: #dcf8c6;
+        border-radius: 18px 18px 18px 6px;
+        font-weight: 500;
+        font-size: 14.5px;
+        color: #1b2b17;
+      }
+      .pop--bubble b {
+        font-weight: 800;
+      }
+      .pop--bubble small {
+        align-self: flex-end;
+        color: #4d6b43;
+      }
+
+      /* Hero (centered) */
+      .hero {
+        padding: 44px 0 0;
+        overflow: hidden;
+        text-align: center;
+      }
+      .hero .wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 18px;
+      }
+      .hero h1 {
+        font-size: clamp(46px, 13vw, 96px);
+        max-width: 880px;
+      }
+      .hero h1 em {
+        font-style: normal;
+        color: var(--panel-accent);
+      }
+      .hero__sub {
+        font-size: clamp(20px, 5vw, 28px);
+        font-weight: 600;
+        color: var(--on-dark-muted);
+      }
+      .hero__cta {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+        margin-top: 8px;
+      }
+      .hero .stage {
+        margin-top: 40px;
+        padding-bottom: 0;
+        height: min(118vw, 640px);
+        overflow: hidden;
+      }
+      .hero__ring {
+        position: absolute;
+        top: 46%;
+        left: 50%;
+        width: min(130vw, 640px);
+        aspect-ratio: 1;
+        transform: translate(-50%, -50%);
+        border-radius: 50%;
+        border: 62px solid rgba(59, 156, 240, 0.16);
+        pointer-events: none;
+      }
+      .hero .phone {
+        width: min(72vw, 310px);
+        align-self: flex-start;
+        animation: rise-up 1s var(--ease-out) 0.25s both;
+      }
+      .hero .pop {
+        animation: popcycle 10s ease-in-out infinite;
+        animation-delay: var(--d);
+      }
+      .hero .pop--a {
+        top: 14%;
+        left: 3%;
+      }
+      .hero .pop--b {
+        top: 42%;
+        right: 2%;
+      }
+      .hero .pop--c {
+        top: 66%;
+        left: 1%;
+      }
+      .proof {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px 26px;
+        padding: 26px var(--gutter) 30px;
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        color: var(--on-dark-muted);
+        font-size: 15px;
+        font-weight: 600;
+      }
+      .proof li {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .proof svg {
+        width: 18px;
+        height: 18px;
+        color: var(--teal);
+      }
+
+
+      /* Screen-recording style demos: real app screens that play in a loop, with a tap marker */
+      .reels {
+        background: var(--bg);
+        overflow: hidden;
+      }
+      .reel {
+        width: min(78vw, 320px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 22px;
+      }
+      .reel__title {
+        font-size: 26px;
+        font-weight: 800;
+        font-stretch: 82%;
+        letter-spacing: -0.01em;
+        line-height: 1.05;
+        text-align: center;
+      }
+      .reel .phone {
+        width: min(66vw, 270px);
+      }
+      .reel__screen {
+        aspect-ratio: 609 / 1318;
+        background: var(--bg);
+      }
+      .reel__f {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        opacity: 0;
+      }
+      .reel__f:first-child {
+        opacity: 1;
+      }
+      .reel__tap {
+        position: absolute;
+        z-index: 3;
+        left: var(--x1);
+        top: var(--y1);
+        width: 54px;
+        height: 54px;
+        margin: -27px 0 0 -27px;
+        border-radius: 50%;
+        background: rgba(20, 121, 200, 0.28);
+        box-shadow: 0 0 0 2px rgba(20, 121, 200, 0.9);
+        opacity: 0;
+        pointer-events: none;
+      }
+      .reel__steps {
+        display: flex;
+        gap: 6px;
+        justify-content: center;
+        flex-wrap: wrap;
+      }
+      .reel__steps li {
+        padding: 7px 13px;
+        border-radius: 999px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 13.5px;
+        font-weight: 700;
+        opacity: 0.3;
+      }
+      .reel__steps li:first-child {
+        opacity: 1;
+      }
+      .reel.is-in .reel__f:nth-child(1) {
+        animation: rf1 var(--T, 10s) ease-in-out infinite;
+      }
+      .reel.is-in .reel__f:nth-child(2) {
+        animation: rf2 var(--T, 10s) ease-in-out infinite;
+      }
+      .reel.is-in .reel__f:nth-child(3) {
+        animation: rf3 var(--T, 10s) ease-in-out infinite;
+      }
+      .reel.is-in .reel__tap {
+        animation: rtap var(--T, 10s) ease-in-out infinite;
+      }
+      .reel.is-in .reel__steps li:nth-child(1) {
+        animation: rc1 var(--T, 10s) ease-in-out infinite;
+      }
+      .reel.is-in .reel__steps li:nth-child(2) {
+        animation: rc2 var(--T, 10s) ease-in-out infinite;
+      }
+      .reel.is-in .reel__steps li:nth-child(3) {
+        animation: rc3 var(--T, 10s) ease-in-out infinite;
+      }
+      @keyframes rf1 {
+        0%, 30% { opacity: 1; }
+        36%, 94% { opacity: 0; }
+        100% { opacity: 1; }
+      }
+      @keyframes rf2 {
+        0%, 30% { opacity: 0; }
+        36%, 63% { opacity: 1; }
+        69%, 100% { opacity: 0; }
+      }
+      @keyframes rf3 {
+        0%, 63% { opacity: 0; }
+        69%, 94% { opacity: 1; }
+        100% { opacity: 0; }
+      }
+      @keyframes rc1 {
+        0%, 32% { opacity: 1; }
+        38%, 94% { opacity: 0.3; }
+        100% { opacity: 1; }
+      }
+      @keyframes rc2 {
+        0%, 32% { opacity: 0.3; }
+        38%, 65% { opacity: 1; }
+        71%, 100% { opacity: 0.3; }
+      }
+      @keyframes rc3 {
+        0%, 65% { opacity: 0.3; }
+        71%, 94% { opacity: 1; }
+        100% { opacity: 0.3; }
+      }
+      @keyframes rtap {
+        0%, 12% { opacity: 0; left: var(--x1); top: var(--y1); transform: scale(1.8); }
+        18% { opacity: 1; left: var(--x1); top: var(--y1); transform: scale(1); }
+        25% { opacity: 1; left: var(--x1); top: var(--y1); transform: scale(0.78); }
+        31% { opacity: 0; left: var(--x1); top: var(--y1); transform: scale(1.5); }
+        32%, 44% { opacity: 0; left: var(--x2); top: var(--y2); transform: scale(1.8); }
+        50% { opacity: 1; left: var(--x2); top: var(--y2); transform: scale(1); }
+        57% { opacity: 1; left: var(--x2); top: var(--y2); transform: scale(0.78); }
+        63%, 100% { opacity: 0; left: var(--x2); top: var(--y2); transform: scale(1.5); }
+      }
+
+      /* Scenes: the problem, then the fix */
+      .scene .wrap {
+        display: grid;
+        gap: 44px;
+        align-items: center;
+        justify-items: center;
+      }
+      .scene--tint {
+        background: var(--surface);
+      }
+      .scene__copy {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        text-align: center;
+        align-items: center;
+      }
+      .scene__copy h2 {
+        font-size: clamp(38px, 10.5vw, 68px);
+      }
+      .scene__copy .problem {
+        display: block;
+        color: var(--muted);
+        text-decoration: line-through;
+        text-decoration-thickness: 3px;
+        text-decoration-color: rgba(182, 54, 31, 0.55);
+      }
+      .scene__copy .fix {
+        display: block;
+        color: var(--ink);
+      }
+      .tag {
+        display: inline-block;
+        margin-top: 8px;
+        padding: 5px 14px;
+        border-radius: 999px;
+        background: var(--ink);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 700;
+      }
+      .scene .stage {
+        min-height: 480px;
+        align-items: flex-start;
+        padding-bottom: 20px;
+      }
+      .scene .phone {
+        width: min(66vw, 290px);
+        transform: translateY(70px) scale(0.92);
+        opacity: 0;
+        transition: transform 0.9s var(--ease-out), opacity 0.7s ease;
+      }
+      .scene .stage--pair {
+        max-width: 430px;
+        margin: 0 auto;
+        height: min(116vw, 590px);
+      }
+      .scene .stage--pair .phone {
+        position: absolute;
+        width: 58%;
+      }
+      .scene .stage--pair .phone--a {
+        left: 0;
+        top: 0;
+      }
+      .scene .stage--pair .phone--b {
+        right: 0;
+        top: 12%;
+        z-index: 2;
+      }
+      .scene.is-in .phone {
+        transform: none;
+        opacity: 1;
+      }
+      .scene.is-in .phone--b {
+        transition-delay: 0.25s;
+      }
+      .scene.is-in .pop {
+        animation: popin 0.8s var(--ease-spring) both, bob 6s ease-in-out infinite;
+        animation-delay: var(--d), calc(var(--d) + 0.9s);
+      }
+      .scene .pop--p1 {
+        top: 6%;
+        left: 0;
+      }
+      .scene .stage--pair .pop--p1 {
+        top: 52%;
+        left: -2%;
+      }
+      .scene .pop--p2 {
+        top: 52%;
+        right: 0;
+      }
+      .scene .pop--p3 {
+        bottom: 8%;
+        left: 2%;
+      }
+
+      /* Lock screens */
+      .notify {
+        overflow: hidden;
+      }
+      .notify__head {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        text-align: center;
+        margin-bottom: 40px;
+      }
+      .notify__head h2 {
+        font-size: clamp(38px, 10.5vw, 68px);
+      }
+      .notify__head p {
+        font-size: 22px;
+        font-weight: 600;
+        color: var(--on-dark-muted);
+      }
+      .lockrow {
+        justify-content: flex-start;
+      }
+      .lock {
+        position: relative;
+        width: min(74vw, 300px);
+        padding: 9px;
+        border-radius: 46px;
+        background: #202228;
+        box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.16), 0 44px 80px -40px rgba(0, 0, 0, 0.8);
+      }
+      .lock__screen {
+        position: relative;
+        overflow: hidden;
+        border-radius: 38px;
+        aspect-ratio: 9 / 18.6;
+        background: #0a1020;
+        color: #fff;
+        display: flex;
+        flex-direction: column;
+        padding: 44px 12px 16px;
+      }
+      .lock__ring {
+        position: absolute;
+        border-radius: 50%;
+        pointer-events: none;
+      }
+      .lock__ring--1 {
+        top: -90px;
+        right: -110px;
+        width: 320px;
+        height: 320px;
+        border: 40px solid rgba(59, 156, 240, 0.2);
+      }
+      .lock__ring--2 {
+        bottom: -120px;
+        left: -140px;
+        width: 340px;
+        height: 340px;
+        background: rgba(94, 234, 212, 0.07);
+      }
+      .lock__island {
+        position: absolute;
+        top: 12px;
+        left: 50%;
+        width: 84px;
+        height: 24px;
+        transform: translateX(-50%);
+        border-radius: 999px;
+        background: #000;
+      }
+      .lock__date {
+        position: relative;
+        text-align: center;
+        font-size: 15px;
+        font-weight: 600;
+        color: rgba(255, 255, 255, 0.82);
+        margin-top: 10px;
+      }
+      .lock__time {
+        position: relative;
+        text-align: center;
+        font-size: 82px;
+        font-weight: 300;
+        font-stretch: 90%;
+        line-height: 1;
+        letter-spacing: -0.02em;
+        margin: 2px 0 18px;
+      }
+      .lock__notifs {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+      .notif {
+        display: flex;
+        gap: 10px;
+        padding: 11px 12px;
+        border-radius: 20px;
+        background: rgba(255, 255, 255, 0.17);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.1);
+        opacity: 0;
+        transform: translateY(-18px) scale(0.95);
+        line-height: 1.3;
+      }
+      .notif__icon {
+        flex: none;
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: #000;
+        display: grid;
+        place-items: center;
+      }
+      .notif__icon img {
+        width: 24px;
+        height: 24px;
+        border-radius: 6px;
+      }
+      .notif__top {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11.5px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: rgba(255, 255, 255, 0.66);
+      }
+      .notif__title {
+        font-size: 14.5px;
+        font-weight: 800;
+      }
+      .notif__body {
+        font-size: 13.5px;
+        color: rgba(255, 255, 255, 0.88);
+      }
+      .lock__home {
+        position: absolute;
+        bottom: 8px;
+        left: 50%;
+        width: 110px;
+        height: 5px;
+        transform: translateX(-50%);
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.7);
+      }
+      .lock__label {
+        margin-top: 18px;
+        text-align: center;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--on-dark-muted);
+      }
+      .notify.is-in .notif {
+        animation: notifcycle 9s ease-in-out infinite;
+        animation-delay: var(--d);
+      }
+
+      /* Swipers */
+      .swiper {
+        display: flex;
+        gap: 16px;
+        overflow-x: auto;
+        scroll-snap-type: x mandatory;
+        scroll-behavior: smooth;
+        -webkit-overflow-scrolling: touch;
+        scrollbar-width: none;
+        padding: 6px var(--gutter) 22px;
+        margin: 0 calc(var(--gutter) * -1);
+        cursor: grab;
+        overscroll-behavior-x: contain;
+      }
+      .swiper::-webkit-scrollbar {
+        display: none;
+      }
+      .swiper.is-drag {
+        cursor: grabbing;
+        scroll-snap-type: none;
+        scroll-behavior: auto;
+      }
+      .swiper > * {
+        flex: none;
+        scroll-snap-align: center;
+      }
+      .dots {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 4px;
+      }
+      .dots button {
+        width: 9px;
+        height: 9px;
+        padding: 0;
+        border: 0;
+        border-radius: 999px;
+        background: rgba(120, 120, 130, 0.35);
+        cursor: pointer;
+        transition: width 0.25s ease, background-color 0.25s ease;
+      }
+      .dots button[aria-current="true"] {
+        width: 26px;
+        background: var(--accent);
+      }
+      .dark .dots button {
+        background: rgba(255, 255, 255, 0.3);
+      }
+      .dark .dots button[aria-current="true"] {
+        background: #fff;
+      }
+      .section-title {
+        text-align: center;
+        font-size: clamp(38px, 10.5vw, 68px);
+        margin-bottom: 36px;
+      }
+
+      /* Feature cards */
+      .fcard {
+        position: relative;
+        width: min(78vw, 300px);
+        border-radius: var(--radius);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        padding: 22px 20px 0;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        height: 450px;
+      }
+      .fcard h3 {
+        font-size: 28px;
+        font-weight: 800;
+        font-stretch: 82%;
+        letter-spacing: -0.01em;
+        line-height: 1.05;
+      }
+      .fcard .tag {
+        align-self: flex-start;
+        margin: -8px 0 0;
+        padding: 3px 12px;
+        font-size: 12px;
+      }
+      .fcard__shot {
+        margin-top: auto;
+        border-radius: 28px 28px 0 0;
+        overflow: hidden;
+        border: 7px solid #17181c;
+        border-bottom: 0;
+        line-height: 0;
+        height: 340px;
+      }
+      .fcard__shot img {
+        width: 100%;
+        object-fit: cover;
+        object-position: top;
+      }
+      .fcard--dark {
+        background: var(--ink);
+        color: #fff;
+        border-color: var(--ink);
+      }
+
+      /* Steps */
+      .steps {
+        background: var(--surface);
+      }
+      .step {
+        position: relative;
+        width: min(78vw, 300px);
+        height: 420px;
+        padding: 24px 22px 0;
+        border-radius: var(--radius);
+        background: var(--bg);
+        border: 1px solid var(--line);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+      .step__n {
+        font-size: 70px;
+        font-weight: 800;
+        font-stretch: 70%;
+        line-height: 0.95;
+        color: var(--accent);
+      }
+      .step h3 {
+        font-size: 27px;
+        font-weight: 800;
+        font-stretch: 82%;
+        line-height: 1.05;
+      }
+      .step .fcard__shot {
+        height: 230px;
+      }
+
+      /* Plans */
+      .plans .swiper {
+        align-items: stretch;
+        padding-top: 20px;
+      }
+      .plan {
+        position: relative;
+        width: min(82vw, 330px);
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+        padding: 30px 26px 26px;
+        border-radius: 30px;
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        overflow: hidden;
+      }
+      .plan__ring {
+        position: absolute;
+        top: -70px;
+        right: -70px;
+        width: 210px;
+        height: 210px;
+        border-radius: 50%;
+        border: 30px solid rgba(20, 121, 200, 0.1);
+        pointer-events: none;
+      }
+      .plan__top {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+      }
+      .plan__icon {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        background: var(--accent-soft);
+        color: var(--accent-dark);
+      }
+      .plan__icon svg {
+        width: 28px;
+        height: 28px;
+      }
+      .plan__name {
+        font-size: 26px;
+        font-weight: 800;
+        font-stretch: 82%;
+        line-height: 1;
+      }
+      .plan__sub {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--muted);
+        margin-top: 4px;
+      }
+      .plan__price {
+        display: flex;
+        align-items: baseline;
+        gap: 6px;
+        margin-top: 6px;
+      }
+      .plan__price strong {
+        font-size: 74px;
+        font-weight: 800;
+        font-stretch: 74%;
+        line-height: 0.9;
+        letter-spacing: -0.02em;
+      }
+      .plan__price span {
+        font-weight: 700;
+        color: var(--muted);
+        font-size: 17px;
+      }
+      .plan__year {
+        margin-top: -10px;
+        font-size: 14.5px;
+        font-weight: 700;
+        color: var(--accent-dark);
+      }
+      .plan__list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        padding-top: 18px;
+        border-top: 1px solid var(--line);
+        font-size: 16px;
+        font-weight: 700;
+      }
+      .plan__list li {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .plan__list .ck {
+        flex: none;
+        display: grid;
+        place-items: center;
+        width: 24px;
+        height: 24px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: #fff;
+      }
+      .plan__list .ck svg {
+        width: 14px;
+        height: 14px;
+      }
+      .plan__list .off {
+        color: #92929a;
+        font-weight: 600;
+      }
+      .plan__list .off .ck {
+        background: var(--surface-2);
+        color: #a4a4ab;
+      }
+      .plan__list .pro-only::after {
+        content: "Pro";
+        margin-left: auto;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: rgba(255, 255, 255, 0.22);
+        font-size: 11.5px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+      }
+      .plan .btn {
+        margin-top: auto;
+        width: 100%;
+      }
+      .plan__pill {
+        align-self: flex-start;
+        margin-bottom: -6px;
+        padding: 5px 12px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+      }
+
+      .plan--growth {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: #fff;
+      }
+      .plan--growth .plan__ring {
+        border-color: rgba(59, 156, 240, 0.2);
+      }
+      .plan--growth .plan__icon {
+        background: rgba(59, 156, 240, 0.2);
+        color: var(--panel-accent);
+      }
+      .plan--growth .plan__sub,
+      .plan--growth .plan__price span {
+        color: var(--on-dark-muted);
+      }
+      .plan--growth .plan__year {
+        color: var(--teal);
+      }
+      .plan--growth .plan__list {
+        border-top-color: rgba(255, 255, 255, 0.16);
+      }
+      .plan--growth .plan__list .ck {
+        background: var(--panel-accent);
+        color: var(--ink);
+      }
+      .plan--growth .plan__list .off {
+        color: #8b8b94;
+      }
+      .plan--growth .plan__list .off .ck {
+        background: rgba(255, 255, 255, 0.1);
+        color: #8b8b94;
+      }
+      .plan--growth .plan__pill {
+        background: var(--accent);
+        color: #fff;
+      }
+
+      .plan--pro {
+        background: var(--accent);
+        border-color: var(--accent);
+        color: #fff;
+      }
+      .plan--pro .plan__ring {
+        border-color: rgba(255, 255, 255, 0.16);
+      }
+      .plan--pro .plan__icon {
+        background: rgba(255, 255, 255, 0.2);
+        color: #fff;
+      }
+      .plan--pro .plan__sub,
+      .plan--pro .plan__price span,
+      .plan--pro .plan__year {
+        color: rgba(255, 255, 255, 0.86);
+      }
+      .plan--pro .plan__list {
+        border-top-color: rgba(255, 255, 255, 0.28);
+      }
+      .plan--pro .plan__list .ck {
+        background: #fff;
+        color: var(--accent-dark);
+      }
+      .plan--pro .plan__pill {
+        background: #fff;
+        color: var(--accent-dark);
+      }
+      .plans__note {
+        margin-top: 8px;
+        text-align: center;
+        color: var(--muted);
+        font-weight: 600;
+        font-size: 15px;
+      }
+
+      /* Closing */
+      .final {
+        text-align: center;
+        padding: 96px 0 100px;
+      }
+      .final .wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 28px;
+      }
+      .final h2 {
+        font-size: clamp(46px, 13vw, 92px);
+        max-width: 820px;
+      }
+      footer {
+        padding: 26px 0 104px;
+        background: var(--ink);
+        color: rgba(255, 255, 255, 0.55);
+        font-size: 14px;
+        text-align: center;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+      }
+
+      /* Sticky bottom bar on phones */
+      .dock {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        z-index: 50;
+        padding: 12px var(--gutter) calc(12px + env(safe-area-inset-bottom));
+        background: rgba(14, 14, 16, 0.94);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-top: 1px solid rgba(255, 255, 255, 0.12);
+        transform: translateY(110%);
+        transition: transform 0.35s ease;
+      }
+      .dock.is-on {
+        transform: none;
+      }
+      .dock .btn {
+        width: 100%;
+      }
+
+      /* Motion */
+      .js .reveal {
+        opacity: 0;
+        transform: translateY(28px);
+        transition: opacity 0.7s ease, transform 0.8s var(--ease-out);
+        transition-delay: calc(var(--i, 0) * 90ms);
+      }
+      .js .reveal.is-in {
+        opacity: 1;
+        transform: none;
+      }
+      .rise {
+        animation: rise 0.8s var(--ease-out) both;
+        animation-delay: calc(var(--i, 0) * 110ms);
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(24px);
+        }
+      }
+      @keyframes rise-up {
+        from {
+          opacity: 0;
+          transform: translateY(90px) scale(0.94);
+        }
+      }
+      @keyframes popin {
+        from {
+          opacity: 0;
+          transform: translateY(16px) scale(0.6);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+      @keyframes bob {
+        50% {
+          transform: translateY(-7px);
+        }
+      }
+      @keyframes popcycle {
+        0%,
+        4% {
+          opacity: 0;
+          transform: translateY(16px) scale(0.6);
+        }
+        10%,
+        72% {
+          opacity: 1;
+          transform: none;
+        }
+        82%,
+        100% {
+          opacity: 0;
+          transform: translateY(-12px) scale(0.92);
+        }
+      }
+      @keyframes notifcycle {
+        0%,
+        4% {
+          opacity: 0;
+          transform: translateY(-18px) scale(0.95);
+        }
+        12%,
+        86% {
+          opacity: 1;
+          transform: none;
+        }
+        95%,
+        100% {
+          opacity: 0;
+          transform: translateY(8px) scale(0.97);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        html {
+          scroll-behavior: auto;
+        }
+        *,
+        *::before,
+        *::after {
+          animation: none !important;
+          transition: none !important;
+        }
+        .reel__tap {
+          display: none;
+        }
+        .js .reveal,
+        .scene .phone,
+        .pop,
+        .notif {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      }
+
+      /* Wider screens */
+      @media (min-width: 700px) {
+        :root {
+          --gutter: 32px;
+        }
+      }
+      @media (min-width: 960px) {
+        section {
+          padding: 120px 0;
+        }
+        .hero .stage {
+          height: 700px;
+        }
+        .hero .phone {
+          width: 330px;
+        }
+        .hero .pop--a {
+          top: 16%;
+          left: calc(50% - 440px);
+        }
+        .hero .pop--b {
+          top: 40%;
+          right: calc(50% - 450px);
+        }
+        .hero .pop--c {
+          top: 68%;
+          left: calc(50% - 400px);
+        }
+        .scene .wrap {
+          grid-template-columns: 1fr 1fr;
+          gap: 80px;
+        }
+        .scene__copy {
+          text-align: left;
+          align-items: flex-start;
+        }
+        .scene--flip .stage {
+          order: -1;
+        }
+        .scene .phone {
+          width: 300px;
+        }
+        .scene .stage--pair {
+          height: 620px;
+        }
+        .lockrow {
+          justify-content: center;
+          overflow: visible;
+          gap: 40px;
+        }
+        .lock {
+          width: 320px;
+        }
+        .swiper--grid {
+          overflow: visible;
+          justify-content: center;
+          margin: 0;
+          padding: 24px 0;
+          cursor: default;
+        }
+        .swiper--grid + .dots {
+          display: none;
+        }
+        .plans .swiper--grid {
+          gap: 22px;
+          align-items: stretch;
+        }
+        .plan {
+          width: 340px;
+        }
+        .plan--growth {
+          transform: translateY(-14px);
+        }
+        .step {
+          width: 340px;
+          height: 440px;
+        }
+        .dock {
+          display: none;
+        }
+        footer {
+          padding-bottom: 40px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <svg width="0" height="0" style="position: absolute" aria-hidden="true" focusable="false">
+      <defs>
+        <symbol id="i-check" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M5 12.5l4.5 4.5L19 7.5" /></symbol>
+        <symbol id="i-minus" viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" d="M7 12h10" /></symbol>
+        <symbol id="i-whatsapp" viewBox="0 0 24 24"><path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 15l-1.5 5.5 5.6-1.47A9.9 9.9 0 1 0 12.04 2Zm0 1.8a8.1 8.1 0 1 1-4.2 15.04l-.3-.18-3.07.8.82-3-.2-.31A8.1 8.1 0 0 1 12.04 3.8Zm-3.2 4.1c-.2 0-.5.07-.75.35-.26.28-1 .98-1 2.38s1.03 2.76 1.17 2.95c.14.19 2 3.2 4.95 4.36 2.45.96 2.95.77 3.48.72.53-.05 1.7-.7 1.94-1.37.24-.68.24-1.26.17-1.38-.07-.12-.26-.19-.55-.33-.29-.14-1.7-.84-1.96-.93-.27-.1-.46-.14-.65.14-.2.29-.75.93-.92 1.12-.17.2-.34.22-.63.08-.29-.14-1.22-.45-2.32-1.43-.86-.76-1.44-1.7-1.6-1.99-.17-.29-.02-.44.13-.58.13-.13.29-.34.43-.5.14-.17.19-.29.29-.48.1-.2.05-.36-.02-.5-.07-.15-.64-1.58-.9-2.16-.23-.55-.47-.48-.65-.49h-.55Z" /></symbol>
+        <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="3" fill="none" stroke="currentColor" stroke-width="2" /><path d="M10.5 18.5h3" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></symbol>
+        <symbol id="i-google" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 12h6" stroke="currentColor" stroke-width="2" stroke-linecap="round" /><path d="M17.2 8.2A6.4 6.4 0 1 0 18.4 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></symbol>
+        <symbol id="i-team" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2" fill="none" stroke="currentColor" stroke-width="2" /><path d="M3.5 19c.4-3.2 2.8-5 5.5-5s5.1 1.8 5.5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /><circle cx="17.2" cy="9.5" r="2.4" fill="none" stroke="currentColor" stroke-width="2" /><path d="M16.5 14.3c2.2.2 3.7 1.6 4 4.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></symbol>
+        <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 1.5H5Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /><path d="M10 20.5a2.2 2.2 0 0 0 4 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></symbol>
+        <symbol id="i-wallet" viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H18v3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /><rect x="4" y="7.5" width="16" height="11.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" /><circle cx="16" cy="13.3" r="1.3" fill="currentColor" /></symbol>
+        <symbol id="i-renew" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /><path d="M20 4v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" /></symbol>
+        <symbol id="i-alert" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 7.5v5.5M12 16.5v.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" /></symbol>
+        <symbol id="i-dumbbell" viewBox="0 0 24 24"><g fill="currentColor"><rect x="1.5" y="9" width="3" height="6" rx="1.2" /><rect x="4.5" y="6.5" width="3.2" height="11" rx="1.2" /><rect x="7.7" y="11" width="8.6" height="2" /><rect x="16.3" y="6.5" width="3.2" height="11" rx="1.2" /><rect x="19.5" y="9" width="3" height="6" rx="1.2" /></g></symbol>
+        <symbol id="i-bolt" viewBox="0 0 24 24"><path fill="currentColor" d="M13.4 2 5 13.6h5.8L9.6 22 19 10.2h-6Z" /></symbol>
+        <symbol id="i-crown" viewBox="0 0 24 24"><path fill="currentColor" d="M3 8.2l4.6 4L12 4.8l4.4 7.4 4.6-4-1.9 11.3H4.9Z" /></symbol>
+      </defs>
+    </svg>
+
+    <header class="topbar dark" id="top">
+      <div class="wrap">
+        <a class="brand" href="#top" aria-label="GymDesk">
+          <img src="/icon.svg" alt="" width="34" height="34" />
+          GymDesk
+        </a>
+        <a class="btn btn--accent" data-contact href="#plans" hidden>Talk to us</a>
+        <a class="btn btn--accent" data-no-contact href="#plans">See plans</a>
+      </div>
+    </header>
+
+    <main>
+      <!-- Hero -->
+      <section class="hero dark" aria-labelledby="hero-title">
+        <div class="wrap">
+          <h1 id="hero-title" class="display rise" style="--i: 0">Run your gym from <em>one app.</em></h1>
+          <p class="hero__sub rise" style="--i: 1">Renewals. Dues. Follow-ups.</p>
+          <div class="hero__cta rise" style="--i: 2">
+            <a class="btn btn--accent" data-contact href="#plans" hidden>
+              <svg aria-hidden="true"><use href="#i-whatsapp" /></svg>
+              Chat on WhatsApp
+            </a>
+            <a class="btn btn--ghost" href="#plans">See plans</a>
+          </div>
+        </div>
+
+        <div class="wrap">
+          <div class="stage">
+            <div class="hero__ring" aria-hidden="true"></div>
+            <figure class="phone">
+              <div class="phone__screen">
+                <img src="/gym-membership-management-software/img/today.jpg" width="609" height="1320" alt="GymDesk Today screen with active members, expiring plans and dues" fetchpriority="high" />
+              </div>
+            </figure>
+            <div class="pop pop--ok pop--a" style="--d: 1.4s" aria-hidden="true">
+              <span class="pop__ico"><svg><use href="#i-check" /></svg></span>
+              <span>Renewed<small>Quarterly plan</small></span>
+            </div>
+            <div class="pop pop--b" style="--d: 2.6s" aria-hidden="true">
+              <span class="pop__ico"><svg><use href="#i-bell" /></svg></span>
+              <span>3 follow-ups<small>due today</small></span>
+            </div>
+            <div class="pop pop--ink pop--c" style="--d: 3.8s" aria-hidden="true">
+              <span class="pop__ico"><svg><use href="#i-wallet" /></svg></span>
+              <span>₹1,000 received<small>UPI</small></span>
+            </div>
+          </div>
+        </div>
+
+        <ul class="proof">
+          <li><svg aria-hidden="true"><use href="#i-phone" /></svg>Nothing to install</li>
+          <li><svg aria-hidden="true"><use href="#i-google" /></svg>Google sign-in</li>
+          <li><svg aria-hidden="true"><use href="#i-team" /></svg>Owner, manager, trainer</li>
+        </ul>
+      </section>
+
+      <!-- Demos -->
+      <section class="reels" aria-labelledby="r-title">
+        <div class="wrap">
+          <h2 id="r-title" class="display section-title reveal">See it in action.</h2>
+          <div class="swiper swiper--grid" data-swiper aria-label="Demos">
+            <figure class="reel" style="--x1: 28.8%; --y1: 42.7%; --x2: 30.4%; --y2: 95.3%">
+              <div class="phone">
+                <div class="phone__screen reel__screen">
+                  <img class="reel__f" src="/gym-membership-management-software/img/reel-renew-1.jpg" width="609" height="1318" loading="lazy" decoding="async" alt="Member card" />
+                  <img class="reel__f" src="/gym-membership-management-software/img/reel-renew-2.jpg" width="609" height="1318" loading="lazy" decoding="async" alt="Renew membership sheet" />
+                  <img class="reel__f" src="/gym-membership-management-software/img/reel-renew-3.jpg" width="609" height="1318" loading="lazy" decoding="async" alt="Plan saved, valid till updated" />
+                  <span class="reel__tap" aria-hidden="true"></span>
+                </div>
+              </div>
+              <figcaption class="reel__title">Renew in seconds</figcaption>
+              <ol class="reel__steps" aria-hidden="true"><li>Tap Renew</li><li>Save</li><li>Done</li></ol>
+            </figure>
+            <figure class="reel" style="--x1: 50%; --y1: 42.7%; --x2: 24.8%; --y2: 95.3%">
+              <div class="phone">
+                <div class="phone__screen reel__screen">
+                  <img class="reel__f" src="/gym-membership-management-software/img/member.jpg" width="609" height="1320" loading="lazy" decoding="async" alt="Member card with dues" />
+                  <img class="reel__f" src="/gym-membership-management-software/img/payment.jpg" width="609" height="1320" loading="lazy" decoding="async" alt="Take payment sheet" />
+                  <img class="reel__f" src="/gym-membership-management-software/img/reel-pay-3.jpg" width="609" height="1318" loading="lazy" decoding="async" alt="Payment recorded, dues cleared" />
+                  <span class="reel__tap" aria-hidden="true"></span>
+                </div>
+              </div>
+              <figcaption class="reel__title">Collect a payment</figcaption>
+              <ol class="reel__steps" aria-hidden="true"><li>Tap Take</li><li>Record</li><li>Dues cleared</li></ol>
+            </figure>
+            <figure class="reel" style="--x1: 50%; --y1: 68%; --x2: 50%; --y2: 45%">
+              <div class="phone">
+                <div class="phone__screen reel__screen">
+                  <img class="reel__f" src="/gym-membership-management-software/img/reel-join-1.jpg" width="609" height="1318" loading="lazy" decoding="async" alt="Gym sign-in page after scanning the QR" />
+                  <img class="reel__f" src="/gym-membership-management-software/img/reel-join-2.jpg" width="609" height="1318" loading="lazy" decoding="async" alt="Member details form" />
+                  <img class="reel__f" src="/gym-membership-management-software/img/reel-join-3.jpg" width="609" height="1318" loading="lazy" decoding="async" alt="Request sent, show this screen at the desk" />
+                  <span class="reel__tap" aria-hidden="true"></span>
+                </div>
+              </div>
+              <figcaption class="reel__title">Join with a QR</figcaption>
+              <ol class="reel__steps" aria-hidden="true"><li>Scan, sign in</li><li>Add details</li><li>Request sent</li></ol>
+            </figure>
+          </div>
+          <div class="dots" data-dots></div>
+        </div>
+      </section>
+
+      <!-- Scene 1: renewals -->
+      <section class="scene scene--tint" aria-labelledby="s1">
+        <div class="wrap">
+          <div class="scene__copy reveal">
+            <h2 id="s1" class="display"><span class="problem">Renewals slipping?</span><span class="fix">One tap to follow up.</span></h2>
+          </div>
+          <div class="stage">
+            <figure class="phone phone--a">
+              <div class="phone__screen"><img src="/gym-membership-management-software/img/followups.jpg" width="609" height="1320" loading="lazy" decoding="async" alt="Follow-up list with WhatsApp, Call and Done buttons" /></div>
+            </figure>
+            <div class="pop pop--bubble pop--p2" style="--d: 0.9s" aria-hidden="true">
+              <span><b>Hi Meera!</b> Your Quarterly plan ends tomorrow. Renew today and keep your streak alive.</span>
+              <small>9:02 AM</small>
+            </div>
+            <div class="pop pop--ok pop--p3" style="--d: 1.8s" aria-hidden="true">
+              <span class="pop__ico"><svg><use href="#i-check" /></svg></span>
+              <span>Done<small>Meera Joshi</small></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 2: dues -->
+      <section class="scene scene--flip" aria-labelledby="s2">
+        <div class="wrap">
+          <div class="scene__copy reveal">
+            <h2 id="s2" class="display"><span class="problem">Dues forgotten?</span><span class="fix">Always in front of you.</span></h2>
+          </div>
+          <div class="stage stage--pair">
+            <figure class="phone phone--a">
+              <div class="phone__screen"><img src="/gym-membership-management-software/img/member.jpg" width="609" height="1320" loading="lazy" decoding="async" alt="Member card showing plan, valid till and dues" /></div>
+            </figure>
+            <figure class="phone phone--b">
+              <div class="phone__screen"><img src="/gym-membership-management-software/img/payment.jpg" width="609" height="1320" loading="lazy" decoding="async" alt="Take payment sheet with cash, UPI and card" /></div>
+            </figure>
+            <div class="pop pop--warn pop--p1" style="--d: 0.8s" aria-hidden="true">
+              <span class="pop__ico"><svg><use href="#i-alert" /></svg></span>
+              <span>₹3,500 due<small>Meera Joshi</small></span>
+            </div>
+            <div class="pop pop--ok pop--p3" style="--d: 1.9s" aria-hidden="true">
+              <span class="pop__ico"><svg><use href="#i-check" /></svg></span>
+              <span>Payment recorded<small>Receipt #12</small></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 3: cash -->
+      <section class="scene scene--tint" aria-labelledby="s3">
+        <div class="wrap">
+          <div class="scene__copy reveal">
+            <h2 id="s3" class="display"><span class="problem">Cash going missing?</span><span class="fix">You get notified.</span></h2>
+          </div>
+          <div class="stage">
+            <figure class="phone phone--a">
+              <div class="phone__screen"><img src="/gym-membership-management-software/img/reports.jpg" width="609" height="1320" loading="lazy" decoding="async" alt="Reports showing money collected by cash and UPI" /></div>
+            </figure>
+            <div class="pop pop--ink pop--p1" style="--d: 0.8s; max-width: 300px; white-space: normal" aria-hidden="true">
+              <span class="pop__ico"><svg><use href="#i-bell" /></svg></span>
+              <span>Payment recorded<small>₹1,000 UPI from Meera Joshi for Quarterly · by Pooja</small></span>
+            </div>
+            <div class="pop pop--p3" style="--d: 1.9s" aria-hidden="true">
+              <span class="pop__ico"><svg><use href="#i-team" /></svg></span>
+              <span>Every payment<small>has a staff name</small></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Scene 4: check-in -->
+      <section class="scene scene--flip" aria-labelledby="s4">
+        <div class="wrap">
+          <div class="scene__copy reveal">
+            <h2 id="s4" class="display"><span class="problem">Expired and walking in?</span><span class="fix">Red screen. Instantly.</span></h2>
+            <span class="tag">Growth &amp; Pro</span>
+          </div>
+          <div class="stage">
+            <figure class="phone phone--a">
+              <div class="phone__screen"><img src="/gym-membership-management-software/img/checkin.jpg" width="609" height="1320" loading="lazy" decoding="async" alt="Check-in result: Membership expired, shown in red" /></div>
+            </figure>
+            <div class="pop pop--warn pop--p2" style="--d: 0.9s" aria-hidden="true">
+              <span class="pop__ico"><svg><use href="#i-alert" /></svg></span>
+              <span>Membership expired<small>Please renew at the desk</small></span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Reminders -->
+      <section class="dark notify" aria-labelledby="n-title">
+        <div class="wrap">
+          <div class="notify__head reveal">
+            <h2 id="n-title" class="display">Reminders that find you.</h2>
+            <p>Morning and evening.</p>
+          </div>
+          <div class="swiper swiper--grid lockrow" data-swiper aria-label="Reminder examples">
+            <figure style="margin: 0">
+              <div class="lock">
+                <div class="lock__screen">
+                  <span class="lock__ring lock__ring--1"></span>
+                  <span class="lock__ring lock__ring--2"></span>
+                  <span class="lock__island"></span>
+                  <div class="lock__date">Monday, 30 November</div>
+                  <div class="lock__time">9:00</div>
+                  <div class="lock__notifs">
+                    <div class="notif" style="--d: 0.4s">
+                      <span class="notif__icon"><img src="/icon.svg" alt="" width="24" height="24" /></span>
+                      <div>
+                        <div class="notif__top"><span>GymDesk</span><span>now</span></div>
+                        <div class="notif__title">Follow-ups for today</div>
+                        <div class="notif__body">5 members are waiting for a call or message. 2 plans end within a week. Tap to open the list.</div>
+                      </div>
+                    </div>
+                    <div class="notif" style="--d: 1.4s">
+                      <span class="notif__icon"><img src="/icon.svg" alt="" width="24" height="24" /></span>
+                      <div>
+                        <div class="notif__top"><span>GymDesk</span><span>2m ago</span></div>
+                        <div class="notif__title">Payment recorded</div>
+                        <div class="notif__body">₹1,000 UPI from Meera Joshi for Quarterly · by Pooja</div>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="lock__home"></span>
+                </div>
+              </div>
+              <figcaption class="lock__label">Morning</figcaption>
+            </figure>
+            <figure style="margin: 0">
+              <div class="lock">
+                <div class="lock__screen">
+                  <span class="lock__ring lock__ring--1"></span>
+                  <span class="lock__ring lock__ring--2"></span>
+                  <span class="lock__island"></span>
+                  <div class="lock__date">Monday, 30 November</div>
+                  <div class="lock__time">7:00</div>
+                  <div class="lock__notifs">
+                    <div class="notif" style="--d: 0.9s">
+                      <span class="notif__icon"><img src="/icon.svg" alt="" width="24" height="24" /></span>
+                      <div>
+                        <div class="notif__top"><span>GymDesk</span><span>now</span></div>
+                        <div class="notif__title">Follow-ups for today</div>
+                        <div class="notif__body">2 members are waiting for a call or message. 2 plans end within a week. Tap to open the list.</div>
+                      </div>
+                    </div>
+                  </div>
+                  <span class="lock__home"></span>
+                </div>
+              </div>
+              <figcaption class="lock__label">Evening</figcaption>
+            </figure>
+          </div>
+          <div class="dots" data-dots></div>
+        </div>
+      </section>
+
+      <!-- Feature swiper -->
+      <section aria-labelledby="f-title">
+        <div class="wrap">
+          <h2 id="f-title" class="display section-title reveal">Everything in your pocket.</h2>
+          <div class="swiper" data-swiper aria-label="Features">
+            <article class="fcard">
+              <h3>All your members</h3>
+              <div class="fcard__shot"><img src="/gym-membership-management-software/img/members.jpg" width="609" height="1320" loading="lazy" decoding="async" alt="Members list with plan and days left" /></div>
+            </article>
+            <article class="fcard fcard--dark">
+              <h3>Renew in seconds</h3>
+              <div class="fcard__shot"><img src="/gym-membership-management-software/img/renew.jpg" width="609" height="1320" loading="lazy" decoding="async" alt="Renew membership sheet" /></div>
+            </article>
+            <article class="fcard">
+              <h3>Members see their plan</h3>
+              <div class="fcard__shot"><img src="/gym-membership-management-software/img/myplan.jpg" width="609" height="1320" loading="lazy" decoding="async" alt="Member's own page with days left and dues" /></div>
+            </article>
+            <article class="fcard fcard--dark">
+              <h3>Scan to join</h3>
+              <div class="fcard__shot">
+                <div style="position: relative">
+                  <img src="/gym-membership-management-software/img/qr.jpg" width="609" height="1320" loading="lazy" decoding="async" alt="Gym QR poster" />
+                  <span class="qr-blur" aria-hidden="true"></span>
+                </div>
+              </div>
+            </article>
+            <article class="fcard">
+              <h3>Clear reports</h3>
+              <span class="tag">Growth &amp; Pro</span>
+              <div class="fcard__shot"><img src="/gym-membership-management-software/img/reports.jpg" width="609" height="1320" loading="lazy" decoding="async" alt="Reports with cash and UPI totals" /></div>
+            </article>
+            <article class="fcard fcard--dark">
+              <h3>Full audit log</h3>
+              <span class="tag" style="background: #fff; color: var(--ink)">Pro</span>
+              <div class="fcard__shot"><img src="/gym-membership-management-software/img/audit.jpg" width="609" height="1320" loading="lazy" decoding="async" alt="Audit log of every change and who made it" /></div>
+            </article>
+          </div>
+          <div class="dots" data-dots></div>
+        </div>
+      </section>
+
+      <!-- Steps -->
+      <section class="steps" aria-labelledby="st-title">
+        <div class="wrap">
+          <h2 id="st-title" class="display section-title reveal">Live in 3 steps.</h2>
+          <div class="swiper swiper--grid" data-swiper aria-label="Steps">
+            <article class="step">
+              <span class="step__n">1</span>
+              <h3>Put up the QR</h3>
+              <div class="fcard__shot" style="margin-top: auto"><div style="position: relative"><img src="/gym-membership-management-software/img/qr.jpg" width="609" height="1320" loading="lazy" decoding="async" alt="Gym QR poster" /><span class="qr-blur" aria-hidden="true"></span></div></div>
+            </article>
+            <article class="step">
+              <span class="step__n">2</span>
+              <h3>Members scan and join</h3>
+              <div class="fcard__shot" style="margin-top: auto"><img src="/gym-membership-management-software/img/reel-join-2.jpg" width="609" height="1318" loading="lazy" decoding="async" alt="Member details form" /></div>
+            </article>
+            <article class="step">
+              <span class="step__n">3</span>
+              <h3>Activate at the desk</h3>
+              <div class="fcard__shot" style="margin-top: auto"><img src="/gym-membership-management-software/img/renew.jpg" width="609" height="1320" loading="lazy" decoding="async" alt="Plan activation sheet" /></div>
+            </article>
+          </div>
+          <div class="dots" data-dots></div>
+        </div>
+      </section>
+
+      <!-- Plans -->
+      <section class="plans" id="plans" aria-labelledby="p-title">
+        <div class="wrap">
+          <h2 id="p-title" class="display section-title reveal">Simple pricing.</h2>
+          <div class="swiper swiper--grid" data-swiper data-start="1" aria-label="Plans">
+            <article class="plan" data-tier="STARTER">
+              <span class="plan__ring"></span>
+              <div class="plan__top">
+                <span class="plan__icon"><svg aria-hidden="true"><use href="#i-dumbbell" /></svg></span>
+                <div>
+                  <h3 class="plan__name">Starter</h3>
+                  <p class="plan__sub">Up to 80 members</p>
+                </div>
+              </div>
+              <div class="plan__price"><strong>₹299</strong><span>/ month</span></div>
+              <p class="plan__year">₹2,990 a year · 2 months free</p>
+              <ul class="plan__list">
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>1 staff</li>
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>QR sign-up and payments</li>
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Follow-ups and reminders</li>
+                <li class="off"><span class="ck"><svg aria-hidden="true"><use href="#i-minus" /></svg></span>Check-in</li>
+                <li class="off"><span class="ck"><svg aria-hidden="true"><use href="#i-minus" /></svg></span>Reports &amp; CSV</li>
+                <li class="off"><span class="ck"><svg aria-hidden="true"><use href="#i-minus" /></svg></span>Audit log</li>
+                <li class="off"><span class="ck"><svg aria-hidden="true"><use href="#i-minus" /></svg></span>Monthly backup</li>
+              </ul>
+              <a class="btn btn--line" data-contact data-plan="Starter" href="#plans" hidden>Get Starter</a>
+            </article>
+
+            <article class="plan plan--growth" data-tier="GROWTH">
+              <span class="plan__ring"></span>
+              <span class="plan__pill">For 150 to 200 members</span>
+              <div class="plan__top">
+                <span class="plan__icon"><svg aria-hidden="true"><use href="#i-bolt" /></svg></span>
+                <div>
+                  <h3 class="plan__name">Growth</h3>
+                  <p class="plan__sub">Up to 200 members</p>
+                </div>
+              </div>
+              <div class="plan__price"><strong>₹499</strong><span>/ month</span></div>
+              <p class="plan__year">₹4,990 a year · 2 months free</p>
+              <ul class="plan__list">
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>3 staff</li>
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>QR sign-up and payments</li>
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Follow-ups and reminders</li>
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Check-in</li>
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Reports &amp; CSV</li>
+                <li class="off"><span class="ck"><svg aria-hidden="true"><use href="#i-minus" /></svg></span>Audit log</li>
+                <li class="off"><span class="ck"><svg aria-hidden="true"><use href="#i-minus" /></svg></span>Monthly backup</li>
+              </ul>
+              <a class="btn btn--accent" data-contact data-plan="Growth" href="#plans" hidden>Get Growth</a>
+            </article>
+
+            <article class="plan plan--pro" data-tier="PRO">
+              <span class="plan__ring"></span>
+              <span class="plan__pill">Everything included</span>
+              <div class="plan__top">
+                <span class="plan__icon"><svg aria-hidden="true"><use href="#i-crown" /></svg></span>
+                <div>
+                  <h3 class="plan__name">Pro</h3>
+                  <p class="plan__sub">Up to 300 members</p>
+                </div>
+              </div>
+              <div class="plan__price"><strong>₹799</strong><span>/ month</span></div>
+              <p class="plan__year">₹7,990 a year · 2 months free</p>
+              <ul class="plan__list">
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Unlimited staff</li>
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>QR sign-up and payments</li>
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Follow-ups and reminders</li>
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Check-in</li>
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Reports &amp; CSV</li>
+                <li class="pro-only"><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Audit log</li>
+                <li class="pro-only"><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Monthly backup</li>
+              </ul>
+              <a class="btn btn--white" data-contact data-plan="Pro" href="#plans" hidden>Get Pro</a>
+            </article>
+          </div>
+          <div class="dots" data-dots></div>
+          <p class="plans__note">Every plan includes sign-up, payments, dues, follow-ups and reminders.</p>
+        </div>
+      </section>
+
+      <!-- Closing -->
+      <section class="dark final" aria-labelledby="c-title">
+        <div class="wrap">
+          <h2 id="c-title" class="display reveal">Ready to switch?</h2>
+          <a class="btn btn--accent reveal" style="--i: 1" data-contact href="#plans" hidden>
+            <svg aria-hidden="true"><use href="#i-whatsapp" /></svg>
+            Chat on WhatsApp
+          </a>
+          <a class="btn btn--ghost reveal" style="--i: 1" data-no-contact href="#plans">See plans</a>
+        </div>
+      </section>
+    </main>
+
+    <footer>GymDesk · Made by Axiom</footer>
+
+    <div class="dock" id="dock" hidden>
+      <a class="btn btn--accent" data-contact href="#plans">
+        <svg aria-hidden="true"><use href="#i-whatsapp" /></svg>
+        Chat on WhatsApp
+      </a>
+    </div>
+
+    <script>
+      (function () {
+        /* Where the contact buttons go. Put the WhatsApp number here (country code first, digits only).
+         * Left empty, those buttons stay hidden and the page offers "See plans" instead, so there is never a dead button. */
+        var WHATSAPP_NUMBER = "919570036624";
+        var WHATSAPP_TEXT = "Hi, I'd like to know more about GymDesk.";
+
+        var hasContact = /^\d{10,15}$/.test(WHATSAPP_NUMBER);
+        if (hasContact) {
+          document.querySelectorAll("[data-contact]").forEach(function (a) {
+            var plan = a.getAttribute("data-plan");
+            var text = plan ? WHATSAPP_TEXT + " I'm interested in the " + plan + " plan." : WHATSAPP_TEXT;
+            a.href = "https://wa.me/" + WHATSAPP_NUMBER + "?text=" + encodeURIComponent(text);
+            a.target = "_blank";
+            a.rel = "noopener";
+            a.hidden = false;
+          });
+          document.querySelectorAll("[data-no-contact]").forEach(function (a) {
+            a.hidden = true;
+          });
+        }
+
+        var topbar = document.querySelector(".topbar");
+        var dock = document.getElementById("dock");
+        var hero = document.querySelector(".hero");
+        function onScroll() {
+          topbar.classList.toggle("is-scrolled", window.scrollY > 8);
+          if (hasContact) {
+            dock.hidden = false;
+            dock.classList.toggle("is-on", window.scrollY > hero.offsetHeight * 0.55);
+          }
+        }
+        window.addEventListener("scroll", onScroll, { passive: true });
+        onScroll();
+
+        /* Scroll reveal. Scenes and lock screens start their pop-ups when they come into view. */
+        var targets = document.querySelectorAll(".reveal, .scene, .notify, .reel");
+        if (!("IntersectionObserver" in window)) {
+          targets.forEach(function (el) {
+            el.classList.add("is-in");
+          });
+        } else {
+          var io = new IntersectionObserver(
+            function (entries) {
+              entries.forEach(function (entry) {
+                if (entry.isIntersecting) {
+                  entry.target.classList.add("is-in");
+                  io.unobserve(entry.target);
+                }
+              });
+            },
+            { rootMargin: "0px 0px -12% 0px", threshold: 0.18 }
+          );
+          targets.forEach(function (el) {
+            io.observe(el);
+          });
+        }
+
+        /* Swipers: dots follow the scroll, tapping a dot moves there, and a mouse can drag. */
+        document.querySelectorAll("[data-swiper]").forEach(function (sw) {
+          var dotsBox = sw.parentElement.querySelector("[data-dots]");
+          var cards = Array.prototype.slice.call(sw.children);
+          var dots = cards.map(function (card, i) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.setAttribute("aria-label", "Go to card " + (i + 1));
+            b.addEventListener("click", function () {
+              go(i);
+            });
+            dotsBox.appendChild(b);
+            return b;
+          });
+          function go(i) {
+            var card = cards[i];
+            sw.scrollTo({ left: card.offsetLeft - (sw.clientWidth - card.offsetWidth) / 2, behavior: "smooth" });
+          }
+          function current() {
+            var mid = sw.scrollLeft + sw.clientWidth / 2;
+            var best = 0;
+            var bestGap = Infinity;
+            cards.forEach(function (card, i) {
+              var gap = Math.abs(card.offsetLeft + card.offsetWidth / 2 - mid);
+              if (gap < bestGap) {
+                bestGap = gap;
+                best = i;
+              }
+            });
+            return best;
+          }
+          function paint() {
+            var now = current();
+            dots.forEach(function (d, i) {
+              d.setAttribute("aria-current", i === now ? "true" : "false");
+            });
+          }
+          sw.addEventListener("scroll", paint, { passive: true });
+          paint();
+
+          var start = Number(sw.getAttribute("data-start") || 0);
+          if (start > 0) {
+            var prev = sw.style.scrollBehavior;
+            sw.style.scrollBehavior = "auto";
+            go(start);
+            sw.style.scrollBehavior = prev;
+          }
+
+          var down = false;
+          var x0 = 0;
+          var left0 = 0;
+          sw.addEventListener("pointerdown", function (e) {
+            if (e.pointerType !== "mouse") return;
+            down = true;
+            x0 = e.clientX;
+            left0 = sw.scrollLeft;
+          });
+          window.addEventListener("pointermove", function (e) {
+            if (!down) return;
+            sw.classList.add("is-drag");
+            sw.scrollLeft = left0 - (e.clientX - x0);
+          });
+          window.addEventListener("pointerup", function () {
+            if (!down) return;
+            down = false;
+            sw.classList.remove("is-drag");
+            go(current());
+          });
+        });
+      })();
+    </script>
+  </body>
+</html>
