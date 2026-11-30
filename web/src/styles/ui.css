@@ -1602,6 +1602,8 @@ a.stat:hover {
 /* A counting number holds the room of its final value, so the layout never shifts while it counts. */
 .count-up {
   display: inline-grid;
+  /* A number never breaks onto a second line while it counts. */
+  white-space: nowrap;
 }
 .count-up > * {
   grid-area: 1 / 1;

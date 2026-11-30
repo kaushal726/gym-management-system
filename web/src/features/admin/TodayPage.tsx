@@ -4,7 +4,7 @@
 import { useState } from "react";
 import { PiCheckCircleDuotone, PiCheckSquareDuotone, PiClockDuotone, PiCurrencyInrDuotone, PiPhoneCallDuotone, PiQrCodeDuotone, PiStackDuotone, PiTrayDuotone, PiUsersThreeDuotone, PiWarningDuotone } from "react-icons/pi";
 import type { Dashboard } from "../../../../shared/api.ts";
-import { formatRupees } from "../../../../shared/money.ts";
+import { PAISE_PER_RUPEE, formatRupees } from "../../../../shared/money.ts";
 import { formatDayDate } from "../../lib/format.ts";
 import { Link } from "../../lib/router.tsx";
 import { useApi } from "../../lib/useApi.ts";
@@ -124,14 +124,14 @@ export function TodayPage() {
                 </Link>
                 <Link href={`${base}/members?filter=dues`}>
                   <strong className={data.duesTotalPaise ? "is-hot" : undefined}>
-                    <CountUp value={data.duesTotalPaise} format={formatRupees} />
+                    <CountUp value={data.duesTotalPaise} format={formatRupees} step={PAISE_PER_RUPEE} />
                   </strong>
                   <span>Dues</span>
                 </Link>
                 {isOwner && data.collectionToday ? (
                   <Link href={`${base}/reports`}>
                     <strong>
-                      <CountUp value={data.collectionToday.totalPaise} format={formatRupees} />
+                      <CountUp value={data.collectionToday.totalPaise} format={formatRupees} step={PAISE_PER_RUPEE} />
                     </strong>
                     <span>Today</span>
                   </Link>

@@ -6,6 +6,9 @@ const RUPEE_INPUT = /^\d+(\.\d{1,2})?$/;
 /** No single amount above ₹10,00,000 is accepted: anything larger is almost certainly a typo. */
 export const MAX_AMOUNT_PAISE: Paise = 10_00_000 * 100;
 
+/** Paise in one rupee, for code that counts or rounds in whole rupees. */
+export const PAISE_PER_RUPEE = 100;
+
 /** Reads what a person typed ("1500", "1,500", "₹1,500.50") as paise; null if it is not a valid amount. */
 export function rupeesToPaise(input: string): Paise | null {
   const cleaned = input.replace(/[₹,\s]/g, "");
