@@ -12,7 +12,7 @@ import { StyledQr } from "../../components/ui/StyledQr.tsx";
 import { useToast } from "../../components/ui/Toast.tsx";
 import { PushCard } from "../member/PushCard.tsx";
 import { PaymentQrCard } from "./PaymentQrCard.tsx";
-import { availableIn } from "./FeatureGate.tsx";
+import { UpgradeNote } from "./FeatureGate.tsx";
 import { PlanUsageCard } from "./PlanUsageCard.tsx";
 import { useAdmin } from "./AdminShell.tsx";
 
@@ -143,7 +143,7 @@ export function SettingsPage() {
           {!gym.plan.features.checkin && (
             <section className="card card--pad form-grid">
               <h2>Check-in</h2>
-              <Notice tone="info">{availableIn("checkin")} To upgrade, please contact GymDesk.</Notice>
+              <UpgradeNote feature="checkin" />
             </section>
           )}
           {gym.plan.features.checkin && (

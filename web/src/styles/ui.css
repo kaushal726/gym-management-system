@@ -869,6 +869,87 @@ a.stat:hover {
   font-size: var(--text-sm);
 }
 
+/* ---------- A feature that is not in the gym's plan: a sad cat, the feature and the plan that has it ---------- */
+.upgrade {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 440px;
+  margin: var(--space-8) auto;
+  padding: var(--space-8) var(--space-5) var(--space-6);
+  text-align: center;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+}
+.upgrade__art {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 204px;
+  height: 204px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+}
+.upgrade h3 {
+  margin-top: var(--space-2);
+  font-size: 26px;
+}
+.upgrade__feature {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 6px var(--space-4);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+  color: var(--text);
+  font-weight: 700;
+  font-size: var(--text-sm);
+}
+.upgrade__feature svg {
+  width: 16px;
+  height: 16px;
+  color: var(--accent-ink);
+}
+.upgrade__plan {
+  color: var(--text-2);
+  font-size: var(--text-base);
+}
+.upgrade__plan b {
+  color: var(--accent-ink);
+  font-weight: 800;
+}
+.upgrade__contact {
+  color: var(--text-3);
+  font-size: var(--text-sm);
+}
+.upgrade--compact {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  padding: var(--space-4);
+  text-align: left;
+  background: var(--surface-2);
+  border-radius: var(--radius);
+}
+.upgrade--compact .upgrade__art {
+  width: 96px;
+  height: 96px;
+}
+.upgrade--compact .upgrade__feature {
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.upgrade__text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
 /* ---------- Sheet: centred modal on desktop, bottom drawer on mobile ---------- */
 .sheet-backdrop {
   position: fixed;
@@ -1140,6 +1221,63 @@ a.stat:hover {
 .art-zzz {
   opacity: 0;
   animation: zzz 3s ease-in infinite;
+}
+.art-tear {
+  opacity: 0;
+  animation: tear 1.9s ease-in infinite;
+}
+.art-tear--2 {
+  animation-delay: 0.95s;
+}
+.art-tear--3 {
+  animation-delay: 0.5s;
+}
+.art-tear--4 {
+  animation-delay: 1.45s;
+}
+.art-puddle {
+  transform-origin: 96px 166px;
+  animation: puddle 1.9s ease-out infinite;
+}
+@keyframes tear {
+  0% {
+    translate: 0 0;
+    opacity: 0;
+  }
+  15% {
+    opacity: 0.95;
+  }
+  80% {
+    opacity: 0.85;
+  }
+  100% {
+    translate: 0 56px;
+    opacity: 0;
+  }
+}
+@keyframes puddle {
+  0% {
+    transform: scaleX(0.7);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scaleX(1.15);
+    opacity: 0.2;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .art-tear {
+    animation: none;
+    opacity: 0.9;
+    translate: 0 14px;
+  }
+  .art-tear--2,
+  .art-tear--4 {
+    translate: 0 34px;
+  }
+  .art-puddle {
+    animation: none;
+  }
 }
 .art-zzz--2 {
   animation-delay: 0.8s;
