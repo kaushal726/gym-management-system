@@ -55,10 +55,18 @@ describe("sales page", () => {
     const contactTags = [...html.matchAll(/<a [^>]*data-contact[^>]*>/g)].map((m) => m[0]);
     expect(contactTags.length).toBeGreaterThan(3);
     for (const tag of contactTags) {
-      if (tag.includes("dock")) continue;
       expect(tag.includes("hidden") || tag.includes('href="#plans"'), tag).toBe(true);
     }
     expect(html).toMatch(/var WHATSAPP_NUMBER = "\d*";/);
+  });
+
+  it("keeps the header out of the way and puts chat in one floating button", () => {
+    expect(html).not.toMatch(/position:\s*sticky/);
+    expect(html).not.toContain("Talk to us");
+    const fab = html.match(/<a class="chatfab"[^>]*>/);
+    expect(fab, "a floating chat button").not.toBeNull();
+    expect(fab![0]).toContain("hidden");
+    expect(fab![0]).toContain("aria-label");
   });
 
   it("uses no emoji", () => {
