@@ -5,6 +5,7 @@ import { PiArchiveBold, PiArrowCounterClockwiseBold, PiArrowSquareOutBold, PiDot
 import type { PlatformGymDetail } from "../../../../shared/api.ts";
 import { formatRupees } from "../../../../shared/money.ts";
 import { GYM_ACCESS_LABEL, SAAS_GRACE_DAYS } from "../../../../shared/saas.ts";
+import { TIER_SPECS } from "../../../../shared/tiers.ts";
 import { formatDate, formatDateTime } from "../../lib/format.ts";
 import { api } from "../../lib/api.ts";
 import { ROLE_LABEL } from "../../lib/states.ts";
@@ -117,6 +118,10 @@ export function PlatformGymPage({ gymId }: { gymId: string }) {
             </div>
             <div className="card__body">
               <dl className="kv">
+                <dt>Tier</dt>
+                <dd>
+                  {TIER_SPECS[gym.tier].label} · {gym.memberSlots} of {TIER_SPECS[gym.tier].memberLimit} members
+                </dd>
                 <dt>Plan</dt>
                 <dd>{gym.saasPlanName ?? "—"}</dd>
                 <dt>Valid till</dt>

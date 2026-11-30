@@ -12,6 +12,8 @@ import { StyledQr } from "../../components/ui/StyledQr.tsx";
 import { useToast } from "../../components/ui/Toast.tsx";
 import { PushCard } from "../member/PushCard.tsx";
 import { PaymentQrCard } from "./PaymentQrCard.tsx";
+import { availableIn } from "./FeatureGate.tsx";
+import { PlanUsageCard } from "./PlanUsageCard.tsx";
 import { useAdmin } from "./AdminShell.tsx";
 
 const HOURS = Array.from({ length: 18 }, (_, i) => i + 5);
@@ -40,7 +42,7 @@ export function SettingsPage() {
     }
     setBusy(true);
     setError(null);
-    const body: Omit<GymSettings, "id" | "slug"> = {
+    const body: Omit<GymSettings, "id" | "slug" | "plan"> = {
       name: form.name,
       phone: form.phone || null,
       address: form.address || null,
@@ -138,6 +140,13 @@ export function SettingsPage() {
             </div>
           </section>
 
+          {!gym.plan.features.checkin && (
+            <section className="card card--pad form-grid">
+              <h2>Check-in</h2>
+              <Notice tone="info">{availableIn("checkin")} To upgrade, please contact GymDesk.</Notice>
+            </section>
+          )}
+          {gym.plan.features.checkin && (
           <section className="card card--pad form-grid">
             <h2>Check-in</h2>
             <Switch checked={form.checkinEnabled} onChange={(v) => set("checkinEnabled", v)} label="Members check in with the QR" hint="Expired members see a red screen at the entrance." />
@@ -156,6 +165,7 @@ export function SettingsPage() {
               </>
             )}
           </section>
+          )}
           <div className="card card--pad">
             <Button variant="primary" block loading={busy} onClick={() => void save()}>
               Save changes
@@ -164,6 +174,7 @@ export function SettingsPage() {
         </div>
 
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+          <PlanUsageCard />
           <section className="card card--pad" style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "center", textAlign: "center" }}>
             <h2>Your gym's QR code</h2>
             <StyledQr text={joinUrl} size={200} label="QR code to join this gym" />

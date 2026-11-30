@@ -10,7 +10,7 @@ import { displayDate, reminderMessage, remindersFor, type ReminderType } from ".
 import type { Env } from "../env.ts";
 import { newId, nowIso } from "../lib/ids.ts";
 import { countOpenFollowups, loadRoster, toListItem, type RosterEntry } from "../db/queries.ts";
-import type { GymRow } from "../db/rows.ts";
+import { checkinOn, type GymRow } from "../db/rows.ts";
 import { followupStaffIds, ownerUserIds } from "../push/notify.ts";
 import { gymAccess, gymIsOpen, saasReminderDue } from "../../../shared/saas.ts";
 
@@ -68,7 +68,7 @@ export async function runDailyForGym(env: Env, gym: GymRow, today: IsoDate): Pro
         summary: entry.standing.membership,
         dueSubs: entry.subs.map((s) => ({ id: s.id, startDate: s.startDate, duePaise: s.duePaise })),
         lastVisit: entry.lastVisit,
-        checkinEnabled: gym.checkin_enabled === 1,
+        checkinEnabled: checkinOn(gym),
       },
       today,
     );

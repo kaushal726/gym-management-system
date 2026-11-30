@@ -26,6 +26,10 @@ export const MESSAGES = {
   viewOnly: "You are only looking at this gym. Its own team makes the changes.",
   gymPaused: "This gym's GymDesk account is paused. Please contact GymDesk support.",
   gymClosedToPublic: "This gym isn't taking sign-ups or check-ins right now. Please contact the desk.",
+  featureLocked: "This isn't included in your GymDesk plan.",
+  memberLimit: "Your GymDesk plan's member limit is reached. Upgrade the plan to add more members.",
+  staffLimit: "Your GymDesk plan's staff limit is reached. Upgrade the plan to add more staff.",
+  gymFull: "This gym isn't taking new sign-ups right now. Please see the desk.",
 } as const;
 
 export const badInput = (field: string, message: string = MESSAGES.badInput) => new ApiError(400, message, field);

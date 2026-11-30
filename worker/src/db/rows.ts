@@ -3,6 +3,7 @@ import type { Freeze, GymSettings, MemberProfile, Payment, Plan, PublicGym, Subs
 import { parseBatches, type Batch, type Gender, type MemberStatus, type PaymentMode, type PlanKind, type StaffRole } from "../../../shared/constants.ts";
 import type { MembershipState } from "../../../shared/membership.ts";
 import { gymAccess, gymIsOpen, type GymStatus } from "../../../shared/saas.ts";
+import { isTier, tierAllows, type Tier } from "../../../shared/tiers.ts";
 import { todayIn } from "../../../shared/dates.ts";
 
 export interface GymRow {
@@ -26,6 +27,7 @@ export interface GymRow {
   status_reason: string | null;
   status_changed_at: string | null;
   saas_plan_name: string | null;
+  tier: Tier;
   valid_till: string | null;
   batches: string;
   created_at: string;
@@ -143,6 +145,16 @@ export function accessOf(g: Pick<GymRow, "status" | "valid_till" | "timezone">) 
   return gymAccess({ status: g.status, validTill: g.valid_till }, todayIn(g.timezone));
 }
 
+/** The gym's tier. A value the code doesn't know (it can't happen: the column has a CHECK) is treated as the top tier, so a bad row never locks a gym out. */
+export function tierOf(g: Pick<GymRow, "tier">): Tier {
+  return isTier(g.tier) ? g.tier : "PRO";
+}
+
+/** Check-in runs only when the gym turned it on and its tier includes it. The stored switch stays as the owner left it. */
+export function checkinOn(g: Pick<GymRow, "tier" | "checkin_enabled">): boolean {
+  return g.checkin_enabled === 1 && tierAllows(tierOf(g), "checkin");
+}
+
 export function toPublicGym(g: GymRow): PublicGym {
   return {
     id: g.id,
@@ -150,14 +162,15 @@ export function toPublicGym(g: GymRow): PublicGym {
     name: g.name,
     phone: g.phone,
     address: g.address,
-    checkinEnabled: g.checkin_enabled === 1,
+    checkinEnabled: checkinOn(g),
     checkinNeedsLocation: g.checkin_lat != null && g.checkin_lng != null && g.checkin_radius_m != null,
     batches: parseBatches(g.batches),
     open: gymIsOpen(accessOf(g)),
   };
 }
 
-export function toGymSettings(g: GymRow): GymSettings {
+/** The settings an owner can edit. The tier and its usage travel beside them (`plan`), added by the settings route. */
+export function toGymSettings(g: GymRow): Omit<GymSettings, "plan"> {
   return {
     id: g.id,
     slug: g.slug,
@@ -168,7 +181,7 @@ export function toGymSettings(g: GymRow): GymSettings {
     upiId: g.upi_id,
     graceDays: g.grace_days,
     joiningFeePaise: g.joining_fee_paise,
-    checkinEnabled: g.checkin_enabled === 1,
+    checkinEnabled: checkinOn(g),
     checkinLat: g.checkin_lat,
     checkinLng: g.checkin_lng,
     checkinRadiusM: g.checkin_radius_m,

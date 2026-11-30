@@ -2,10 +2,11 @@
 import { useState } from "react";
 import { PiCaretDownBold } from "react-icons/pi";
 import { addDays } from "../../../../shared/dates.ts";
+import { TIERS, TIER_SPECS, type Tier } from "../../../../shared/tiers.ts";
 import { api, errorField, errorMessage } from "../../lib/api.ts";
 import { localToday } from "../../lib/format.ts";
 import { Button } from "../../components/ui/Button.tsx";
-import { TextField } from "../../components/ui/Field.tsx";
+import { SelectField, TextField } from "../../components/ui/Field.tsx";
 import { Notice } from "../../components/ui/Feedback.tsx";
 
 /** The fields under "More details". */
@@ -30,6 +31,7 @@ export function GymCreateForm({ endpoint, askOwner, onCreated }: { endpoint: str
   const [phone, setPhone] = useState("");
   const [address, setAddress] = useState("");
   const [planName, setPlanName] = useState("Trial");
+  const [tier, setTier] = useState<Tier>("GROWTH");
   const [validTill, setValidTill] = useState(() => addDays(localToday(), TRIAL_DAYS));
   const [busy, setBusy] = useState(false);
   const [more, setMore] = useState(false);
@@ -48,7 +50,7 @@ export function GymCreateForm({ endpoint, askOwner, onCreated }: { endpoint: str
         ownerEmail: askOwner ? ownerEmail : undefined,
         phone: phone || null,
         address: address || null,
-        ...(askOwner ? { saasPlanName: planName || null, validTill: validTill || null } : {}),
+        ...(askOwner ? { saasPlanName: planName || null, validTill: validTill || null, tier } : {}),
       });
       onCreated(res.id);
     } catch (err) {
@@ -75,6 +77,15 @@ export function GymCreateForm({ endpoint, askOwner, onCreated }: { endpoint: str
         }}
         error={fieldError("name")}
       />
+      {askOwner && (
+        <SelectField label="Tier" value={tier} onChange={(e) => setTier(e.target.value as Tier)} error={fieldError("tier")} hint="What the gym can use and how many members it can hold.">
+          {TIERS.map((t) => (
+            <option key={t} value={t}>
+              {TIER_SPECS[t].label} · up to {TIER_SPECS[t].memberLimit} members
+            </option>
+          ))}
+        </SelectField>
+      )}
       {askOwner && <TextField label="Gym owner's Gmail" type="email" value={ownerEmail} onChange={(e) => setOwnerEmail(e.target.value)} error={fieldError("ownerEmail")} hint="Only this Gmail can open the gym." />}
       <button type="button" className="disclosure" aria-expanded={moreOpen} onClick={() => setMore(!moreOpen)}>
         <span>More details</span>

@@ -6,6 +6,7 @@ import type { MembershipState } from "./membership.ts";
 import type { Batch, Gender, MemberStatus, PaymentMode, PlanKind, StaffRole } from "./constants.ts";
 import type { ReminderType } from "./reminders.ts";
 import type { GymAccess, GymStatus, SaasPaymentMode } from "./saas.ts";
+import type { PlanInfo, Tier } from "./tiers.ts";
 
 export interface ApiErrorBody {
   error: string;
@@ -100,6 +101,8 @@ export interface GymSettings {
   checkinRadiusM: number | null;
   reminderHour: number;
   batches: Batch[];
+  /** The gym's GymDesk tier: what it may use and how much of its limits are used. Read-only; the platform admin sets it. */
+  plan: PlanInfo;
 }
 
 export interface Plan {
@@ -410,9 +413,12 @@ export interface PlatformGym {
   access: GymAccess;
   validTill: IsoDate | null;
   saasPlanName: string | null;
+  tier: Tier;
   ownerEmail: string | null;
   ownerLastLoginAt: string | null;
   members: number;
+  /** Members counted against the tier's limit: joined plus waiting at the desk. */
+  memberSlots: number;
   activeMembers: number;
   pending: number;
   staff: number;
@@ -456,6 +462,8 @@ export interface CreateGymInput {
   address: string | null;
   saasPlanName: string | null;
   validTill: IsoDate | null;
+  /** Leave out to start on the top tier, as every gym did before tiers existed. */
+  tier?: Tier;
 }
 
 export interface GymDetailsInput {
@@ -465,4 +473,6 @@ export interface GymDetailsInput {
   address: string | null;
   /** The gym's own GymDesk plan valid-till date. Leave out to keep it; null clears it. */
   validTill?: IsoDate | null;
+  /** Leave out to keep the gym's tier. */
+  tier?: Tier;
 }

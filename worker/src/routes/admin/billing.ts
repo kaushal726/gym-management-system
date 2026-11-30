@@ -15,6 +15,7 @@ import { asBody, date, int, nested, oneOf, optionalText, paise, text, type Body 
 import { getMember, getSubscription, paymentRowsOfSubscription, subscriptionsOfMember } from "../../db/queries.ts";
 import type { PlanRow } from "../../db/rows.ts";
 import { notifyUsers, ownerUserIds } from "../../push/notify.ts";
+import { assertRoomForMember } from "../../lib/tier.ts";
 
 export const billingRoutes = new Hono<AppEnv>();
 
@@ -62,6 +63,8 @@ billingRoutes.post("/members/:memberId/subscriptions", async (c) => {
   if (!member || member.anonymised_at) throw notFound();
   if (member.status === "REJECTED") throw conflict("This request was rejected. Add the person again to start a plan.");
   if (member.archived_at) throw conflict("Restore this member before starting a plan.");
+  // Pending and joined members already count toward the plan's member limit; a lead does not until a plan starts.
+  if (member.status === "LEAD") await assertRoomForMember(c.env.DB, gym);
 
   const body = asBody(await c.req.json());
   const today = todayIn(gym.timezone);

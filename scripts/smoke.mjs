@@ -839,4 +839,90 @@ ok(r.status === 400 || r.status === 200, "another gym's owner only ever changes 
 r = await newOwner.get(`${G}/settings`);
 ok(JSON.stringify(r.body.batches) === JSON.stringify(["MORNING", "EVENING"]), "so this gym's batches are untouched", r.body.batches);
 
+// ---- Tiers: a Starter gym is held to its plan's features and limits; a gym left on the default tier keeps everything.
+{
+  const starterEmail = `starter-${RUN}@gymdesk.test`;
+  r = await admin.post("/api/platform/gyms", { name: "Starter Gym", slug: `starter-${RUN}`, ownerEmail: starterEmail, tier: "STARTER" });
+  ok(r.status === 201, "platform creates a gym on the Starter tier", r.body);
+  const starterId = r.body.id;
+  const S = `/api/gyms/${starterId}`;
+  const starter = await new Client("Starter Owner").login(starterEmail);
+  r = await admin.post("/api/platform/gyms", { name: "Bad Tier Gym", slug: `badtier-${RUN}`, ownerEmail: `badtier-${RUN}@gymdesk.test`, tier: "FREE" });
+  ok(r.status === 400, "an unknown tier is refused", r.body);
+
+  r = await starter.get(`${S}/settings`);
+  ok(r.status === 200 && r.body.plan.tier === "STARTER" && r.body.plan.memberLimit === 80 && r.body.plan.staffLimit === 1, "the settings carry the gym's tier and limits", r.body.plan);
+  ok(r.body.plan.features.checkin === false && r.body.plan.features.reports === false && r.body.plan.features.auditLog === false, "Starter has no check-in, reports or audit log", r.body.plan.features);
+
+  const starterSettings = { name: "Starter Gym", phone: null, address: null, timezone: "Asia/Kolkata", upiId: null, graceDays: 3, joiningFeePaise: 0, checkinEnabled: false, checkinLat: null, checkinLng: null, checkinRadiusM: null, reminderHour: 9, batches: ["MORNING"] };
+  r = await starter.patch(`${S}/settings`, { ...starterSettings, checkinEnabled: true });
+  ok(r.status === 403 && r.body.code === "FEATURE_LOCKED", "Starter can't turn check-in on", r.body);
+  r = await starter.patch(`${S}/settings`, starterSettings);
+  ok(r.status === 200, "Starter can still save the other settings", r.body);
+  for (const [path, label] of [["/reports/collections", "reports"], ["/export/members.csv", "the members CSV"], ["/export/payments.csv", "the payments CSV"], ["/audit", "the audit log"], ["/checkins", "the check-in feed"]]) {
+    r = await starter.get(`${S}${path}`);
+    ok(r.status === 403 && r.body.code === "FEATURE_LOCKED", `Starter is refused ${label}`, r.body);
+  }
+  r = await starter.get(`${S}/dashboard`);
+  ok(r.status === 200, "but the core screens work", r.status);
+
+  r = await starter.post(`${S}/staff`, { email: `s1-${RUN}@gymdesk.test`, role: "MANAGER" });
+  ok(r.status === 201, "Starter can add its one staff member", r.body);
+  r = await starter.post(`${S}/staff`, { email: `s2-${RUN}@gymdesk.test`, role: "TRAINER" });
+  ok(r.status === 403 && r.body.code === "PLAN_LIMIT", "and not a second", r.body);
+  r = await starter.patch(`${S}/staff/${encodeURIComponent(`s1-${RUN}@gymdesk.test`)}`, { active: false, role: "MANAGER" });
+  ok(r.status === 200, "removing the staff member frees the place", r.body);
+  r = await starter.post(`${S}/staff`, { email: `s2-${RUN}@gymdesk.test`, role: "TRAINER" });
+  ok(r.status === 201, "so another can be added", r.body);
+
+  // Fill the gym to its 80 members, then the 81st is refused everywhere.
+  let firstMemberId = null;
+  for (let i = 0; i < 80; i++) {
+    r = await starter.post(`${S}/members`, { email: `fill${i}-${RUN}@gymdesk.test`, name: `Filler ${i}`, phone: phone(3000 + i), dob: null, gender: null, emergencyName: null, emergencyPhone: null, guardianName: null, guardianPhone: null });
+    if (r.status !== 201) ok(false, `member ${i + 1} of 80 is accepted`, r.body);
+    firstMemberId ??= r.body.id;
+  }
+  ok(true, "Starter takes 80 members");
+  r = await starter.post(`${S}/members`, { email: `fill80-${RUN}@gymdesk.test`, name: "Filler 80", phone: phone(3080), dob: null, gender: null, emergencyName: null, emergencyPhone: null, guardianName: null, guardianPhone: null });
+  ok(r.status === 403 && r.body.code === "PLAN_LIMIT", "the 81st member is refused at the desk", r.body);
+  const walkIn = await new Client("Walk In").login(`walkin-${RUN}@gymdesk.test`);
+  r = await walkIn.post(`/api/public/gyms/starter-${RUN}/register`, { name: "Walk In", phone: phone(3081), dob: null, gender: null, emergencyName: null, emergencyPhone: null, guardianName: null, guardianPhone: null, consent: true });
+  ok(r.status === 403 && r.body.code === "PLAN_LIMIT" && /isn't taking new sign-ups/.test(r.body.error), "the QR sign-up is refused with a message made for the member", r.body);
+
+  r = await starter.post(`${S}/members/${firstMemberId}/archive`, { reason: "Left the city" });
+  ok(r.status === 200, "archiving a member frees a place", r.body);
+  r = await starter.post(`${S}/members`, { email: `fill80-${RUN}@gymdesk.test`, name: "Filler 80", phone: phone(3080), dob: null, gender: null, emergencyName: null, emergencyPhone: null, guardianName: null, guardianPhone: null });
+  ok(r.status === 201, "which the next person takes", r.body);
+  r = await starter.post(`${S}/members/${firstMemberId}/unarchive`);
+  ok(r.status === 403 && r.body.code === "PLAN_LIMIT", "so the archived one can't come back until there is room", r.body);
+
+  r = await admin.patch(`/api/platform/gyms/${starterId}`, { name: "Starter Gym", slug: `starter-${RUN}`, phone: null, address: null, tier: "GROWTH" });
+  ok(r.status === 200, "platform moves the gym up to Growth", r.body);
+  r = await starter.post(`${S}/members/${firstMemberId}/unarchive`);
+  ok(r.status === 200, "now the archived member comes back", r.body);
+  r = await starter.get(`${S}/reports/collections`);
+  ok(r.status === 200, "Growth has reports", r.status);
+  r = await starter.get(`${S}/audit`);
+  ok(r.status === 403 && r.body.code === "FEATURE_LOCKED", "but still no audit log", r.body);
+  r = await starter.patch(`${S}/settings`, { ...starterSettings, checkinEnabled: true });
+  ok(r.status === 200, "and check-in can be turned on", r.body);
+  r = await starter.get(`${S}/settings`);
+  ok(r.body.checkinEnabled === true && r.body.plan.tier === "GROWTH", "which shows as on", r.body);
+
+  r = await admin.patch(`/api/platform/gyms/${starterId}`, { name: "Starter Gym", slug: `starter-${RUN}`, phone: null, address: null, tier: "STARTER" });
+  ok(r.status === 200, "platform moves it back down to Starter", r.body);
+  r = await starter.get(`${S}/settings`);
+  ok(r.body.checkinEnabled === false, "check-in stops at once, though the owner's switch is kept", r.body.checkinEnabled);
+  r = await admin.patch(`/api/platform/gyms/${starterId}`, { name: "Starter Gym", slug: `starter-${RUN}`, phone: null, address: null, tier: "PRO" });
+  r = await starter.get(`${S}/settings`);
+  ok(r.body.checkinEnabled === true, "and returns when the gym goes up again", r.body.checkinEnabled);
+  r = await starter.get(`${S}/audit`);
+  ok(r.status === 200, "Pro has the audit log", r.status);
+
+  r = await admin.get("/api/platform/gyms");
+  ok(r.body.items.find((g) => g.id === starterId)?.tier === "PRO", "the platform list shows each gym's tier", r.body.items.map((g) => g.tier));
+  r = await newOwner.get(`${G}/settings`);
+  ok(r.body.plan.tier === "PRO", "a gym created without a tier stays on Pro, as before", r.body.plan);
+}
+
 console.log(`\nAll ${checks} checks passed.`);

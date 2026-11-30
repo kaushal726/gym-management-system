@@ -13,7 +13,8 @@ import { newId, nowIso } from "../lib/ids.ts";
 import { readMemberDetails } from "../lib/memberInput.ts";
 import { asBody, bool, mobile, optionalDate, optionalMobile, optionalNum, optionalOneOf, optionalText, text } from "../lib/validate.ts";
 import { freezesOfMember, getGym, getGymBySlug, paymentsOfMember, standing, subscriptionsOfMember, toStateSummary, visitsOfMember, MEMBER_COLUMNS } from "../db/queries.ts";
-import { toMemberProfile, toPublicGym, type GymRow, type MemberRow } from "../db/rows.ts";
+import { checkinOn, toMemberProfile, toPublicGym, type GymRow, type MemberRow } from "../db/rows.ts";
+import { assertRoomForMember } from "../lib/tier.ts";
 import { notifyUsers } from "../push/notify.ts";
 import { distanceMeters } from "../lib/geo.ts";
 import { RATE_RULES, enforceRate, networkOf } from "../lib/rateLimit.ts";
@@ -59,6 +60,7 @@ publicRoutes.post("/gyms/:slug/register", requireUser, async (c) => {
 
   const existing = await memberOfUser(c.env.DB, gym.id, user.id);
   if (existing) return c.json({ ok: true, memberId: existing.id });
+  await assertRoomForMember(c.env.DB, gym, MESSAGES.gymFull);
 
   const today = todayIn(gym.timezone);
   const name = text(body, "name", { max: 80 });
@@ -108,7 +110,7 @@ publicRoutes.post("/gyms/:slug/checkin", requireUser, async (c) => {
   await enforceRate(c, RATE_RULES.checkinByNetwork, networkOf(c));
   const gym = await gymOr404(c.env.DB, c.req.param("slug"));
   if (!toPublicGym(gym).open) throw new ApiError(403, MESSAGES.gymClosedToPublic, undefined, "GYM_PAUSED");
-  if (gym.checkin_enabled !== 1) throw new ApiError(403, "Check-in is not turned on at this gym.");
+  if (!checkinOn(gym)) throw new ApiError(403, "Check-in is not turned on at this gym.");
   const member = await memberOfUser(c.env.DB, gym.id, user.id);
   if (!member || member.status !== "JOINED" || member.archived_at) throw new ApiError(403, "Please see the desk to start your membership.");
 
@@ -265,7 +267,7 @@ publicRoutes.get("/me/gyms/:gymId", requireUser, async (c) => {
     subscriptionsOfMember(c.env.DB, member.id, today),
     paymentsOfMember(c.env.DB, member.id),
     freezesOfMember(c.env.DB, member.id),
-    gym.checkin_enabled === 1 ? visitsOfMember(c.env.DB, member.id) : Promise.resolve([]),
+    checkinOn(gym) ? visitsOfMember(c.env.DB, member.id) : Promise.resolve([]),
   ]);
   const st = standing(subs, today, gym.grace_days);
   return c.json<MeMembership>({

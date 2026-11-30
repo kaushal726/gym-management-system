@@ -14,19 +14,20 @@ import { SettingsPage } from "./SettingsPage.tsx";
 import { AuditPage } from "./AuditPage.tsx";
 import { GymQrPage } from "./GymQrPage.tsx";
 import { useAdmin } from "./AdminShell.tsx";
+import { FeatureGate } from "./FeatureGate.tsx";
 import { EmptyState } from "../../components/ui/Feedback.tsx";
 
 const PAGES: Record<string, () => ReactNode> = {
   "": () => <TodayPage />,
   followups: () => <FollowupsPage />,
   members: () => <MembersPage />,
-  checkins: () => <CheckinsPage />,
+  checkins: () => <FeatureGate feature="checkin"><CheckinsPage /></FeatureGate>,
   plans: () => <PlansPage />,
-  reports: () => <OwnerOnly><ReportsPage /></OwnerOnly>,
+  reports: () => <OwnerOnly><FeatureGate feature="reports"><ReportsPage /></FeatureGate></OwnerOnly>,
   staff: () => <OwnerOnly><StaffPage /></OwnerOnly>,
   qr: () => <GymQrPage />,
   settings: () => <SettingsPage />,
-  audit: () => <OwnerOnly><AuditPage /></OwnerOnly>,
+  audit: () => <OwnerOnly><FeatureGate feature="auditLog"><AuditPage /></FeatureGate></OwnerOnly>,
 };
 
 function OwnerOnly({ children }: { children: ReactNode }) {
