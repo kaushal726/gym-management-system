@@ -13,10 +13,16 @@ import { useToast } from "../../components/ui/Toast.tsx";
 import { PushCard } from "../member/PushCard.tsx";
 import { PaymentQrCard } from "./PaymentQrCard.tsx";
 import { UpgradeNote } from "./FeatureGate.tsx";
+import { CollapseCard } from "../../components/ui/CollapseCard.tsx";
 import { PlanUsageCard } from "./PlanUsageCard.tsx";
 import { useAdmin } from "./AdminShell.tsx";
 
 const HOURS = Array.from({ length: 18 }, (_, i) => i + 5);
+
+/** The fields inside each folded card, so a card opens by itself when one of them has an error to show. */
+const GYM_FIELDS = ["name", "phone", "upiId", "address"];
+const RULES_FIELDS = ["graceDays", "joiningFeePaise", "reminderHour", "batches"];
+const CHECKIN_FIELDS = ["checkinEnabled", "checkinLat", "checkinLng", "checkinRadiusM"];
 
 function hourLabel(h: number): string {
   return `${h % 12 === 0 ? 12 : h % 12}:00 ${h < 12 ? "AM" : "PM"}`;
@@ -32,6 +38,7 @@ export function SettingsPage() {
   useEffect(() => setForm(toForm(gym)), [gym]);
   const set = <K extends keyof ReturnType<typeof toForm>>(key: K, value: ReturnType<typeof toForm>[K]) => setForm((f) => ({ ...f, [key]: value }));
   const fieldError = (f: string) => (error?.field === f ? error.message : null);
+  const hasErrorIn = (fields: string[]) => error?.field != null && fields.includes(error.field);
   const joinUrl = `${window.location.origin}/g/${gym.slug}`;
 
   const save = async () => {
@@ -104,18 +111,16 @@ export function SettingsPage() {
 
       <div className="two-col">
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
-          <section className="card card--pad form-grid">
-            <h2>Gym</h2>
+          <CollapseCard title="Gym" summary={form.name} openOnWide forceOpen={hasErrorIn(GYM_FIELDS)}>
             <TextField label="Gym name" value={form.name} onChange={(e) => set("name", e.target.value)} error={fieldError("name")} />
             <div className="form-grid form-grid--2">
               <TextField label="Desk phone" optional type="tel" value={form.phone} onChange={(e) => set("phone", e.target.value)} error={fieldError("phone")} hint="Members can call or WhatsApp this number." />
               <TextField label="UPI ID" optional value={form.upiId} onChange={(e) => set("upiId", e.target.value)} placeholder="gymname@okaxis" error={fieldError("upiId")} hint="Shown with a QR when a member has dues." />
             </div>
             <TextField label="Address" optional value={form.address} onChange={(e) => set("address", e.target.value)} error={fieldError("address")} />
-          </section>
+          </CollapseCard>
 
-          <section className="card card--pad form-grid">
-            <h2>Rules</h2>
+          <CollapseCard title="Rules" summary={`Grace ${Number(form.graceDays) || 0} days · Reminders at ${hourLabel(form.reminderHour)}`} openOnWide forceOpen={hasErrorIn(RULES_FIELDS)}>
             <div className="form-grid form-grid--2">
               <TextField label="Grace days after expiry" type="number" inputMode="numeric" min={0} max={30} value={form.graceDays} onChange={(e) => set("graceDays", e.target.value)} error={fieldError("graceDays")} hint="Allowed in, shown in amber." />
               <MoneyField label="Joining fee" value={form.joiningFee} onChange={(e) => set("joiningFee", e.target.value)} error={fieldError("joiningFeePaise")} hint="Charged on the first membership only." />
@@ -138,17 +143,15 @@ export function SettingsPage() {
               </div>
               <small>Members pick one of these when they join. Keep at least one.</small>
             </div>
-          </section>
+          </CollapseCard>
 
           {!gym.plan.features.checkin && (
-            <section className="card card--pad form-grid">
-              <h2>Check-in</h2>
+            <CollapseCard title="Check-in" summary="Not in your plan" openOnWide>
               <UpgradeNote feature="checkin" />
-            </section>
+            </CollapseCard>
           )}
           {gym.plan.features.checkin && (
-          <section className="card card--pad form-grid">
-            <h2>Check-in</h2>
+          <CollapseCard title="Check-in" summary={form.checkinEnabled ? "On" : "Off"} openOnWide forceOpen={hasErrorIn(CHECKIN_FIELDS)}>
             <Switch checked={form.checkinEnabled} onChange={(v) => set("checkinEnabled", v)} label="Members check in with the QR" hint="Expired members see a red screen at the entrance." />
             {form.checkinEnabled && (
               <>
@@ -164,7 +167,7 @@ export function SettingsPage() {
                 {form.useLocation && form.lat == null && <Notice tone="warning">Stand inside the gym and tap the button to save its location.</Notice>}
               </>
             )}
-          </section>
+          </CollapseCard>
           )}
           <div className="card card--pad">
             <Button variant="primary" block loading={busy} onClick={() => void save()}>
@@ -175,8 +178,7 @@ export function SettingsPage() {
 
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
           <PlanUsageCard />
-          <section className="card card--pad" style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "center", textAlign: "center" }}>
-            <h2>Your gym's QR code</h2>
+          <CollapseCard title="Your gym's QR code" summary="Download or print" openOnWide bodyClassName="collapse__body--center">
             <StyledQr text={joinUrl} size={200} label="QR code to join this gym" />
             <p className="muted" style={{ fontSize: 13 }}>
               New members sign up with it{gym.checkinEnabled ? ", and members check in with it" : ""}. Put it at the desk and the entrance.
@@ -184,7 +186,7 @@ export function SettingsPage() {
             <ButtonLink href={`${base}/qr`} icon={<PiDownloadSimpleBold />}>
               Download or print QR
             </ButtonLink>
-          </section>
+          </CollapseCard>
           {gym.upiId && <PaymentQrCard upiId={gym.upiId} gymName={gym.name} />}
           <PushCard compact />
         </div>

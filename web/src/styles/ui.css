@@ -1886,6 +1886,69 @@ a.stat:hover {
   }
 }
 
+/* A card whose body is folded until its title row is tapped (CollapseCard). The row is the heading, so it is one big touch target. */
+.collapse__heading {
+  display: block;
+}
+.collapse__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 64px;
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text);
+  font: inherit;
+  letter-spacing: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.collapse__head:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.collapse__text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.collapse__summary {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-3);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-stretch: 100%;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.collapse__caret {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: var(--text-3);
+  transition: transform var(--dur) ease;
+}
+.collapse[data-open="true"] .collapse__caret {
+  transform: rotate(180deg);
+}
+.collapse__body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: 0 var(--space-4) var(--space-4);
+}
+.collapse__body--center {
+  align-items: center;
+  text-align: center;
+}
+
 /* A quiet "More details" row that opens the rarely used fields of a form. */
 .disclosure {
   display: flex;

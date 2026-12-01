@@ -2,6 +2,7 @@
 import { PiCheckBold, PiLockSimpleBold } from "react-icons/pi";
 import { FEATURE_LABEL, TIER_FEATURES } from "../../../../shared/tiers.ts";
 import { Badge } from "../../components/ui/Feedback.tsx";
+import { CollapseCard } from "../../components/ui/CollapseCard.tsx";
 import { lowestPlanLabel } from "./FeatureGate.tsx";
 import { useAdmin } from "./AdminShell.tsx";
 
@@ -28,8 +29,7 @@ export function PlanUsageCard() {
   const { gym } = useAdmin();
   const { plan } = gym;
   return (
-    <section className="card card--pad" style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-      <h2>Your GymDesk plan</h2>
+    <CollapseCard title="Your GymDesk plan" summary={`${plan.label} · ${plan.members} of ${plan.memberLimit} members`} openOnWide>
       <dl className="kv">
         <dt>Plan</dt>
         <dd>{plan.label}</dd>
@@ -47,6 +47,6 @@ export function PlanUsageCard() {
           </li>
         ))}
       </ul>
-    </section>
+    </CollapseCard>
   );
 }

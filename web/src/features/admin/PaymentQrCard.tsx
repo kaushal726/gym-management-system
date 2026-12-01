@@ -3,6 +3,7 @@
 import { PiDownloadSimpleBold } from "react-icons/pi";
 import QRCode from "qrcode";
 import { Button } from "../../components/ui/Button.tsx";
+import { CollapseCard } from "../../components/ui/CollapseCard.tsx";
 import { Qr, upiLink } from "../../components/ui/Qr.tsx";
 import { useToast } from "../../components/ui/Toast.tsx";
 
@@ -27,8 +28,7 @@ export function PaymentQrCard({ upiId, gymName }: { upiId: string; gymName: stri
     }
   };
   return (
-    <section className="card card--pad" style={{ display: "flex", flexDirection: "column", gap: 12, alignItems: "center", textAlign: "center" }}>
-      <h2>Payment QR</h2>
+    <CollapseCard title="Payment QR" summary={upiId} openOnWide bodyClassName="collapse__body--center">
       <Qr text={link} size={200} label={`UPI QR to pay ${gymName}`} />
       <p className="muted" style={{ fontSize: 13 }}>
         Scan with any UPI app to pay <strong>{upiId}</strong>. Put it at the desk.
@@ -36,6 +36,6 @@ export function PaymentQrCard({ upiId, gymName }: { upiId: string; gymName: stri
       <Button icon={<PiDownloadSimpleBold />} onClick={() => void download()}>
         Download QR
       </Button>
-    </section>
+    </CollapseCard>
   );
 }
