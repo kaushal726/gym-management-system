@@ -1101,6 +1101,11 @@
   font-size: var(--text-xs);
   font-weight: 650;
 }
+/* The gym's GymDesk plan, shown to the owner next to the date. */
+.screen-top__tag--plan {
+  background: var(--ink);
+  color: var(--on-ink);
+}
 
 /* ---------- Sample cards on the sign-in hero (desktop) ---------- */
 .preview {

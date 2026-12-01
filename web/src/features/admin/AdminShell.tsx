@@ -188,6 +188,8 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
 
   const isOwner = staff.role === "OWNER";
   const { features } = gym.data.plan;
+  /** What the header says about the person: their role, and for the owner the GymDesk plan after it. */
+  const roleLine = viewing ? "Owner's view" : ROLE_LABEL[staff.role];
   const items = navItems(base, followups.data?.open ?? 0)
     .filter((i) => (!i.ownerOnly || isOwner) && (!i.needsCheckin || gym.data!.checkinEnabled))
     .map((i) => ({ ...i, locked: i.feature != null && !features[i.feature] }));
@@ -203,7 +205,7 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
             <BrandMark size={36} />
             <div style={{ minWidth: 0 }}>
               <div className="brand__name">{gym.data.name}</div>
-              <div className="brand__sub">{viewing ? "Owner's view" : ROLE_LABEL[staff.role]}</div>
+              <div className="brand__sub">{isOwner ? `${roleLine} · ${gym.data.plan.label}` : roleLine}</div>
             </div>
           </div>
           <ButtonLink href={`${base}/members?add=1`} variant="accent" block icon={<PiPlusBold />}>
@@ -264,7 +266,12 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
           <div className="shell__scroll">
             <ScreenTop
               name={gym.data.name}
-              aside={viewing ? <span className="screen-top__tag">Owner's view</span> : undefined}
+              aside={
+                <>
+                  {isOwner && <span className="screen-top__tag screen-top__tag--plan">{gym.data.plan.label}</span>}
+                  {viewing && <span className="screen-top__tag">Owner's view</span>}
+                </>
+              }
               back={matchPath("/admin/:gymId/members/:memberId", path) ? { href: `${base}/members`, label: "Members" } : undefined}
               bell={{ href: `${base}/followups`, count: followups.data?.open ?? 0 }}
             />
