@@ -2,7 +2,7 @@
  * the account at the bottom. Phone: a plain header (logo + title) and bottom tabs, with sign-out under Account.
  * Sign-out never sits in the header. Signed out, it is just the plain header and the page. */
 import { useState, type ReactNode } from "react";
-import { PiBarbellBold, PiBuildingsBold, PiHouseBold, PiSignOutBold, PiStorefrontBold, PiUserCircleBold } from "react-icons/pi";
+import { PiBarbellBold, PiBuildingsBold, PiHouseBold, PiPersonSimpleRunBold, PiSignOutBold, PiStorefrontBold, PiUserCircleBold } from "react-icons/pi";
 import { Link, navigate, usePath } from "../../lib/router.tsx";
 import { useSession } from "../../lib/session.tsx";
 import { BrandMark } from "../ui/Brand.tsx";
@@ -27,7 +27,10 @@ function usePlaces(): Place[] {
   const { session } = useSession();
   if (!session?.user) return [];
   const places: Place[] = [];
-  if (session.memberOf.length > 0) places.push({ href: "/me", label: "My plan", icon: <PiBarbellBold />, current: (p) => p === "/me" || p.startsWith("/me/") });
+  if (session.memberOf.length > 0) {
+    places.push({ href: "/me", label: "My plan", icon: <PiBarbellBold />, current: (p) => p === "/me" || p.startsWith("/me/") });
+    places.push({ href: "/workouts", label: "Workouts", icon: <PiPersonSimpleRunBold />, current: (p) => p === "/workouts" || p.startsWith("/workouts/") });
+  }
   for (const s of session.staffOf) {
     const href = `/admin/${s.gymId}`;
     places.push({ href, label: session.staffOf.length === 1 ? "Gym desk" : s.gymName, icon: <PiStorefrontBold />, current: (p) => p.startsWith(href) });

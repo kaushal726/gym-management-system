@@ -12,6 +12,7 @@ import { ClaimPage } from "./features/auth/ClaimPage.tsx";
 import { JoinPage } from "./features/join/JoinPage.tsx";
 import { PosterPage } from "./features/join/PosterPage.tsx";
 import { MemberPage } from "./features/member/MemberPage.tsx";
+import { WorkoutsPage } from "./features/workouts/WorkoutsPage.tsx";
 
 const AdminApp = lazy(() => import("./features/admin/AdminApp.tsx"));
 const PlatformPage = lazy(() => import("./features/platform/PlatformPage.tsx").then((m) => ({ default: m.PlatformPage })));
@@ -47,6 +48,8 @@ const ROUTES: RouteDef[] = [
   { pattern: "/claim/:token", guard: "public", render: (p) => <ClaimPage token={p.token} /> },
   { pattern: "/me", guard: "member", render: () => <MemberPage /> },
   { pattern: "/me/:gymId", guard: "member", render: (p) => <MemberPage gymId={p.gymId} /> },
+  { pattern: "/workouts", guard: "member", render: () => <WorkoutsPage /> },
+  { pattern: "/workouts/:part", guard: "member", render: (p) => <WorkoutsPage part={p.part} /> },
   { pattern: "/platform", guard: "platform", render: () => <PlatformPage /> },
   { pattern: "/platform/gyms/:gymId", guard: "platform", render: (p) => <PlatformGymPage gymId={p.gymId} /> },
   { pattern: "/new-gym", guard: "gymSignup", render: () => <NewGymPage /> },
