@@ -25,7 +25,7 @@ describe("sales page", () => {
       expect(card).toContain(`<strong>${rupees(spec.priceRupeesPerMonth)}</strong>`);
       expect(card).toContain(`${rupees(spec.priceRupeesPerMonth * YEARLY_MONTHS_PAID)} a year`);
       expect(card).toContain(`Up to ${spec.memberLimit} members`);
-      expect(card).toContain(spec.staffLimit === null ? "Unlimited staff" : `${spec.staffLimit} staff`);
+      expect(card).toContain(spec.staffLimit === null ? "Unlimited staff" : spec.staffLimit === 0 ? "Owner only" : `${spec.staffLimit} staff`);
     }
   });
 

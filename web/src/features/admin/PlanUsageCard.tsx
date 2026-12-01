@@ -7,6 +7,14 @@ import { lowestPlanLabel } from "./FeatureGate.tsx";
 import { useAdmin } from "./AdminShell.tsx";
 
 function Usage({ label, used, limit }: { label: string; used: number; limit: number | null }) {
+  if (limit === 0) {
+    return (
+      <>
+        <dt>{label}</dt>
+        <dd>None in this plan</dd>
+      </>
+    );
+  }
   const full = limit != null && used >= limit;
   return (
     <>

@@ -66,11 +66,15 @@ export function StaffPage() {
           <h1>Staff</h1>
           <p>Managers and trainers run the desk. Sales, reports and the audit log stay with you.</p>
         </div>
-        <Button variant="primary" icon={<PiUserPlusBold />} onClick={() => setInviting(true)}>
+        <Button variant="primary" icon={<PiUserPlusBold />} disabled={atLimit} onClick={() => setInviting(true)}>
           Invite
         </Button>
       </div>
-      {atLimit && <Notice tone="warning">Your plan allows {staffLimit} staff besides you, and all of them are used. To add more, please upgrade your GymDesk plan.</Notice>}
+      {atLimit && (
+        <Notice tone="warning">
+          {staffLimit === 0 ? "Your plan is for the owner only. To add staff, please upgrade your GymDesk plan." : `Your plan allows ${staffLimit} staff besides you, and all of them are used. To add more, please upgrade your GymDesk plan.`}
+        </Notice>
+      )}
       <div className="card">
         {error && !data ? (
           <ErrorState message={error.message} onRetry={reload} />

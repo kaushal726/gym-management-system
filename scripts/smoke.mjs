@@ -854,7 +854,7 @@ ok(JSON.stringify(r.body.batches) === JSON.stringify(["MORNING", "EVENING"]), "s
   ok(r.status === 400, "an unknown tier is refused", r.body);
 
   r = await starter.get(`${S}/settings`);
-  ok(r.status === 200 && r.body.plan.tier === "STARTER" && r.body.plan.memberLimit === 80 && r.body.plan.staffLimit === 1, "the settings carry the gym's tier and limits", r.body.plan);
+  ok(r.status === 200 && r.body.plan.tier === "STARTER" && r.body.plan.memberLimit === 50 && r.body.plan.staffLimit === 0, "the settings carry the gym's tier and limits", r.body.plan);
   ok(r.body.plan.features.checkin === false && r.body.plan.features.reports === false && r.body.plan.features.auditLog === false, "Starter has no check-in, reports or audit log", r.body.plan.features);
 
   const starterSettings = { name: "Starter Gym", phone: null, address: null, timezone: "Asia/Kolkata", upiId: null, graceDays: 3, joiningFeePaise: 0, checkinEnabled: false, checkinLat: null, checkinLng: null, checkinRadiusM: null, reminderHour: 9, batches: ["MORNING"] };
@@ -869,14 +869,11 @@ ok(JSON.stringify(r.body.batches) === JSON.stringify(["MORNING", "EVENING"]), "s
   r = await starter.get(`${S}/dashboard`);
   ok(r.status === 200, "but the core screens work", r.status);
 
+  // Starter is for the owner only: no staff at all.
   r = await starter.post(`${S}/staff`, { email: `s1-${RUN}@gymdesk.test`, role: "MANAGER" });
-  ok(r.status === 201, "Starter can add its one staff member", r.body);
+  ok(r.status === 403 && r.body.code === "PLAN_LIMIT", "Starter can't add a manager: the plan is for the owner only", r.body);
   r = await starter.post(`${S}/staff`, { email: `s2-${RUN}@gymdesk.test`, role: "TRAINER" });
-  ok(r.status === 403 && r.body.code === "PLAN_LIMIT", "and not a second", r.body);
-  r = await starter.patch(`${S}/staff/${encodeURIComponent(`s1-${RUN}@gymdesk.test`)}`, { active: false, role: "MANAGER" });
-  ok(r.status === 200, "removing the staff member frees the place", r.body);
-  r = await starter.post(`${S}/staff`, { email: `s2-${RUN}@gymdesk.test`, role: "TRAINER" });
-  ok(r.status === 201, "so another can be added", r.body);
+  ok(r.status === 403 && r.body.code === "PLAN_LIMIT", "or a trainer", r.body);
 
   // The same phone can belong to two members; only the Gmail is unique. Archived members don't use up the limit.
   const sharedPhone = phone(2999);
@@ -893,23 +890,24 @@ ok(JSON.stringify(r.body.batches) === JSON.stringify(["MORNING", "EVENING"]), "s
     ok(r.status === 200, "the family members are archived again", r.body);
   }
 
-  // Fill the gym to its 80 members, then the 81st is refused everywhere.
+  // Fill the gym to its 50 members (the Starter limit in shared/tiers.ts, checked against the API above), then one more is refused everywhere.
+  const STARTER_MEMBERS = 50;
   let firstMemberId = null;
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < STARTER_MEMBERS; i++) {
     r = await starter.post(`${S}/members`, { email: `fill${i}-${RUN}@gymdesk.test`, name: `Filler ${i}`, phone: phone(3000 + i), dob: null, gender: null, emergencyName: null, emergencyPhone: null, guardianName: null, guardianPhone: null });
-    if (r.status !== 201) ok(false, `member ${i + 1} of 80 is accepted`, r.body);
+    if (r.status !== 201) ok(false, `member ${i + 1} of ${STARTER_MEMBERS} is accepted`, r.body);
     firstMemberId ??= r.body.id;
   }
-  ok(true, "Starter takes 80 members");
-  r = await starter.post(`${S}/members`, { email: `fill80-${RUN}@gymdesk.test`, name: "Filler 80", phone: phone(3080), dob: null, gender: null, emergencyName: null, emergencyPhone: null, guardianName: null, guardianPhone: null });
-  ok(r.status === 403 && r.body.code === "PLAN_LIMIT", "the 81st member is refused at the desk", r.body);
+  ok(true, `Starter takes ${STARTER_MEMBERS} members`);
+  r = await starter.post(`${S}/members`, { email: `fill${STARTER_MEMBERS}-${RUN}@gymdesk.test`, name: `Filler ${STARTER_MEMBERS}`, phone: phone(3000 + STARTER_MEMBERS), dob: null, gender: null, emergencyName: null, emergencyPhone: null, guardianName: null, guardianPhone: null });
+  ok(r.status === 403 && r.body.code === "PLAN_LIMIT", "one more member is refused at the desk", r.body);
   const walkIn = await new Client("Walk In").login(`walkin-${RUN}@gymdesk.test`);
-  r = await walkIn.post(`/api/public/gyms/starter-${RUN}/register`, { name: "Walk In", phone: phone(3081), dob: null, gender: null, emergencyName: null, emergencyPhone: null, guardianName: null, guardianPhone: null, consent: true });
+  r = await walkIn.post(`/api/public/gyms/starter-${RUN}/register`, { name: "Walk In", phone: phone(3001 + STARTER_MEMBERS), dob: null, gender: null, emergencyName: null, emergencyPhone: null, guardianName: null, guardianPhone: null, consent: true });
   ok(r.status === 403 && r.body.code === "PLAN_LIMIT" && /isn't taking new sign-ups/.test(r.body.error), "the QR sign-up is refused with a message made for the member", r.body);
 
   r = await starter.post(`${S}/members/${firstMemberId}/archive`, { reason: "Left the city" });
   ok(r.status === 200, "archiving a member frees a place", r.body);
-  r = await starter.post(`${S}/members`, { email: `fill80-${RUN}@gymdesk.test`, name: "Filler 80", phone: phone(3080), dob: null, gender: null, emergencyName: null, emergencyPhone: null, guardianName: null, guardianPhone: null });
+  r = await starter.post(`${S}/members`, { email: `fill${STARTER_MEMBERS}-${RUN}@gymdesk.test`, name: `Filler ${STARTER_MEMBERS}`, phone: phone(3000 + STARTER_MEMBERS), dob: null, gender: null, emergencyName: null, emergencyPhone: null, guardianName: null, guardianPhone: null });
   ok(r.status === 201, "which the next person takes", r.body);
   r = await starter.post(`${S}/members/${firstMemberId}/unarchive`);
   ok(r.status === 403 && r.body.code === "PLAN_LIMIT", "so the archived one can't come back until there is room", r.body);
@@ -918,6 +916,8 @@ ok(JSON.stringify(r.body.batches) === JSON.stringify(["MORNING", "EVENING"]), "s
   ok(r.status === 200, "platform moves the gym up to Growth", r.body);
   r = await starter.post(`${S}/members/${firstMemberId}/unarchive`);
   ok(r.status === 200, "now the archived member comes back", r.body);
+  r = await starter.post(`${S}/staff`, { email: `s1-${RUN}@gymdesk.test`, role: "MANAGER" });
+  ok(r.status === 201, "Growth has places for staff", r.body);
   r = await starter.get(`${S}/reports/collections`);
   ok(r.status === 200, "Growth has reports", r.status);
   r = await starter.get(`${S}/audit`);

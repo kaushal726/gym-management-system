@@ -14,13 +14,13 @@ export interface TierSpec {
   priceRupeesPerMonth: number;
   /** Members the gym may hold at once: joined plus waiting at the desk. */
   memberLimit: number;
-  /** Staff accounts besides the owner. `null` means no limit. */
+  /** Staff accounts besides the owner. 0 means the owner only; `null` means no limit. */
   staffLimit: number | null;
   features: Record<TierFeature, boolean>;
 }
 
 export const TIER_SPECS: Record<Tier, TierSpec> = {
-  STARTER: { label: "Starter", priceRupeesPerMonth: 299, memberLimit: 80, staffLimit: 1, features: { checkin: false, reports: false, auditLog: false, monthlyBackup: false } },
+  STARTER: { label: "Starter", priceRupeesPerMonth: 299, memberLimit: 50, staffLimit: 0, features: { checkin: false, reports: false, auditLog: false, monthlyBackup: false } },
   GROWTH: { label: "Growth", priceRupeesPerMonth: 499, memberLimit: 200, staffLimit: 3, features: { checkin: true, reports: true, auditLog: false, monthlyBackup: false } },
   PRO: { label: "Pro", priceRupeesPerMonth: 799, memberLimit: 300, staffLimit: null, features: { checkin: true, reports: true, auditLog: true, monthlyBackup: true } },
 };

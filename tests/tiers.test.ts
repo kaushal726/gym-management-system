@@ -36,8 +36,8 @@ describe("tiers", () => {
   });
 
   it("builds the plan the app shows from a tier and the gym's usage", () => {
-    const plan = planInfoOf("STARTER", { members: 12, staff: 1 });
-    expect(plan).toMatchObject({ tier: "STARTER", label: "Starter", memberLimit: 80, staffLimit: 1, members: 12, staff: 1 });
+    const plan = planInfoOf("STARTER", { members: 12, staff: 0 });
+    expect(plan).toMatchObject({ tier: "STARTER", label: "Starter", memberLimit: 50, staffLimit: 0, members: 12, staff: 0 });
     expect(plan.features.checkin).toBe(false);
   });
 });
