@@ -1,5 +1,6 @@
 /* The start and the finish of a move as two stick figures, drawn from the angles in shared/workouts.ts (see shared/pose.ts). */
-import { PiArrowRightBold } from "react-icons/pi";
+import { useEffect, useState } from "react";
+import { PiPlayFill, PiPauseFill, PiArrowRightBold } from "react-icons/pi";
 import { FLOOR_Y, FRAME_HEIGHT, FRAME_WIDTH, HEAD_RADIUS, layoutFigure, type Figure, type Pose } from "../../../../shared/pose.ts";
 
 const WEIGHT_RADIUS = 4.5;
@@ -23,10 +24,19 @@ function PoseFigure({ figure, weight }: { figure: Figure; weight: boolean }) {
 }
 
 export function PoseStrip({ pose, name }: { pose: Pose; name: string }) {
+  const [playing, setPlaying] = useState(false);
+  const [frameIndex, setFrameIndex] = useState(0);
+  useEffect(() => {
+    if (!playing) return;
+    const timer = window.setInterval(() => setFrameIndex(i => (i + 1) % pose.frames.length), 1400);
+    return () => window.clearInterval(timer);
+  }, [playing, pose]);
   const figures = pose.frames.map((frame) => layoutFigure(frame, pose.ground));
   const labels = figures.length === 1 ? ["Hold"] : ["Start", "Finish"];
   return (
-    <div className="pose" role="img" aria-label={`${name}: ${labels.join(" and ").toLowerCase()} position`}>
+    <div className="pose-guide">
+      {figures.length > 1 && <div className="pose-playback"><button type="button" aria-pressed={playing} onClick={() => setPlaying(v => !v)}>{playing ? <PiPauseFill aria-hidden /> : <PiPlayFill aria-hidden />}{playing ? "Pause positions" : "Play positions"}</button><span>Key positions · not real-time tempo</span></div>}
+      {playing ? <div className="pose-preview"><PoseFigure figure={figures[frameIndex]} weight={!!pose.weight} /><p className="pose__cap">{labels[frameIndex]} position</p></div> : <div className="pose" role="img" aria-label={`${name}: ${labels.join(" and ").toLowerCase()} position`}>
       {figures.map((f, i) => (
         <div className="pose__item" key={i}>
           {i > 0 && <PiArrowRightBold className="pose__arrow" aria-hidden />}
@@ -36,6 +46,7 @@ export function PoseStrip({ pose, name }: { pose: Pose; name: string }) {
           </figure>
         </div>
       ))}
+    </div>}
     </div>
   );
 }
