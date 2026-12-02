@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from "react";
-import { PiBarbellBold, PiCheckBold, PiClockBold, PiPlayFill, PiMagnifyingGlassBold, PiArrowSquareOutBold, PiPauseFill } from "react-icons/pi";
+import { PiBarbellBold, PiCheckBold, PiClockBold, PiPlayFill, PiMagnifyingGlassBold, PiPauseFill, PiArrowCounterClockwiseBold } from "react-icons/pi";
 import { BODY_PARTS, MUSCLE_LABEL, POSES, PROGRAMS, TRAIN_SMART, bodyPartOf, type BodyPart, type Exercise } from "../../../../shared/workouts.ts";
 import { Link } from "../../lib/router.tsx";
 import { NarrowLayout } from "../../components/layout/NarrowLayout.tsx";
 import { EmptyState } from "../../components/ui/Feedback.tsx";
-import { Button } from "../../components/ui/Button.tsx";
+import { Button, IconButton } from "../../components/ui/Button.tsx";
 import { PoseStrip } from "./PoseStrip.tsx";
 import { MuscleArt } from "./MuscleArt.tsx";
+import { ExerciseVideo } from "./ExerciseVideo.tsx";
 
 const NOTE = "Learn at your own pace. These are general exercise guides, not a personalized prescription. Ask a qualified trainer to check unfamiliar movements and stop if you feel pain.";
 const total = BODY_PARTS.reduce((n, p) => n + p.exercises.length, 0);
@@ -44,7 +45,7 @@ type GuideView = "Movement" | "Steps" | "Video" | "Details";
 function PartView({ part }: { part: BodyPart }) {
   const [index, setIndex] = useState(0);
   const [done, setDone] = useState<string[]>([]);
-  const [view, setView] = useState<GuideView>("Movement");
+  const [view, setView] = useState<GuideView>("Video");
   const [step, setStep] = useState(0);
   const panel = useRef<HTMLDivElement>(null);
   const exercise = part.exercises[index];
@@ -52,7 +53,6 @@ function PartView({ part }: { part: BodyPart }) {
   const chooseExercise = (next: number) => {
     setIndex(next);
     setStep(0);
-    setView("Movement");
   };
   useEffect(() => {
     panel.current?.scrollTo({ top: 0 });
@@ -73,12 +73,12 @@ function PartView({ part }: { part: BodyPart }) {
         <p><strong>{exercise.sets}</strong><span>{exercise.equipment} · {exercise.level}</span></p>
       </div>
       <nav className="wk-player__tabs" aria-label="Exercise guide sections">
-        {(["Movement", "Steps", "Video", "Details"] as const).map(tab => (
+        {(["Video", "Steps", "Movement", "Details"] as const).map(tab => (
           <button type="button" key={tab} aria-pressed={view === tab} aria-controls="workout-guide-panel" onClick={() => setView(tab)}>{tab}</button>
         ))}
       </nav>
       <div className="wk-player__panel" id="workout-guide-panel" ref={panel} role="region" aria-label={`${exercise.name}: ${view}`} tabIndex={0}>
-        <ExerciseBody key={exercise.id} exercise={exercise} part={part} view={view} step={step} onStep={setStep} />
+        <ExerciseBody key={exercise.id} exercise={exercise} part={part} view={view} step={step} onStep={setStep} onShowSteps={() => setView("Steps")} />
       </div>
       <div className="wk-player__dock">
         <RestTimer />
@@ -89,7 +89,7 @@ function PartView({ part }: { part: BodyPart }) {
           </Button>
           <Button disabled={index === part.exercises.length - 1} onClick={() => chooseExercise(index + 1)}>Next</Button>
         </div>
-        <p className="wk-player__up-next" role="status">{index < part.exercises.length - 1 ? `Up next: ${part.exercises[index + 1].name}` : "Last exercise in this guide"} · Progress saved for this visit</p>
+        <p className="wk-player__up-next" role="status">{index < part.exercises.length - 1 ? `Up next: ${part.exercises[index + 1].name}` : "Last exercise in this guide"}</p>
       </div>
     </main>
   );
@@ -104,27 +104,28 @@ function RestTimer() {
     const tick = () => { const left = Math.max(0, Math.ceil((deadline - Date.now()) / 1000)); setRemaining(left); if (!left) setDeadline(null); };
     tick(); const timer = window.setInterval(tick, 250); return () => window.clearInterval(timer);
   }, [deadline]);
-  return <section className="wk-timer-bar" aria-label="Rest timer">
+  return <section className="wk-timer-bar" aria-label="Rest timer" data-running={deadline !== null}>
     <label><PiClockBold aria-hidden /><span className="sr-only">Rest duration</span><select aria-label="Rest duration" value={duration} onChange={event => { const seconds = Number(event.target.value); setDuration(seconds); setRemaining(seconds); setDeadline(null); }}>{[45, 60, 90, 120].map(seconds => <option key={seconds} value={seconds}>{seconds}s rest</option>)}</select></label>
     <strong role="timer" aria-label={`${remaining} seconds remaining`}>{Math.floor(remaining / 60)}:{String(remaining % 60).padStart(2, "0")}</strong>
-    <Button size="sm" icon={deadline ? <PiPauseFill aria-hidden /> : <PiPlayFill aria-hidden />} onClick={() => {
+    <Button size="sm" variant="ghost" icon={deadline ? <PiPauseFill aria-hidden /> : <PiPlayFill aria-hidden />} onClick={() => {
       if (deadline) { setRemaining(Math.max(0, Math.ceil((deadline - Date.now()) / 1000))); setDeadline(null); }
       else { const start = remaining || duration; setRemaining(start); setDeadline(Date.now() + start * 1000); }
-    }}>{deadline ? "Pause" : remaining === 0 ? "Restart" : "Start rest"}</Button>
-    <Button size="sm" variant="ghost" onClick={() => { setRemaining(duration); setDeadline(null); }}>Reset</Button>
+    }}>{deadline ? "Pause" : remaining === 0 ? "Restart" : "Start"}</Button>
+    <IconButton size="sm" variant="ghost" label="Reset rest timer" icon={<PiArrowCounterClockwiseBold aria-hidden />} disabled={deadline === null && remaining === duration} onClick={() => { setRemaining(duration); setDeadline(null); }} />
     <span className="sr-only" role="status">{remaining === 0 ? "Rest finished. Ready when you are." : ""}</span>
   </section>;
 }
 
-function ExerciseBody({ exercise: e, part, view, step, onStep }: {
+function ExerciseBody({ exercise: e, part, view, step, onStep, onShowSteps }: {
   exercise: Exercise;
   part: BodyPart;
   view: GuideView;
   step: number;
   onStep: (step: number) => void;
+  onShowSteps: () => void;
 }) {
   if (view === "Movement") return <div className="wk-player__movement">
-    {e.pose ? <PoseStrip pose={POSES[e.pose]} name={e.name} /> : <div className="wk-player__no-pose"><MuscleArt part={part.id} back={part.view === "back"} /><p>Muscle focus illustration. Open Steps for technique or Video to find a demonstration.</p></div>}
+    {e.pose ? <PoseStrip pose={POSES[e.pose]} name={e.name} /> : <div className="wk-player__no-pose"><MuscleArt part={part.id} back={part.view === "back"} /><p>Muscle focus illustration. Open Steps for technique or Video to watch the demonstration.</p></div>}
     <aside className="wk-tip"><PiBarbellBold aria-hidden /><div><strong>Form cue</strong><p>{e.tip}</p></div></aside>
   </div>;
   if (view === "Steps") return <section className="wk-step-reader">
@@ -135,13 +136,7 @@ function ExerciseBody({ exercise: e, part, view, step, onStep }: {
       <Button variant="primary" disabled={step === e.steps.length - 1} onClick={() => onStep(step + 1)}>Next step</Button>
     </div>
   </section>;
-  if (view === "Video") return <section className="wk-player__video">
-    <PiPlayFill aria-hidden />
-    <h2>See {e.name.toLowerCase()} in action</h2>
-    <p>Find technique demonstrations on YouTube. Videos open in a new tab so your workout stays here.</p>
-    <a className="btn btn--primary" href={`https://www.youtube.com/results?search_query=${encodeURIComponent(`${e.name} proper form exercise tutorial`)}`} target="_blank" rel="noopener noreferrer">Find videos <PiArrowSquareOutBold aria-hidden /></a>
-    <small>Search results are not reviewed by GymDesk.</small>
-  </section>;
+  if (view === "Video") return <ExerciseVideo key={e.id} exercise={e} onShowSteps={onShowSteps} />;
   return <section className="wk-player__details">
     <h2>Know your movement</h2>
     <div className="wk-muscles"><span className="wk-eyebrow">PRIMARY MUSCLES</span><div className="wk-tags">{e.primary.map(m => <span key={m}>{MUSCLE_LABEL[m]}</span>)}</div>{e.secondary.length > 0 && <p>Also works: {e.secondary.map(m => MUSCLE_LABEL[m]).join(", ")}</p>}</div>
