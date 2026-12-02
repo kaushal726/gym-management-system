@@ -4,5 +4,6 @@
     "lib": ["ES2023"],
     "types": ["@cloudflare/workers-types", "node"]
   },
-  "include": ["worker/src", "shared", "tests", "vite.config.ts", "vitest.config.ts"]
+  "include": ["worker/src", "shared", "tests", "vite.config.ts", "vitest.config.ts"],
+  "exclude": ["tests/workout-videos.test.ts"]
 }
