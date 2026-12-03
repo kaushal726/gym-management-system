@@ -1,26 +1,12 @@
 /* The top of a gym's website: the photo full-bleed, the gym's name huge and condensed, word by word, a spinning
  * "join today" seal, and a moving band of what the gym offers. No ordinary header bar. */
 import { Fragment, type CSSProperties } from "react";
-import { PiArrowDownBold, PiArrowUpRightBold, PiPhoneBold, PiStarFourFill } from "react-icons/pi";
+import { PiArrowUpRightBold, PiPhoneBold, PiStarFourFill } from "react-icons/pi";
 import type { GymSitePage } from "../../../../shared/api.ts";
 import { callLink } from "../../../../shared/phone.ts";
-import { initials } from "../../lib/format.ts";
 import { imageSource } from "./siteImage.ts";
 
 const delay = (i: number) => ({ "--i": i }) as CSSProperties;
-
-/** A monogram in a ring, drawn in SVG so it is sharp at any size. */
-function Monogram({ name }: { name: string }) {
-  return (
-    <svg className="gs-mono" viewBox="0 0 48 48" aria-hidden>
-      <circle cx="24" cy="24" r="22.5" className="gs-mono__ring" />
-      <circle cx="24" cy="24" r="18" className="gs-mono__fill" />
-      <text x="24" y="24" className="gs-mono__text" textAnchor="middle" dominantBaseline="central">
-        {initials(name)}
-      </text>
-    </svg>
-  );
-}
 
 /** A round seal whose words run around the edge and slowly turn: "JOIN TODAY • <GYM> •". */
 function JoinSeal({ name, href }: { name: string; href: string }) {
@@ -61,8 +47,7 @@ export function SiteHero({ page, joinHref }: { page: GymSitePage; joinHref: stri
 
       <div className="gs-top">
         <a className="gs-top__brand" href="#top">
-          <Monogram name={gym.name} />
-          <span>{gym.name}</span>
+          {gym.name}
         </a>
         {gym.phone && (
           <a className="gs-top__call" href={callLink(gym.phone)} aria-label={`Call ${gym.name}`}>
@@ -109,15 +94,13 @@ export function SiteHero({ page, joinHref }: { page: GymSitePage; joinHref: stri
       </div>
 
       {joinHref && <JoinSeal name={gym.name} href={joinHref} />}
-      <a className="gs-hero__scroll" href="#about" aria-label="Scroll down">
-        <PiArrowDownBold aria-hidden />
-      </a>
+      <SiteMarquee items={site.facilities.items} />
     </header>
   );
 }
 
 /** A tilted band of the gym's offerings that scrolls forever. The list is drawn twice so the loop has no seam. */
-export function SiteMarquee({ items }: { items: string[] }) {
+function SiteMarquee({ items }: { items: string[] }) {
   if (items.length === 0) return null;
   const row = (hidden: boolean) => (
     <ul className="gs-marquee__row" aria-hidden={hidden || undefined}>

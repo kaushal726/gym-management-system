@@ -5,13 +5,14 @@ import type { GymSitePage } from "../../../../shared/api.ts";
 import { callLink, whatsappLink } from "../../../../shared/phone.ts";
 import { initials } from "../../lib/format.ts";
 import { SectionLabel, revealDelay } from "./SiteSections.tsx";
+import { Swiper } from "./Swiper.tsx";
 import { imageSource } from "./siteImage.ts";
 
 export function SiteTrainers({ page, index }: { page: GymSitePage; index: number }) {
   const { trainers } = page.site;
   if (trainers.people.length === 0) return null;
   return (
-    <section className="gs-section gs-trainers" aria-labelledby="gs-tr-h">
+    <section className="gs-page gs-trainers" aria-labelledby="gs-tr-h">
       <div className="gs-wrap">
         <div className="gs-head">
           <SectionLabel index={index}>Coaches</SectionLabel>
@@ -24,11 +25,11 @@ export function SiteTrainers({ page, index }: { page: GymSitePage; index: number
             </p>
           )}
         </div>
-        <ul className="gs-people">
+        <Swiper label="Coaches" gridOnWide className="gs-people">
           {trainers.people.map((p, i) => {
             const photo = p.image ? imageSource(p.image, page.gym.id, "tall") : null;
             return (
-              <li key={`${p.name}-${i}`} className="gs-person" data-reveal style={revealDelay(i % 4)}>
+              <div key={`${p.name}-${i}`} className="gs-person">
                 <div className="gs-person__photo">
                   {photo ? (
                     <img src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 900px) 22vw, 70vw" alt={p.name} loading="lazy" />
@@ -45,10 +46,10 @@ export function SiteTrainers({ page, index }: { page: GymSitePage; index: number
                   <h3>{p.name}</h3>
                   {p.role && <p>{p.role}</p>}
                 </div>
-              </li>
+              </div>
             );
           })}
-        </ul>
+        </Swiper>
       </div>
     </section>
   );
@@ -58,7 +59,7 @@ export function SiteGallery({ page, index }: { page: GymSitePage; index: number 
   const { gallery } = page.site;
   if (gallery.images.length === 0) return null;
   return (
-    <section className="gs-section gs-gallery" aria-labelledby="gs-gal-h">
+    <section className="gs-page gs-gallery" aria-labelledby="gs-gal-h">
       <div className="gs-wrap">
         <div className="gs-head">
           <SectionLabel index={index}>Gallery</SectionLabel>
@@ -67,16 +68,18 @@ export function SiteGallery({ page, index }: { page: GymSitePage; index: number 
           </h2>
         </div>
       </div>
-      <ul className="gs-shots" data-count={Math.min(gallery.images.length, 5)}>
-        {gallery.images.map((img, i) => {
-          const photo = imageSource(img, page.gym.id, i % 3 === 0 ? "tall" : "wide");
-          return (
-            <li key={`${img}-${i}`} className="gs-shot" data-reveal style={revealDelay(i % 4)}>
-              <img src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 900px) 33vw, 80vw" alt="" loading="lazy" />
-            </li>
-          );
-        })}
-      </ul>
+      <div data-reveal style={revealDelay(1)}>
+        <Swiper label="Photos of the gym" focus className="gs-shots">
+          {gallery.images.map((img, i) => {
+            const photo = imageSource(img, page.gym.id, "wide");
+            return (
+              <figure key={`${img}-${i}`} className="gs-shot">
+                <img src={photo.src} srcSet={photo.srcSet} sizes="(min-width: 900px) 70vw, 86vw" alt="" loading="lazy" />
+              </figure>
+            );
+          })}
+        </Swiper>
+      </div>
     </section>
   );
 }
@@ -98,7 +101,7 @@ export function SiteVisit({ page, index }: { page: GymSitePage; index: number })
   const hasPlace = gym.address || visit.mapUrl;
   if (visit.hours.length === 0 && !hasPlace && !gym.phone) return null;
   return (
-    <section className="gs-section gs-visit" id="visit" aria-labelledby="gs-visit-h">
+    <section className="gs-page gs-visit" id="visit" aria-labelledby="gs-visit-h">
       <div className="gs-wrap">
         <div className="gs-head">
           <SectionLabel index={index}>Visit</SectionLabel>
@@ -106,9 +109,9 @@ export function SiteVisit({ page, index }: { page: GymSitePage; index: number })
             {visit.heading}
           </h2>
         </div>
-        <div className="gs-visit__grid">
+        <Swiper label="Timings and location" gridOnWide className="gs-visit__cards">
           {visit.hours.length > 0 && (
-            <div className="gs-card gs-hours" data-reveal>
+            <div className="gs-card gs-hours">
               <h3 className="gs-card__title">
                 <PiClockBold aria-hidden />
                 Timings
@@ -117,14 +120,13 @@ export function SiteVisit({ page, index }: { page: GymSitePage; index: number })
                 {visit.hours.map((h, i) => (
                   <div key={`${h.days}-${i}`} className="gs-hours__row">
                     <dt>{h.days}</dt>
-                    <span className="gs-hours__dots" aria-hidden />
                     <dd>{h.time}</dd>
                   </div>
                 ))}
               </dl>
             </div>
           )}
-          <div className="gs-card gs-place" data-reveal style={revealDelay(1)}>
+          <div className="gs-card gs-place">
             <PulsePin />
             <h3 className="gs-card__title">
               <PiMapPinBold aria-hidden />
@@ -152,7 +154,7 @@ export function SiteVisit({ page, index }: { page: GymSitePage; index: number })
               )}
             </div>
           </div>
-        </div>
+        </Swiper>
       </div>
     </section>
   );
@@ -162,7 +164,7 @@ export function SiteFinale({ page, joinHref }: { page: GymSitePage; joinHref: st
   const { cta } = page.site;
   const photo = imageSource(cta.image, page.gym.id, "wide");
   return (
-    <section className="gs-finale" aria-labelledby="gs-finale-h">
+    <section className="gs-page gs-finale" aria-labelledby="gs-finale-h">
       <img className="gs-finale__bg" src={photo.src} srcSet={photo.srcSet} sizes="100vw" alt="" loading="lazy" />
       <div className="gs-finale__scrim" aria-hidden />
       <div className="gs-wrap gs-finale__body">

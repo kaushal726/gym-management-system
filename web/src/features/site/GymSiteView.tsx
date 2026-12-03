@@ -4,10 +4,12 @@ import { PiArrowUpRightBold, PiPhoneBold } from "react-icons/pi";
 import type { GymSitePage } from "../../../../shared/api.ts";
 import { callLink } from "../../../../shared/phone.ts";
 import { useGymBrand } from "../../lib/brand.ts";
-import { SiteHero, SiteMarquee } from "./SiteHero.tsx";
+import { SiteHero } from "./SiteHero.tsx";
 import { SiteAbout, SiteFacilities, SitePlans } from "./SiteSections.tsx";
 import { SiteFinale, SiteFooter, SiteGallery, SiteTrainers, SiteVisit } from "./SiteSectionsMore.tsx";
 import { observeVisible, useReveal } from "./useReveal.ts";
+
+const SNAP_CLASS = "gs-snap";
 
 /** The sections in page order, with whether each one has something to show; only shown ones get a number. */
 function numbered(page: GymSitePage): Record<"about" | "facilities" | "plans" | "trainers" | "gallery" | "visit", number> {
@@ -33,13 +35,17 @@ export function GymSiteView({ page }: { page: GymSitePage }) {
     const hero = root.current?.querySelector(".gs-hero");
     return hero ? observeVisible(hero, (visible) => setHeroGone(!visible)) : undefined;
   }, []);
+  // Page-by-page scrolling: each section stops at the top of the screen. Only while the site is open.
+  useEffect(() => {
+    document.documentElement.classList.add(SNAP_CLASS);
+    return () => document.documentElement.classList.remove(SNAP_CLASS);
+  }, []);
 
   const joinHref = page.gym.open ? `/g/${page.gym.slug}` : null;
   const no = numbered(page);
   return (
     <div className="gs" ref={root}>
       <SiteHero page={page} joinHref={joinHref} />
-      <SiteMarquee items={page.site.facilities.items} />
       <main>
         <SiteAbout page={page} index={no.about} />
         <SiteFacilities page={page} index={no.facilities} />
