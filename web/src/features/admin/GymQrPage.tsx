@@ -1,62 +1,11 @@
 /* Gym QR: the join code inside the app, with one-tap download (a ready PNG), share, copy link and print. */
-import { useState } from "react";
-import { PiCopyBold, PiDownloadSimpleBold, PiPrinterBold, PiShareNetworkBold } from "react-icons/pi";
-import { errorMessage } from "../../lib/api.ts";
-import { buildQrPoster, downloadBlob } from "../../lib/qrPoster.ts";
-import { QrPosterView } from "../../components/ui/QrPosterView.tsx";
-import { useToast } from "../../components/ui/Toast.tsx";
 import { useAdmin } from "./AdminShell.tsx";
-import { ActionTile, ActionTiles } from "../../components/ui/ActionTile.tsx";
-
-type Busy = "download" | "share" | null;
-
-function canShareFiles(): boolean {
-  return typeof navigator.canShare === "function" && navigator.canShare({ files: [new File([""], "x.png", { type: "image/png" })] });
-}
+import { QrPosterCard } from "./QrPosterCard.tsx";
 
 export function GymQrPage() {
   const { gym } = useAdmin();
-  const toast = useToast();
-  const [busy, setBusy] = useState<Busy>(null);
   const joinUrl = `${window.location.origin}/g/${gym.slug}`;
   const lead = gym.checkinEnabled ? "Scan to join or check in" : "Scan to join";
-  const fileName = `${gym.slug}-qr.png`;
-
-  const poster = { gymId: gym.id, gymName: gym.name, joinUrl, lead };
-  const makeImage = () => buildQrPoster(poster);
-
-  const download = async () => {
-    setBusy("download");
-    try {
-      downloadBlob(await makeImage(), fileName);
-      toast("QR image downloaded");
-    } catch (err) {
-      toast(errorMessage(err), "error");
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const share = async () => {
-    setBusy("share");
-    try {
-      const file = new File([await makeImage()], fileName, { type: "image/png" });
-      await navigator.share({ files: [file], title: gym.name, text: `${lead}: ${joinUrl}` });
-    } catch (err) {
-      if (!(err instanceof DOMException && err.name === "AbortError")) toast(errorMessage(err), "error");
-    } finally {
-      setBusy(null);
-    }
-  };
-
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(joinUrl);
-      toast("Link copied");
-    } catch {
-      toast("Couldn't copy. Press and hold the link to copy it.", "error");
-    }
-  };
 
   return (
     <div className="page">
@@ -66,16 +15,7 @@ export function GymQrPage() {
           <p>Put it at the desk and the entrance. New members scan it to sign up{gym.checkinEnabled ? ", members scan it to check in" : ""}.</p>
         </div>
       </div>
-
-      <section className="card qr-card enter">
-        <QrPosterView {...poster} />
-        <ActionTiles>
-          <ActionTile tone="primary" icon={<PiDownloadSimpleBold />} label="Download" loading={busy === "download"} disabled={busy !== null} onClick={() => void download()} />
-          {canShareFiles() && <ActionTile icon={<PiShareNetworkBold />} label="Share" loading={busy === "share"} disabled={busy !== null} onClick={() => void share()} />}
-          <ActionTile icon={<PiCopyBold />} label="Copy link" onClick={() => void copy()} />
-          <ActionTile href={`/poster/${gym.slug}`} icon={<PiPrinterBold />} label="Print" />
-        </ActionTiles>
-      </section>
+      <QrPosterCard poster={{ gymId: gym.id, gymName: gym.name, joinUrl, lead }} fileName={`${gym.slug}-qr.png`} printHref={`/poster/${gym.slug}`} />
     </div>
   );
 }

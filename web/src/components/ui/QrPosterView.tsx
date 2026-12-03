@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from "react";
 import { POSTER_HEIGHT, POSTER_WIDTH, drawQrPoster, type QrPosterInput } from "../../lib/qrPoster.ts";
 import { Skeleton } from "./Feedback.tsx";
 
-export function QrPosterView({ gymId, gymName, joinUrl, lead }: QrPosterInput) {
+export function QrPosterView({ gymId, gymName, joinUrl, lead, steps }: QrPosterInput) {
+  const stepsKey = steps?.join("|") ?? "";
   const canvas = useRef<HTMLCanvasElement>(null);
   const [ready, setReady] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -13,19 +14,20 @@ export function QrPosterView({ gymId, gymName, joinUrl, lead }: QrPosterInput) {
     let current = true;
     setReady(false);
     setFailed(false);
-    drawQrPoster(canvas.current, { gymId, gymName, joinUrl, lead })
+    drawQrPoster(canvas.current, { gymId, gymName, joinUrl, lead, steps })
       .then(() => current && setReady(true))
       .catch(() => current && setFailed(true));
     return () => {
       current = false;
     };
-  }, [gymId, gymName, joinUrl, lead]);
+    // stepsKey stands for `steps`, so a new array with the same steps doesn't redraw.
+  }, [gymId, gymName, joinUrl, lead, stepsKey]);
 
   return (
     <div className="qr-poster" style={{ aspectRatio: `${POSTER_WIDTH} / ${POSTER_HEIGHT}` }}>
       {!ready && !failed && <Skeleton height="100%" radius={28} />}
       {failed && <p className="muted">Couldn't draw the poster on this device.</p>}
-      <canvas ref={canvas} className="qr-poster__canvas" role="img" aria-label={`Join poster for ${gymName}`} hidden={!ready} />
+      <canvas ref={canvas} className="qr-poster__canvas" role="img" aria-label={`QR poster for ${gymName}`} hidden={!ready} />
     </div>
   );
 }

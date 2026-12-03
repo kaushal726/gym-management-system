@@ -11,8 +11,12 @@ import { CollapseCard } from "../../../components/ui/CollapseCard.tsx";
 import { Badge, ErrorState, ListSkeleton } from "../../../components/ui/Feedback.tsx";
 import { useToast } from "../../../components/ui/Toast.tsx";
 import { useAdmin } from "../AdminShell.tsx";
+import { QrPosterCard } from "../QrPosterCard.tsx";
 import type { PhotoLibrary } from "./PhotoPicker.tsx";
 import { AboutEditor, FacilitiesEditor, FinaleEditor, GalleryEditor, HeroEditor, PlansEditor, TrainersEditor, VisitEditor } from "./SectionEditors.tsx";
+
+/** The steps under the website's QR, instead of the join steps. */
+const WEBSITE_QR_STEPS = ["Scan the code", "See plans and photos", "Join in a minute"] as const;
 
 function siteUrl(slug: string): string {
   return `${window.location.origin}/gym/${slug}`;
@@ -41,7 +45,7 @@ function PublishCard({ slug, gymId, live, busy, dirty, onPublish, onUnpublish }:
           {live && dirty && <span className="muted">Unsaved changes are not live yet</span>}
         </div>
         <h2>{live ? "Your website is live" : "Publish your gym's website"}</h2>
-        <p className="muted">{live ? "Share this link on WhatsApp, Instagram and Google Maps." : "Fill in each section below, look at the preview, then publish to get your link."}</p>
+        <p className="muted">{live ? "Share this link on WhatsApp, Instagram and Google Maps." : "Fill in each section below, look at the preview, then publish to get your link and QR."}</p>
         <div className="ws-url">
           <code>{url.replace(/^https?:\/\//, "")}</code>
           {live && (
@@ -188,6 +192,14 @@ export function WebsitePage() {
         </div>
       </div>
       <PublishCard slug={gym.slug} gymId={gymId} live={publishedAt != null} busy={publishing} dirty={dirty} onPublish={() => setLive(true)} onUnpublish={() => setLive(false)} />
+      {publishedAt != null && (
+        <CollapseCard title="Website QR" summary="Print it or share it, so people can open your website" bodyClassName="ws-qr">
+          <QrPosterCard
+            poster={{ gymId, gymName: gym.name, joinUrl: siteUrl(gym.slug), lead: "Scan to see our gym", steps: WEBSITE_QR_STEPS }}
+            fileName={`${gym.slug}-website-qr.png`}
+          />
+        </CollapseCard>
+      )}
 
       <div className="ws-sections">
         <CollapseCard title="1. Top of the page" summary={site.hero.title} openOnWide bodyClassName="form-grid">

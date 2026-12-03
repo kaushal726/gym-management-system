@@ -97,6 +97,13 @@
   }
 }
 
+.ws-qr .qr-card {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  box-shadow: none;
+}
+
 /* Photo fields */
 .ws-photo-field {
   display: flex;

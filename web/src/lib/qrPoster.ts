@@ -20,7 +20,8 @@ const POSTER_PHOTO = "/gyms/default/gym-dark-tall-1280.webp";
 const FONT = '"Archivo Variable", "Archivo", system-ui, sans-serif';
 const MAX_NAME_LINES = 2;
 const NAME_SIZES = [118, 104, 92, 82, 74, 66];
-const STEPS = ["Scan the code", "Sign in with Google", "Show it at the desk"];
+/** The steps under the code on the join poster, unless the poster gives its own. */
+const JOIN_STEPS = ["Scan the code", "Sign in with Google", "Show it at the desk"] as const;
 
 export interface QrPosterInput {
   gymId: string;
@@ -29,6 +30,8 @@ export interface QrPosterInput {
   joinUrl: string;
   /** The line above the name, such as "Scan to join". */
   lead: string;
+  /** The three steps under the code. Left out, they are the join steps. */
+  steps?: readonly string[];
 }
 
 /** Splits text into at most `maxLines` lines that fit `maxWidth`; the last line gets an ellipsis if cut. */
@@ -176,8 +179,9 @@ export async function drawQrPoster(canvas: HTMLCanvasElement, input: QrPosterInp
   setSpacing(ctx, 0);
 
   const stepsTop = pillY + pillH + 56;
-  const colW = (POSTER_WIDTH - PAD * 2) / STEPS.length;
-  STEPS.forEach((label, i) => {
+  const steps = input.steps ?? JOIN_STEPS;
+  const colW = (POSTER_WIDTH - PAD * 2) / steps.length;
+  steps.forEach((label, i) => {
     const cx = PAD + colW * i + colW / 2;
     ctx.fillStyle = accent;
     ctx.beginPath();
