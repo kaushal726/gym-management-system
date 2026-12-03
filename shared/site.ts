@@ -32,8 +32,8 @@ export const SITE_LIMITS = {
   photos: 24,
   /** Longest side of an uploaded photo, in pixels; the phone shrinks bigger ones before upload. */
   photoMaxSide: 1600,
-  /** Largest upload, after the phone has shrunk it. */
-  photoBytes: 700 * 1024,
+  /** Largest upload, after the phone has shrunk it: 100 KB, so a page full of photos still loads fast on mobile data. */
+  photoBytes: 100 * 1024,
 } as const;
 
 export interface SiteStat {
