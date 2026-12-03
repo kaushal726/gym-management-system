@@ -2212,3 +2212,142 @@ a.stat:hover {
   background: #ff7266;
   border-color: #ff7266;
 }
+
+/* ---------- Members: search with the A-Z switch, letter headings and the letter bar ---------- */
+.members-search {
+  display: flex;
+  gap: var(--space-2);
+}
+.members-search .input-affix {
+  flex: 1;
+  min-width: 0;
+}
+.members-search__sort {
+  min-height: 44px;
+}
+.members-search__sort svg {
+  width: 16px;
+  height: 16px;
+}
+
+/* A letter heading in the A-Z list, phone and table. */
+.letter-head {
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+.table--rows tbody tr.table__letter {
+  cursor: default;
+}
+.table--rows tbody tr.table__letter:hover {
+  background: transparent;
+}
+.table__letter th {
+  padding-block: var(--space-2);
+  background: var(--surface-2);
+  color: var(--text-2);
+  font-size: var(--text-sm);
+  font-weight: 800;
+}
+
+/* Room on the right of each row so the letter bar never covers a badge. */
+.list[data-rail] .list-row {
+  padding-right: 40px;
+}
+.only-desktop[data-rail] {
+  padding-right: 36px;
+}
+
+/* The bar itself: fixed to the right edge, between the top bar and the Add button. */
+.letter-rail {
+  position: fixed;
+  right: 2px;
+  top: var(--rail-top, calc(env(safe-area-inset-top) + 132px));
+  bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + var(--space-4) + 52px + var(--space-3));
+  z-index: 15;
+  display: flex;
+  width: 34px;
+}
+.letter-rail__track {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: var(--space-1) 0;
+  border-radius: var(--radius-pill);
+  background: color-mix(in srgb, var(--surface) 82%, transparent);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: pointer;
+}
+.letter-rail__letter {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  max-height: 22px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--accent-ink);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  pointer-events: none;
+}
+.letter-rail__letter[data-empty] {
+  color: var(--text-3);
+  opacity: 0.45;
+}
+.letter-rail__letter[data-active] {
+  color: var(--ink);
+  transform: scale(1.35);
+}
+.letter-rail__letter:focus-visible {
+  outline: none;
+  border-radius: 4px;
+  box-shadow: var(--focus-ring);
+}
+/* The big letter beside the thumb while sliding along the bar. */
+.letter-rail__bubble {
+  position: absolute;
+  right: 48px;
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  margin-top: -28px;
+  border-radius: 50%;
+  background: var(--ink);
+  color: var(--on-ink);
+  font-family: var(--font-heading);
+  font-size: 26px;
+  font-weight: 800;
+  pointer-events: none;
+  animation: letter-pop var(--dur-fast) ease-out;
+}
+@keyframes letter-pop {
+  from {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .letter-rail__bubble {
+    animation: none;
+  }
+}
+@media (min-width: 1024px) {
+  .letter-rail {
+    right: var(--space-2);
+    bottom: calc(var(--space-8) + 52px + var(--space-3));
+  }
+}
