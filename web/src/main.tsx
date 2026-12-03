@@ -8,6 +8,8 @@ import "./styles/base.css";
 import "./styles/ui.css";
 import "./styles/layout.css";
 import "./styles/workouts.css";
+import "./styles/site.css";
+import "./styles/website-editor.css";
 import { App } from "./App.tsx";
 import { SessionProvider } from "./lib/session.tsx";
 import { ToastProvider } from "./components/ui/Toast.tsx";

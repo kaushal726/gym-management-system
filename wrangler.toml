@@ -2,7 +2,7 @@
 #  - The public site and API run on Cloudflare Pages (pages/wrangler.toml): https://gymdeskapp.pages.dev
 #  - This Worker runs the hourly cron (reminders, push queue) and redirects its old workers.dev address to Pages.
 #  - Locally, `wrangler dev` with this file serves the API (and the built files) for the Vite dev server.
-# Keep [vars] and the D1 binding the same in both files: scripts/check-config.mjs fails the deploy if they differ.
+# Keep [vars], the D1 binding and the R2 bucket the same in both files: scripts/check-config.mjs fails the deploy if they differ.
 name = "gym-management-system"
 main = "worker/src/index.ts"
 compatibility_date = "2026-11-01"
@@ -25,6 +25,11 @@ binding = "DB"
 database_name = "gym-management-system"
 database_id = "8e0f6de2-6519-4a7a-a6fd-4a173a90a9d9"
 migrations_dir = "worker/migrations"
+
+# Photos gyms upload for their website. The bucket is private: the API reads it and serves /api/img/...
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "web-assets"
 
 [vars]
 PUBLIC_URL = "https://gymdeskapp.pages.dev"

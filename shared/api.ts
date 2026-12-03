@@ -7,6 +7,7 @@ import type { Batch, Gender, MemberStatus, PaymentMode, PlanKind, StaffRole } fr
 import type { ReminderType } from "./reminders.ts";
 import type { GymAccess, GymStatus, SaasPaymentMode } from "./saas.ts";
 import type { PlanInfo, Tier } from "./tiers.ts";
+import type { GymSite } from "./site.ts";
 
 export interface ApiErrorBody {
   error: string;
@@ -475,4 +476,36 @@ export interface GymDetailsInput {
   validTill?: IsoDate | null;
   /** Leave out to keep the gym's tier. */
   tier?: Tier;
+}
+
+/** One photo a gym uploaded for its website. */
+export interface SitePhoto {
+  id: string;
+  url: string;
+}
+
+/** A plan as the public website shows it. */
+export interface SitePlan {
+  id: string;
+  name: string;
+  pricePaise: Paise;
+  durationMonths: number | null;
+  durationDays: number | null;
+}
+
+/** GET /public/gyms/:slug/site: everything the public website draws. */
+export interface GymSitePage {
+  gym: { id: string; slug: string; name: string; phone: string | null; address: string | null; open: boolean };
+  site: GymSite;
+  plans: SitePlan[];
+}
+
+/** GET /gyms/:gymId/site: the owner's editor. */
+export interface GymSiteEditor {
+  site: GymSite;
+  photos: SitePhoto[];
+  /** When the site went online, or null while it is a draft. */
+  publishedAt: string | null;
+  /** The page as it would look with what is saved now. */
+  preview: GymSitePage;
 }

@@ -1,6 +1,6 @@
 /* The staff app frame: sidebar on desktop; top bar, bottom nav and a "More" sheet on phones. */
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { PiArrowsClockwiseBold, PiBuildingsBold, PiChartBarBold, PiCheckSquareBold, PiGearSixBold, PiHouseBold, PiListBold, PiLockSimpleBold, PiPhoneCallBold, PiPlusBold, PiQrCodeBold, PiRepeatBold, PiShieldCheckBold, PiSignOutBold, PiStackBold, PiUserCheckBold, PiUsersThreeBold } from "react-icons/pi";
+import { PiArrowsClockwiseBold, PiBuildingsBold, PiChartBarBold, PiCheckSquareBold, PiGearSixBold, PiGlobeHemisphereEastBold, PiHouseBold, PiListBold, PiLockSimpleBold, PiPhoneCallBold, PiPlusBold, PiQrCodeBold, PiRepeatBold, PiShieldCheckBold, PiSignOutBold, PiStackBold, PiUserCheckBold, PiUsersThreeBold } from "react-icons/pi";
 import type { GymSettings, PlatformGymDetail, StaffGym } from "../../../../shared/api.ts";
 import type { StaffRole } from "../../../../shared/constants.ts";
 import type { TierFeature } from "../../../../shared/tiers.ts";
@@ -67,6 +67,7 @@ function navItems(base: string, openFollowups: number): NavItem[] {
     { href: `${base}/checkins`, label: "Check-ins", icon: <PiCheckSquareBold />, needsCheckin: true, group: "main" },
     { href: `${base}/plans`, label: "Plans", icon: <PiStackBold />, group: "manage" },
     { href: `${base}/qr`, label: "Gym QR", icon: <PiQrCodeBold />, group: "manage" },
+    { href: `${base}/website`, label: "Website", icon: <PiGlobeHemisphereEastBold />, ownerOnly: true, feature: "website", group: "manage" },
     { href: `${base}/reports`, label: "Reports", icon: <PiChartBarBold />, ownerOnly: true, feature: "reports", group: "manage" },
     { href: `${base}/staff`, label: "Staff", icon: <PiUserCheckBold />, ownerOnly: true, group: "manage" },
     { href: `${base}/settings`, label: "Settings", icon: <PiGearSixBold />, group: "manage" },

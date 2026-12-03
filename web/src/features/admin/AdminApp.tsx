@@ -13,6 +13,7 @@ import { StaffPage } from "./StaffPage.tsx";
 import { SettingsPage } from "./SettingsPage.tsx";
 import { AuditPage } from "./AuditPage.tsx";
 import { GymQrPage } from "./GymQrPage.tsx";
+import { WebsitePage } from "./website/WebsitePage.tsx";
 import { useAdmin } from "./AdminShell.tsx";
 import { FeatureGate } from "./FeatureGate.tsx";
 import { EmptyState } from "../../components/ui/Feedback.tsx";
@@ -27,6 +28,7 @@ const PAGES: Record<string, () => ReactNode> = {
   staff: () => <OwnerOnly><StaffPage /></OwnerOnly>,
   qr: () => <GymQrPage />,
   settings: () => <SettingsPage />,
+  website: () => <OwnerOnly><FeatureGate feature="website"><WebsitePage /></FeatureGate></OwnerOnly>,
   audit: () => <OwnerOnly><FeatureGate feature="auditLog"><AuditPage /></FeatureGate></OwnerOnly>,
 };
 

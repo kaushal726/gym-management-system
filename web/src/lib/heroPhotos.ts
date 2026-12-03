@@ -1,8 +1,10 @@
 /* The default gym photos. A gym without its own brand shows all of them in turn behind its hero (see HeroSlides).
  * Files live in public/gyms/default as <key>-wide-<px>.webp and <key>-tall-<px>.webp. */
 
-export const HERO_PHOTO_KEYS = ["treadmills", "wood", "gym-dark", "dumbbells", "barbell", "deadlift"] as const;
-export type HeroPhotoKey = (typeof HERO_PHOTO_KEYS)[number];
+import { DEFAULT_PHOTO_KEYS, type DefaultPhotoKey } from "../../../shared/site.ts";
+
+export const HERO_PHOTO_KEYS = DEFAULT_PHOTO_KEYS;
+export type HeroPhotoKey = DefaultPhotoKey;
 
 const WIDE_SIZES = [1280, 2400] as const;
 const TALL_SIZES = [720, 1280] as const;

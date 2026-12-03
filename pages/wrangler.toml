@@ -1,6 +1,6 @@
 # Cloudflare Pages project "gymdeskapp": the public site and API at https://gymdeskapp.pages.dev.
 # dist/ holds the built web app plus _worker.js (the API, bundled from worker/src). Deploy with `npm run deploy`.
-# Keep [vars] and the D1 binding the same as ../wrangler.toml: scripts/check-config.mjs checks it.
+# Keep [vars], the D1 binding and the R2 bucket the same as ../wrangler.toml: scripts/check-config.mjs checks it.
 name = "gymdeskapp"
 pages_build_output_dir = "../dist"
 compatibility_date = "2026-11-01"
@@ -10,6 +10,11 @@ compatibility_flags = ["nodejs_compat"]
 binding = "DB"
 database_name = "gym-management-system"
 database_id = "8e0f6de2-6519-4a7a-a6fd-4a173a90a9d9"
+
+# Photos gyms upload for their website. The bucket is private: the API reads it and serves /api/img/...
+[[r2_buckets]]
+binding = "IMAGES"
+bucket_name = "web-assets"
 
 [vars]
 PUBLIC_URL = "https://gymdeskapp.pages.dev"

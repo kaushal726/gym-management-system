@@ -12,6 +12,8 @@ import { ClaimPage } from "./features/auth/ClaimPage.tsx";
 import { JoinPage } from "./features/join/JoinPage.tsx";
 import { PosterPage } from "./features/join/PosterPage.tsx";
 import { MemberPage } from "./features/member/MemberPage.tsx";
+import { GymSitePage } from "./features/site/GymSitePage.tsx";
+import { SitePreviewPage } from "./features/site/SitePreviewPage.tsx";
 import { WorkoutsPage } from "./features/workouts/WorkoutsPage.tsx";
 
 const AdminApp = lazy(() => import("./features/admin/AdminApp.tsx"));
@@ -44,6 +46,8 @@ interface RouteDef {
 const ROUTES: RouteDef[] = [
   { pattern: "/", guard: "public", render: () => <HomePage /> },
   { pattern: "/g/:slug", guard: "public", render: (p) => <JoinPage slug={p.slug} /> },
+  { pattern: "/gym/:slug", guard: "public", render: (p) => <GymSitePage slug={p.slug} /> },
+  { pattern: "/site-preview/:gymId", guard: "staff", render: (p) => <SitePreviewPage gymId={p.gymId} /> },
   { pattern: "/poster/:slug", guard: "public", render: (p) => <PosterPage slug={p.slug} /> },
   { pattern: "/claim/:token", guard: "public", render: (p) => <ClaimPage token={p.token} /> },
   { pattern: "/me", guard: "member", render: () => <MemberPage /> },

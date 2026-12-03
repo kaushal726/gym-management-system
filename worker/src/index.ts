@@ -11,6 +11,7 @@ import { platformRoutes } from "./routes/platform.ts";
 import { memberRoutes } from "./routes/admin/members.ts";
 import { billingRoutes } from "./routes/admin/billing.ts";
 import { gymRoutes } from "./routes/admin/gym.ts";
+import { siteAdminRoutes, sitePublicRoutes, servePhoto } from "./routes/site.ts";
 import { runDueGyms } from "./cron/daily.ts";
 import { runEveningNudges } from "./cron/nudge.ts";
 import { drainPushQueue } from "./cron/drain.ts";
@@ -27,17 +28,21 @@ app.use("*", async (c, next) => {
   }
   c.set("user", await readSession(c));
   await next();
-  c.header("Cache-Control", "no-store");
+  // Uploaded photos set their own long cache; every other API answer is private and fresh.
+  if (!c.res.headers.has("Cache-Control")) c.header("Cache-Control", "no-store");
 });
 
 app.route("/auth", authRoutes);
 app.route("/public", publicRoutes);
+app.route("/public", sitePublicRoutes);
+app.get("/img/:gymId/:photoId", (c) => servePhoto(c.env.IMAGES, c.req.param("gymId"), c.req.param("photoId")));
 app.route("/platform", platformRoutes);
 
 app.use("/gyms/:gymId/*", requireUser, requireStaff());
 app.route("/gyms/:gymId", memberRoutes);
 app.route("/gyms/:gymId", billingRoutes);
 app.route("/gyms/:gymId", gymRoutes);
+app.route("/gyms/:gymId", siteAdminRoutes);
 
 /** Development only: run the daily job as if it were a given date, then send queued pushes. */
 app.post("/dev/cron", async (c) => {

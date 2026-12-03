@@ -30,6 +30,9 @@ export interface GymRow {
   tier: Tier;
   valid_till: string | null;
   batches: string;
+  /** The public website's words and pictures (shared/site.ts), or NULL for the defaults. */
+  site_json: string | null;
+  site_published_at: string | null;
   created_at: string;
 }
 

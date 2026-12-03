@@ -1,4 +1,4 @@
-// Fails if the Pages config and the Worker config disagree on [vars] or the D1 database, so the site and the
+// Fails if the Pages config and the Worker config disagree on [vars], the D1 database or the R2 bucket, so the site and the
 // cron always run with the same settings. Run by `npm run deploy`.
 import { readFileSync } from "node:fs";
 
@@ -11,13 +11,15 @@ function read(file) {
     if (m) vars[m[1]] = m[2];
   }
   const db = text.match(/database_id\s*=\s*"([^"]+)"/)?.[1];
-  return { vars, db };
+  const bucket = text.match(/bucket_name\s*=\s*"([^"]+)"/)?.[1];
+  return { vars, db, bucket };
 }
 
 const worker = read("wrangler.toml");
 const pages = read("pages/wrangler.toml");
 const problems = [];
 if (worker.db !== pages.db) problems.push(`D1 database differs: ${worker.db} vs ${pages.db}`);
+if (worker.bucket !== pages.bucket) problems.push(`R2 bucket differs: ${worker.bucket} vs ${pages.bucket}`);
 for (const key of new Set([...Object.keys(worker.vars), ...Object.keys(pages.vars)])) {
   if (worker.vars[key] !== pages.vars[key]) problems.push(`${key} differs`);
 }

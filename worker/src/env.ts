@@ -4,6 +4,8 @@ import type { GymRow } from "./db/rows.ts";
 export interface Env {
   DB: D1Database;
   ASSETS: Fetcher;
+  /** R2 bucket with the photos gyms upload for their website (private; served by /api/img). */
+  IMAGES: R2Bucket;
   /** OAuth Web client id from Google Cloud Console. Empty until it is set up. */
   GOOGLE_CLIENT_ID?: string;
   VAPID_PUBLIC_KEY?: string;
