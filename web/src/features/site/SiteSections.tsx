@@ -138,7 +138,7 @@ function bestValueId(plans: SitePlan[]): string | null {
   return monthly.reduce((best, p) => (perMonth(p)! < perMonth(best)! ? p : best)).id;
 }
 
-function PlanCard({ plan, crowned, joinHref }: { plan: SitePlan; crowned: boolean; joinHref: string | null }) {
+function PlanCard({ plan, crowned }: { plan: SitePlan; crowned: boolean }) {
   const monthly = perMonth(plan);
   return (
     <article className="gs-plan" data-best={crowned || undefined}>
@@ -154,12 +154,6 @@ function PlanCard({ plan, crowned, joinHref }: { plan: SitePlan; crowned: boolea
         <span>/ {planLength(plan.durationMonths, plan.durationDays)}</span>
       </p>
       {monthly != null && plan.durationMonths! > 1 && <p className="gs-plan__note">That is {formatRupees(Math.round(monthly / 100) * 100)} a month</p>}
-      {joinHref && (
-        <a className={crowned ? "gs-btn gs-btn--accent gs-btn--block" : "gs-btn gs-btn--line gs-btn--block"} href={joinHref}>
-          Choose plan
-          <PiArrowUpRightBold aria-hidden />
-        </a>
-      )}
     </article>
   );
 }
@@ -169,7 +163,7 @@ export function SitePlans({ page, index, joinHref }: { page: GymSitePage; index:
   if (page.plans.length === 0) return null;
   const best = bestValueId(page.plans);
   return (
-    <section className="gs-page gs-plans" id="plans" aria-labelledby="gs-plans-h">
+    <section className="gs-page gs-plans" id="plans" aria-labelledby="gs-plans-h" data-own-cta={joinHref ? true : undefined}>
       <div className="gs-wrap">
         <div className="gs-head gs-head--center">
           <SectionLabel index={index}>Membership</SectionLabel>
@@ -185,10 +179,19 @@ export function SitePlans({ page, index, joinHref }: { page: GymSitePage; index:
         <div data-reveal style={revealDelay(2)}>
           <Swiper label="Membership plans" gridOnWide>
             {page.plans.map((p) => (
-              <PlanCard key={p.id} plan={p} crowned={p.id === best} joinHref={joinHref} />
+              <PlanCard key={p.id} plan={p} crowned={p.id === best} />
             ))}
           </Swiper>
         </div>
+        {/* One join button for all the plans: the plan itself is picked at the desk. */}
+        {joinHref && (
+          <div className="gs-plans__cta" data-reveal style={revealDelay(3)}>
+            <a className="gs-btn gs-btn--accent gs-btn--lg" href={joinHref}>
+              {page.site.hero.cta}
+              <PiArrowUpRightBold aria-hidden />
+            </a>
+          </div>
+        )}
       </div>
     </section>
   );

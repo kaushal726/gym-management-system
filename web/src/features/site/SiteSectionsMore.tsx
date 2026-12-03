@@ -101,7 +101,7 @@ export function SiteVisit({ page, index }: { page: GymSitePage; index: number })
   const hasPlace = gym.address || visit.mapUrl;
   if (visit.hours.length === 0 && !hasPlace && !gym.phone) return null;
   return (
-    <section className="gs-page gs-visit" id="visit" aria-labelledby="gs-visit-h">
+    <section className="gs-page gs-visit" id="visit" aria-labelledby="gs-visit-h" data-own-cta={gym.phone ? true : undefined}>
       <div className="gs-wrap">
         <div className="gs-head">
           <SectionLabel index={index}>Visit</SectionLabel>
@@ -164,7 +164,7 @@ export function SiteFinale({ page, joinHref }: { page: GymSitePage; joinHref: st
   const { cta } = page.site;
   const photo = imageSource(cta.image, page.gym.id, "wide");
   return (
-    <section className="gs-page gs-finale" aria-labelledby="gs-finale-h">
+    <section className="gs-page gs-finale" aria-labelledby="gs-finale-h" data-own-cta={joinHref ? true : undefined}>
       <img className="gs-finale__bg" src={photo.src} srcSet={photo.srcSet} sizes="100vw" alt="" loading="lazy" />
       <div className="gs-finale__scrim" aria-hidden />
       <div className="gs-wrap gs-finale__body">

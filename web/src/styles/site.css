@@ -288,58 +288,6 @@
   animation: gs-rise 0.9s var(--gs-out) both;
   animation-delay: calc(var(--i, 0) * 110ms + 150ms);
 }
-.gs-seal {
-  position: absolute;
-  right: var(--gs-gutter);
-  top: 92px;
-  display: none;
-  width: 132px;
-  height: 132px;
-  animation: gs-pop 0.9s var(--gs-spring) 1s both;
-}
-.gs-seal__ring {
-  display: block;
-  width: 100%;
-  height: 100%;
-  animation: gs-spin 18s linear infinite;
-}
-.gs-seal__disc {
-  fill: rgba(11, 11, 13, 0.55);
-  stroke: rgba(255, 255, 255, 0.25);
-}
-.gs-seal__words {
-  fill: var(--gs-text);
-  font-family: var(--gs-display);
-  font-size: 11.5px;
-  font-weight: 800;
-  letter-spacing: 0.12em;
-}
-.gs-seal__arrow {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 40px;
-  height: 40px;
-  padding: 10px;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--on-accent);
-  transition: transform 0.4s var(--gs-spring);
-}
-.gs-seal:hover .gs-seal__arrow {
-  transform: scale(1.18) rotate(45deg);
-}
-@media (min-width: 768px) {
-  .gs-seal {
-    display: block;
-    top: auto;
-    bottom: 150px;
-  }
-  .gs-hero__body {
-    padding-right: 200px;
-  }
-}
-
 /* ---------- Marquee ---------- */
 .gs-marquee {
   position: absolute;
@@ -932,8 +880,10 @@ html.gs-snap {
   font-size: 14px;
   font-weight: 700;
 }
-.gs-plan .gs-btn {
-  margin-top: auto;
+.gs-plans__cta {
+  display: flex;
+  justify-content: center;
+  margin-top: 32px;
 }
 
 /* ---------- Trainers ---------- */

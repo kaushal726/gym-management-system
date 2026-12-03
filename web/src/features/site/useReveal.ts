@@ -28,10 +28,23 @@ export function useReveal(root: RefObject<HTMLElement | null>, deps: readonly un
   }, deps);
 }
 
-/** True while the element is on screen; used to show the sticky join bar once the hero has scrolled away. */
-export function observeVisible(el: Element, onChange: (visible: boolean) => void): () => void {
-  if (!("IntersectionObserver" in window)) return () => {};
-  const io = new IntersectionObserver(([entry]) => onChange(entry.isIntersecting), { threshold: 0 });
-  io.observe(el);
+/**
+ * Calls back with true while any of the elements takes up a real part of the screen (a sliver at the edge doesn't count).
+ * The sticky join bar uses it to step aside wherever a section shows its own join or call button.
+ */
+export function observeAnyVisible(elements: Element[], onChange: (visible: boolean) => void): () => void {
+  if (elements.length === 0 || !("IntersectionObserver" in window)) return () => {};
+  const shown = new Set<Element>();
+  const io = new IntersectionObserver(
+    (entries) => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) shown.add(entry.target);
+        else shown.delete(entry.target);
+      }
+      onChange(shown.size > 0);
+    },
+    { rootMargin: "-15% 0px -15% 0px", threshold: 0 },
+  );
+  elements.forEach((el) => io.observe(el));
   return () => io.disconnect();
 }

@@ -7,7 +7,7 @@ import { useGymBrand } from "../../lib/brand.ts";
 import { SiteHero } from "./SiteHero.tsx";
 import { SiteAbout, SiteFacilities, SitePlans } from "./SiteSections.tsx";
 import { SiteFinale, SiteFooter, SiteGallery, SiteTrainers, SiteVisit } from "./SiteSectionsMore.tsx";
-import { observeVisible, useReveal } from "./useReveal.ts";
+import { observeAnyVisible, useReveal } from "./useReveal.ts";
 
 const SNAP_CLASS = "gs-snap";
 
@@ -29,12 +29,13 @@ function numbered(page: GymSitePage): Record<"about" | "facilities" | "plans" | 
 export function GymSiteView({ page }: { page: GymSitePage }) {
   useGymBrand(page.gym.id);
   const root = useRef<HTMLDivElement>(null);
-  const [heroGone, setHeroGone] = useState(false);
+  // The sticky bar shows only where no section's own join or call button is on screen, so a button never shows twice.
+  const [ownCtaShown, setOwnCtaShown] = useState(true);
   useReveal(root, [page]);
   useEffect(() => {
-    const hero = root.current?.querySelector(".gs-hero");
-    return hero ? observeVisible(hero, (visible) => setHeroGone(!visible)) : undefined;
-  }, []);
+    const sections = Array.from(root.current?.querySelectorAll("[data-own-cta]") ?? []);
+    return observeAnyVisible(sections, setOwnCtaShown);
+  }, [page]);
   // Page-by-page scrolling: each section stops at the top of the screen. Only while the site is open.
   useEffect(() => {
     document.documentElement.classList.add(SNAP_CLASS);
@@ -57,14 +58,14 @@ export function GymSiteView({ page }: { page: GymSitePage }) {
       </main>
       <SiteFooter page={page} />
       {(joinHref || page.gym.phone) && (
-        <div className="gs-dock" data-shown={heroGone || undefined} aria-hidden={!heroGone || undefined}>
+        <div className="gs-dock" data-shown={!ownCtaShown || undefined} aria-hidden={ownCtaShown || undefined}>
           {page.gym.phone && (
-            <a className="gs-dock__call" href={callLink(page.gym.phone)} aria-label={`Call ${page.gym.name}`} tabIndex={heroGone ? 0 : -1}>
+            <a className="gs-dock__call" href={callLink(page.gym.phone)} aria-label={`Call ${page.gym.name}`} tabIndex={ownCtaShown ? -1 : 0}>
               <PiPhoneBold aria-hidden />
             </a>
           )}
           {joinHref && (
-            <a className="gs-btn gs-btn--accent gs-dock__join" href={joinHref} tabIndex={heroGone ? 0 : -1}>
+            <a className="gs-btn gs-btn--accent gs-dock__join" href={joinHref} tabIndex={ownCtaShown ? -1 : 0}>
               {page.site.hero.cta}
               <PiArrowUpRightBold aria-hidden />
             </a>

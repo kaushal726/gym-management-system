@@ -1,5 +1,5 @@
-/* The top of a gym's website: the photo full-bleed, the gym's name huge and condensed, word by word, a spinning
- * "join today" seal, and a moving band of what the gym offers. No ordinary header bar. */
+/* The top of a gym's website: the photo full-bleed, the gym's name huge and condensed, word by word, and a moving band of
+ * what the gym offers. No ordinary header bar. */
 import { Fragment, type CSSProperties } from "react";
 import { PiArrowUpRightBold, PiPhoneBold, PiStarFourFill } from "react-icons/pi";
 import type { GymSitePage } from "../../../../shared/api.ts";
@@ -8,34 +8,13 @@ import { imageSource } from "./siteImage.ts";
 
 const delay = (i: number) => ({ "--i": i }) as CSSProperties;
 
-/** A round seal whose words run around the edge and slowly turn: "JOIN TODAY • <GYM> •". */
-function JoinSeal({ name, href }: { name: string; href: string }) {
-  const words = `JOIN TODAY • ${name.toUpperCase().slice(0, 22)} • `;
-  return (
-    <a className="gs-seal" href={href} aria-label={`Join ${name}`}>
-      <svg className="gs-seal__ring" viewBox="0 0 120 120" aria-hidden>
-        <defs>
-          <path id="gs-seal-path" d="M60,60 m-46,0 a46,46 0 1,1 92,0 a46,46 0 1,1 -92,0" />
-        </defs>
-        <circle cx="60" cy="60" r="58" className="gs-seal__disc" />
-        <text className="gs-seal__words">
-          <textPath href="#gs-seal-path" textLength="289">
-            {words}
-          </textPath>
-        </text>
-      </svg>
-      <PiArrowUpRightBold className="gs-seal__arrow" aria-hidden />
-    </a>
-  );
-}
-
 export function SiteHero({ page, joinHref }: { page: GymSitePage; joinHref: string | null }) {
   const { gym, site } = page;
   const photo = imageSource(site.hero.image, gym.id, "tall");
   const wide = imageSource(site.hero.image, gym.id, "wide");
   const words = site.hero.title.split(/\s+/).filter(Boolean);
   return (
-    <header className="gs-hero" id="top">
+    <header className="gs-hero" id="top" data-own-cta>
       <picture className="gs-hero__media">
         <source media="(min-width: 768px)" srcSet={wide.srcSet ?? wide.src} sizes="100vw" />
         <img src={photo.src} srcSet={photo.srcSet} sizes="100vw" alt="" fetchPriority="high" />
@@ -93,7 +72,6 @@ export function SiteHero({ page, joinHref }: { page: GymSitePage; joinHref: stri
         </div>
       </div>
 
-      {joinHref && <JoinSeal name={gym.name} href={joinHref} />}
       <SiteMarquee items={site.facilities.items} />
     </header>
   );
