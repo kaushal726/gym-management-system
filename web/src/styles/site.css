@@ -400,7 +400,7 @@ html.gs-snap {
   justify-content: center;
   gap: 48px;
   min-height: 100svh;
-  padding: 88px 0;
+  padding: 72px 0;
   overflow: hidden;
   isolation: isolate;
 }
@@ -482,13 +482,21 @@ html.gs-snap {
   clip-path: inset(0 0 0 0);
 }
 
-/* ---------- About ---------- */
+/* ---------- About ----------
+ * Photo and words side by side on a laptop; on a phone a short wide photo, then the words, then the three highlights in one
+ * row, so the whole section fits one screen. */
+.gs-about {
+  gap: 36px;
+}
 .gs-about__grid {
   display: grid;
-  gap: 40px;
+  gap: 28px;
   align-items: center;
 }
 @media (min-width: 900px) {
+  .gs-about {
+    gap: 64px;
+  }
   .gs-about__grid {
     grid-template-columns: 5fr 6fr;
     gap: 88px;
@@ -496,45 +504,46 @@ html.gs-snap {
 }
 .gs-about__art {
   position: relative;
-  margin: 0 14px 14px 0;
+  margin: 0 12px 12px 0;
 }
 .gs-about__art img {
   position: relative;
   display: block;
   width: 100%;
-  aspect-ratio: 4 / 5;
-  max-height: 62svh;
+  aspect-ratio: 3 / 2;
+  max-height: 30svh;
   object-fit: cover;
-  border-radius: 28px;
+  border-radius: 24px;
 }
-@media (max-width: 899px) {
+@media (min-width: 900px) {
   .gs-about__art img {
-    aspect-ratio: 16 / 10;
+    aspect-ratio: 4 / 5;
+    max-height: 54svh;
   }
 }
 .gs-about__frame {
   position: absolute;
-  inset: 14px -14px -14px 14px;
+  inset: 12px -12px -12px 12px;
   border: 1.5px solid var(--accent);
-  border-radius: 28px;
+  border-radius: 24px;
 }
 .gs .gs-about__art[data-reveal] {
   opacity: 1;
   transform: none;
 }
 .gs .gs-about__art[data-reveal] img {
-  clip-path: inset(100% 0 0 0 round 28px);
+  clip-path: inset(100% 0 0 0 round 24px);
   transition: clip-path 1.2s var(--gs-out);
 }
 .gs .gs-about__art[data-reveal] .gs-about__frame {
   opacity: 0;
-  transform: translate(-14px, -14px);
+  transform: translate(-12px, -12px);
   transition:
     opacity 0.8s ease 0.5s,
     transform 1s var(--gs-out) 0.5s;
 }
 .gs .gs-about__art.is-in img {
-  clip-path: inset(0 0 0 0 round 28px);
+  clip-path: inset(0 0 0 0 round 24px);
 }
 .gs .gs-about__art.is-in .gs-about__frame {
   opacity: 1;
@@ -543,31 +552,67 @@ html.gs-snap {
 .gs-about__text {
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 18px;
+}
+.gs-outline {
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--gs-text);
+}
+.gs-about__title .gs-outline {
+  -webkit-text-stroke-color: var(--accent);
+}
+.gs-about__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 46ch;
+  padding-left: 18px;
+  border-left: 2px solid var(--accent);
+}
+.gs-about__intro {
+  margin: 0;
+  color: var(--gs-text);
+  font-size: clamp(19px, 2.4vw, 24px);
+  font-weight: 600;
+  line-height: 1.4;
+  text-wrap: pretty;
+}
+.gs-about__rest {
+  margin: 0;
+  color: var(--gs-muted);
+  font-size: clamp(16px, 1.4vw, 17px);
+  line-height: 1.6;
+  white-space: pre-line;
+  text-wrap: pretty;
 }
 
-/* Highlights: giant outline words that fill in, each with a small starred caption, split by hairlines. */
+/* Highlights: one row of three, a big word that fills with colour over a small caption, split by hairlines. */
 .gs-stats {
   display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   margin: 0 auto;
+  border-top: 1px solid var(--gs-line);
 }
 .gs-stat {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 22px 0;
-  border-top: 1px solid var(--gs-line);
+  gap: 8px;
+  min-width: 0;
+  padding: 18px 12px 0;
+  border-left: 1px solid var(--gs-line);
 }
-.gs-stat:last-child {
-  border-bottom: 1px solid var(--gs-line);
+.gs-stat:first-child {
+  padding-left: 0;
+  border-left: 0;
 }
 .gs-stat__value {
   margin: 0;
   font-family: var(--gs-display);
-  font-size: clamp(64px, 18vw, 132px);
+  font-size: clamp(32px, 10vw, 88px);
   font-weight: 900;
   font-stretch: 62%;
-  line-height: 0.85;
+  line-height: 0.9;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -575,40 +620,20 @@ html.gs-snap {
   color: var(--accent);
 }
 .gs-stat__label {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
   color: var(--gs-muted);
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
-  letter-spacing: 0.14em;
+  letter-spacing: 0.08em;
+  line-height: 1.35;
   text-transform: uppercase;
 }
-.gs-stat__label svg {
-  width: 12px;
-  height: 12px;
-  color: var(--accent);
-  transition: transform 1s var(--gs-spring) 0.6s;
-}
-.gs-stat.is-in .gs-stat__label svg {
-  transform: rotate(180deg);
-}
 @media (min-width: 900px) {
-  .gs-stats {
-    grid-auto-flow: column;
-    grid-auto-columns: minmax(0, 1fr);
-  }
   .gs-stat {
-    padding: 8px 32px;
-    border-top: 0;
-    border-left: 1px solid var(--gs-line);
+    padding: 24px 32px 0;
   }
-  .gs-stat:first-child {
-    padding-left: 0;
-    border-left: 0;
-  }
-  .gs-stat:last-child {
-    border-bottom: 0;
+  .gs-stat__label {
+    font-size: 13px;
+    letter-spacing: 0.12em;
   }
 }
 
@@ -663,14 +688,13 @@ html.gs-snap {
   line-height: 0.95;
   text-transform: uppercase;
   overflow-wrap: anywhere;
-  -webkit-text-stroke-color: rgba(255, 255, 255, 0.32);
+  /* Outline only, never filled: white lines, every other one in the accent. */
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--gs-text);
   transition: transform 0.5s var(--gs-spring);
 }
-.gs-kin:nth-child(odd) .gs-kin__word::after {
-  color: var(--gs-text);
-}
-.gs-kin:nth-child(even) .gs-kin__word::after {
-  color: var(--accent);
+.gs-kin:nth-child(even) .gs-kin__word {
+  -webkit-text-stroke-color: var(--accent);
 }
 .gs-kin__star {
   flex: none;

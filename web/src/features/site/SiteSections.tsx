@@ -1,5 +1,5 @@
 /* The middle of a gym's website: about the gym with its highlights, what it offers, and its plans. Each is one full screen. */
-import type { CSSProperties, ReactNode } from "react";
+import { Fragment, type CSSProperties, type ReactNode } from "react";
 import { PiArrowUpRightBold, PiCrownSimpleBold, PiStarFourFill } from "react-icons/pi";
 import type { GymSitePage, SitePlan } from "../../../../shared/api.ts";
 import { formatRupees } from "../../../../shared/money.ts";
@@ -29,6 +29,36 @@ export function FillText({ text, className, as: Tag = "span" }: { text: string; 
   );
 }
 
+/** A heading whose every other word is drawn as an outline, like the gym's name at the top. */
+function AltWords({ text }: { text: string }) {
+  return (
+    <>
+      {text
+        .split(/\s+/)
+        .filter(Boolean)
+        .map((word, i) => (
+          <Fragment key={`${word}-${i}`}>
+            {i > 0 && " "}
+            {i % 2 ? <span className="gs-outline">{word}</span> : word}
+          </Fragment>
+        ))}
+    </>
+  );
+}
+
+/** The about text with its first sentence set larger and brighter, so the paragraph reads like a magazine intro. */
+function AboutText({ text }: { text: string }) {
+  const match = text.match(/^(.+?[.!?])(\s+[\s\S]*)?$/);
+  const first = match ? match[1] : text;
+  const rest = match?.[2]?.trim() ?? "";
+  return (
+    <div className="gs-about__copy" data-reveal style={revealDelay(1)}>
+      <p className="gs-about__intro">{first}</p>
+      {rest && <p className="gs-about__rest">{rest}</p>}
+    </div>
+  );
+}
+
 export function SiteAbout({ page, index }: { page: GymSitePage; index: number }) {
   const { about } = page.site;
   const photo = imageSource(about.image, page.gym.id, "tall");
@@ -41,14 +71,10 @@ export function SiteAbout({ page, index }: { page: GymSitePage; index: number })
         </figure>
         <div className="gs-about__text">
           <SectionLabel index={index}>About</SectionLabel>
-          <h2 id="gs-about-h" className="gs-h2" data-reveal>
-            {about.heading}
+          <h2 id="gs-about-h" className="gs-h2 gs-about__title" data-reveal>
+            <AltWords text={about.heading} />
           </h2>
-          {about.text && (
-            <p className="gs-lead" data-reveal style={revealDelay(1)}>
-              {about.text}
-            </p>
-          )}
+          {about.text && <AboutText text={about.text} />}
         </div>
       </div>
       {about.stats.length > 0 && (
@@ -56,10 +82,7 @@ export function SiteAbout({ page, index }: { page: GymSitePage; index: number })
           {about.stats.map((s, i) => (
             <div key={`${s.label}-${i}`} className="gs-stat" data-reveal style={revealDelay(i)}>
               <FillText as="dd" className="gs-stat__value" text={s.value} />
-              <dt className="gs-stat__label">
-                <PiStarFourFill aria-hidden />
-                {s.label}
-              </dt>
+              <dt className="gs-stat__label">{s.label}</dt>
             </div>
           ))}
         </dl>
@@ -68,7 +91,7 @@ export function SiteAbout({ page, index }: { page: GymSitePage; index: number })
   );
 }
 
-/** What the gym offers as big moving words over its photo: each line slides in from alternate sides and fills with colour. */
+/** What the gym offers as big outlined words over its photo: each line slides in from alternate sides. */
 export function SiteFacilities({ page, index }: { page: GymSitePage; index: number }) {
   const { facilities } = page.site;
   if (facilities.items.length === 0) return null;
@@ -93,7 +116,7 @@ export function SiteFacilities({ page, index }: { page: GymSitePage; index: numb
           {facilities.items.map((item, i) => (
             <li key={item} className="gs-kin" data-reveal data-side={i % 2 ? "right" : "left"} style={revealDelay(i % 3)}>
               <span className="gs-kin__no">{String(i + 1).padStart(2, "0")}</span>
-              <FillText className="gs-kin__word" text={item} />
+              <span className="gs-kin__word">{item}</span>
               <PiStarFourFill className="gs-kin__star" aria-hidden />
             </li>
           ))}
