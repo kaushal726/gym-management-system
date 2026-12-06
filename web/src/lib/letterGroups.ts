@@ -28,11 +28,3 @@ export function groupByLetter<T>(items: readonly T[], nameOf: (item: T) => strin
   }
   return INDEX_LETTERS.filter((l) => groups.has(l)).map((letter) => ({ letter, items: groups.get(letter)! }));
 }
-
-/** The letter to jump to when `wanted` has no names: the next one that has, else the last one before it. */
-export function nearestLetter(wanted: string, available: ReadonlySet<string>): string | null {
-  const at = INDEX_LETTERS.indexOf(wanted);
-  if (at < 0) return null;
-  const after = INDEX_LETTERS.slice(at).find((l) => available.has(l));
-  return after ?? [...INDEX_LETTERS.slice(0, at)].reverse().find((l) => available.has(l)) ?? null;
-}

@@ -1,11 +1,11 @@
 /* Gym-wide screens: today's dashboard, follow-ups, plans, settings, staff, audit log, reports and exports. */
 import { Hono } from "hono";
 import type { AuditEntry, CollectionSummary, CollectionsReport, Dashboard, Followup, GymSettings, Plan, StaffEntry } from "../../../../shared/api.ts";
-import { BATCHES, DEFAULT_CHECKIN_RADIUS_M, FOLLOWUP_LOOKBACK_DAYS, MAX_FREEZE_DAYS, MAX_GRACE_DAYS, PLAN_KINDS, TEAM_ROLES, parseBatches, type Batch, type PaymentMode } from "../../../../shared/constants.ts";
+import { BATCHES, DEFAULT_CHECKIN_RADIUS_M, MAX_FREEZE_DAYS, MAX_GRACE_DAYS, PLAN_KINDS, TEAM_ROLES, parseBatches, type Batch, type PaymentMode } from "../../../../shared/constants.ts";
 import { addDays, isIsoDate, isValidTimeZone, todayIn } from "../../../../shared/dates.ts";
 import { matchesFilter } from "../../../../shared/filters.ts";
 import { MAX_AMOUNT_PAISE } from "../../../../shared/money.ts";
-import { REMINDER_LABEL, type ReminderType } from "../../../../shared/reminders.ts";
+import { REMINDER_LABEL } from "../../../../shared/reminders.ts";
 import { whatsappText } from "../../../../shared/renewalMessage.ts";
 import type { AppEnv } from "../../env.ts";
 import { currentStaff, currentUser, ownerOnly } from "../../auth/guards.ts";
@@ -13,7 +13,8 @@ import { auditStatement } from "../../lib/audit.ts";
 import { ApiError, MESSAGES, badInput, conflict, notFound } from "../../lib/http.ts";
 import { newId, nowIso } from "../../lib/ids.ts";
 import { asBody, bool, email, int, oneOf, optionalInt, optionalNum, optionalText, paise, text, type Body } from "../../lib/validate.ts";
-import { countOpenFollowups, loadRoster, paymentsBetween, toListItem } from "../../db/queries.ts";
+import { collapseDone, collapseOpen, countOpenFollowups, loadFollowupRows, rosterByMember } from "../../db/followups.ts";
+import { loadRoster, paymentsBetween, toListItem } from "../../db/queries.ts";
 import { tierOf, toGymSettings, toPayment, toPlan, type GymRow, type PlanRow } from "../../db/rows.ts";
 import { FEATURE_LOCKED_CODE, assertRoomForStaff, planInfoFor, requireFeature } from "../../lib/tier.ts";
 import { tierAllows } from "../../../../shared/tiers.ts";
@@ -50,9 +51,9 @@ gymRoutes.get("/dashboard", async (c) => {
   const { gym, role } = currentStaff(c);
   const today = todayIn(gym.timezone);
   const owner = role === "OWNER";
-  const [roster, followups, checkins] = await Promise.all([
-    loadRoster(c.env.DB, gym, today),
-    countOpenFollowups(c.env.DB, gym.id, today),
+  const roster = await loadRoster(c.env.DB, gym, today);
+  const [followups, checkins] = await Promise.all([
+    countOpenFollowups(c.env.DB, gym, today, roster),
     c.env.DB.prepare("SELECT COUNT(*) AS n FROM attendance WHERE gym_id = ?1 AND day = ?2").bind(gym.id, today).first<{ n: number }>(),
   ]);
   const items = roster.map((e) => toListItem(e, today));
@@ -92,38 +93,17 @@ gymRoutes.get("/dashboard", async (c) => {
 gymRoutes.get("/followups/count", async (c) => {
   const { gym } = currentStaff(c);
   const today = todayIn(gym.timezone);
-  return c.json({ open: await countOpenFollowups(c.env.DB, gym.id, today) });
+  return c.json({ open: await countOpenFollowups(c.env.DB, gym, today) });
 });
 
 gymRoutes.get("/followups", async (c) => {
   const { gym } = currentStaff(c);
   const today = todayIn(gym.timezone);
   const done = c.req.query("view") === "done";
-  const since = addDays(today, -FOLLOWUP_LOOKBACK_DAYS);
-  const [rows, roster] = await Promise.all([
-    c.env.DB.prepare(
-      `SELECT f.*, m.name AS member_name, m.phone AS member_phone, u.name AS contacted_by_name FROM followups f JOIN members m ON m.id = f.member_id
-       LEFT JOIN users u ON u.id = f.contacted_by
-       WHERE f.gym_id = ?1 AND f.for_date >= ?2 AND m.anonymised_at IS NULL AND m.archived_at IS NULL AND (f.contacted_at IS ${done ? "NOT NULL" : "NULL"})
-       ORDER BY f.for_date DESC LIMIT 300`,
-    )
-      .bind(gym.id, since)
-      .all<{
-        id: string;
-        type: ReminderType;
-        for_date: string;
-        push_failed: number;
-        contacted_at: string | null;
-        contacted_by_name: string | null;
-        note: string | null;
-        member_id: string;
-        member_name: string;
-        member_phone: string;
-      }>(),
-    loadRoster(c.env.DB, gym, today),
-  ]);
-  const byMember = new Map(roster.map((e) => [e.member.id, e]));
-  const items: Followup[] = rows.results.map((r) => {
+  const [rows, roster] = await Promise.all([loadFollowupRows(c.env.DB, gym.id, today, done), loadRoster(c.env.DB, gym, today)]);
+  const byMember = rosterByMember(roster);
+  const shown = done ? collapseDone(rows) : collapseOpen(rows, byMember);
+  const items: Followup[] = shown.map((r) => {
     const entry = byMember.get(r.member_id);
     const chainEnd = entry?.standing.membership.chainEnd;
     const message = whatsappText(r.type, {
@@ -153,7 +133,11 @@ gymRoutes.post("/followups/:followupId/contacted", async (c) => {
   const { gym } = currentStaff(c);
   const user = currentUser(c);
   const note = optionalText(asBody(await c.req.json()), "note", { max: 300 });
-  const result = await c.env.DB.prepare("UPDATE followups SET contacted_at = ?1, contacted_by = ?2, note = ?3 WHERE id = ?4 AND gym_id = ?5 AND contacted_at IS NULL")
+  // The list shows a member once, so marking that line done closes all of the member's open follow-ups.
+  const result = await c.env.DB.prepare(
+    `UPDATE followups SET contacted_at = ?1, contacted_by = ?2, note = ?3
+     WHERE gym_id = ?5 AND contacted_at IS NULL AND member_id = (SELECT member_id FROM followups WHERE id = ?4 AND gym_id = ?5)`,
+  )
     .bind(nowIso(), user.id, note, c.req.param("followupId"), gym.id)
     .run();
   if (!result.meta.changes) throw notFound();

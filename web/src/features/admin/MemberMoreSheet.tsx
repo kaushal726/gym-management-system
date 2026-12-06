@@ -116,7 +116,7 @@ export function MemberMoreSheet({ open, detail, onClose, onDone }: { open: boole
         title="Reject this request?"
         confirmLabel="Reject"
         danger
-        placeholder="Duplicate, spam, not interested…"
+        kind="reject"
         onClose={() => setConfirm(null)}
         onConfirm={async (reason) => {
           await api.post(`${base}/reject`, { reason });
@@ -129,7 +129,7 @@ export function MemberMoreSheet({ open, detail, onClose, onDone }: { open: boole
         title="Archive this member?"
         description="They move out of the lists and get no reminders. You can restore them later."
         confirmLabel="Archive"
-        placeholder="Moved city, stopped coming…"
+        kind="archive"
         onClose={() => setConfirm(null)}
         onConfirm={async (reason) => {
           await api.post(`${base}/archive`, { reason });
@@ -143,7 +143,7 @@ export function MemberMoreSheet({ open, detail, onClose, onDone }: { open: boole
         description={`${member.linkedEmail ?? member.inviteEmail} will no longer open this membership. Send a new app link to the right Gmail after this.`}
         confirmLabel="Unlink"
         danger
-        placeholder="Wrong Gmail linked…"
+        kind="unlink"
         onClose={() => setConfirm(null)}
         onConfirm={async (reason) => {
           await api.post(`${base}/unlink`, { reason });
@@ -157,7 +157,7 @@ export function MemberMoreSheet({ open, detail, onClose, onDone }: { open: boole
         description="Name, number and other details are wiped for good. Payment entries stay, without the name. This cannot be undone."
         confirmLabel="Delete data"
         danger
-        placeholder="Member asked for deletion on…"
+        kind="anonymise"
         onClose={() => setConfirm(null)}
         onConfirm={async (reason) => {
           await api.post(`${base}/anonymise`, { reason });

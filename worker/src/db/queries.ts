@@ -1,7 +1,6 @@
 /* Shared reads. Each one is a single query per gym or per member: nothing here queries inside a loop. */
 import type { MemberListItem, StateSummary, Subscription } from "../../../shared/api.ts";
-import { FOLLOWUP_LOOKBACK_DAYS } from "../../../shared/constants.ts";
-import { addDays, daysBetween, type IsoDate } from "../../../shared/dates.ts";
+import { daysBetween, type IsoDate } from "../../../shared/dates.ts";
 import { summarize, type MembershipSummary } from "../../../shared/membership.ts";
 import { toFreeze, toPayment, toSubscription, toVisit, type FreezeRow, type GymRow, type MemberRow, type PaymentRow, type SubscriptionRow } from "./rows.ts";
 
@@ -185,14 +184,6 @@ export function toListItem(entry: RosterEntry, today: IsoDate): MemberListItem {
     ptActive: st.pt.state === "ACTIVE" || st.pt.state === "FROZEN",
     lastVisit: entry.lastVisit,
     batch: member.batch,
+    gender: member.gender,
   };
-}
-
-/** Follow-ups nobody has marked done, from the last FOLLOWUP_LOOKBACK_DAYS days: the number on the Follow-ups tab. */
-export async function countOpenFollowups(db: D1Database, gymId: string, today: IsoDate): Promise<number> {
-  const row = await db
-    .prepare("SELECT COUNT(*) AS n FROM followups WHERE gym_id = ?1 AND contacted_at IS NULL AND for_date >= ?2")
-    .bind(gymId, addDays(today, -FOLLOWUP_LOOKBACK_DAYS))
-    .first<{ n: number }>();
-  return row?.n ?? 0;
 }

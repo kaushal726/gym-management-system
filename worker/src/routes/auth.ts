@@ -3,7 +3,7 @@ import type { AppConfig, SessionInfo, StaffGym } from "../../../shared/api.ts";
 import type { AppEnv } from "../env.ts";
 import { verifyGoogleIdToken } from "../auth/google.ts";
 import { endSession, startSession, upsertUser } from "../auth/session.ts";
-import { currentUser, isPlatformAdmin, requireUser } from "../auth/guards.ts";
+import { currentUser, isPlatformAdmin, isPlatformViewer, requireUser } from "../auth/guards.ts";
 import { ApiError, badInput, notFound } from "../lib/http.ts";
 import { asBody, email, text } from "../lib/validate.ts";
 import { nowIso } from "../lib/ids.ts";
@@ -25,7 +25,7 @@ authRoutes.get("/config", (c) => {
 
 authRoutes.get("/session", async (c) => {
   const user = c.get("user");
-  if (!user) return c.json<SessionInfo>({ user: null, staffOf: [], memberOf: [], isPlatformAdmin: false });
+  if (!user) return c.json<SessionInfo>({ user: null, staffOf: [], memberOf: [], isPlatformAdmin: false, isPlatformViewer: false });
   const [staff, members] = await c.env.DB.batch([
     c.env.DB.prepare(
       `SELECT g.id AS gym_id, g.name AS gym_name, g.slug AS gym_slug, g.status, g.valid_till, g.timezone, st.role FROM gym_staff st JOIN gyms g ON g.id = st.gym_id
@@ -43,6 +43,7 @@ authRoutes.get("/session", async (c) => {
     staffOf: (staff.results as StaffJoin[]).map((s) => ({ gymId: s.gym_id, gymName: s.gym_name, gymSlug: s.gym_slug, role: s.role, access: accessOf(s), validTill: s.valid_till })),
     memberOf: (members.results as MemberJoin[]).map((m) => ({ gymId: m.gym_id, gymName: m.gym_name, gymSlug: m.gym_slug, memberId: m.member_id, status: m.status })),
     isPlatformAdmin: isPlatformAdmin(c.env, user.email),
+    isPlatformViewer: isPlatformViewer(c.env, user.email),
   });
 });
 

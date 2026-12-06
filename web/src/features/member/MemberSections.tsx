@@ -139,7 +139,7 @@ export function FreezeList({ freezes }: { freezes: Freeze[] }) {
             <span className="list-row__title">
               {formatDayMonth(f.fromDate)} – {formatDate(f.toDate)}
             </span>
-            <span className="list-row__sub">{f.reason}</span>
+            {f.reason && <span className="list-row__sub">{f.reason}</span>}
           </div>
           <span className="muted tabular">{plural(daysBetween(f.fromDate, f.toDate) + 1, "day")}</span>
         </div>

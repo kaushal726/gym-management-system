@@ -122,14 +122,14 @@ export function MemberDetailPage({ memberId }: { memberId: string }) {
         {!rejected && !archived && (
           <ActionTiles>
             <ActionTile
-              tone="primary"
+              tone="accent"
               icon={pending || member.status !== "JOINED" ? <PiPlayCircleBold /> : <PiArrowsClockwiseBold />}
               label={pending ? "Activate" : data.isFirstSubscription ? "Start plan" : "Renew"}
               onClick={() => setOpen({ kind: "activate", plan: "MEMBERSHIP" })}
             />
-            {dueSub && <ActionTile icon={<PiWalletBold />} label={`Take ${formatRupees(dueSub.duePaise)}`} onClick={() => setOpen({ kind: "pay", sub: dueSub })} />}
-            <ActionTile href={whatsappLink(member.phone, memberWhatsappText(data.membership, { memberName: member.name, gymName: gym.name }))} external icon={<PiWhatsappLogoBold />} label="WhatsApp" />
-            <ActionTile href={callLink(member.phone)} external icon={<PiPhoneBold />} label="Call" />
+            {dueSub && <ActionTile tone="money" icon={<PiWalletBold />} label={`Take ${formatRupees(dueSub.duePaise)}`} onClick={() => setOpen({ kind: "pay", sub: dueSub })} />}
+            <ActionTile tone="whatsapp" href={whatsappLink(member.phone, memberWhatsappText(data.membership, { memberName: member.name, gymName: gym.name }))} external icon={<PiWhatsappLogoBold />} label="WhatsApp" />
+            <ActionTile tone="call" href={callLink(member.phone)} external icon={<PiPhoneBold />} label="Call" />
             <ActionTile icon={<PiDotsThreeBold />} label="More" onClick={() => setOpen({ kind: "more" })} />
           </ActionTiles>
         )}

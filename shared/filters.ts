@@ -10,6 +10,12 @@ export function matchesFilter(item: MemberListItem, filter: MemberFilter): boole
   switch (filter) {
     case "all":
       return true;
+    case "current":
+      return joined && item.state !== "GRACE" && item.state !== "EXPIRED";
+    case "lapsed":
+      return joined && (item.state === "GRACE" || item.state === "EXPIRED");
+    case "prospects":
+      return item.status === "PENDING" || item.status === "LEAD";
     case "pending":
       return item.status === "PENDING";
     case "leads":
@@ -38,6 +44,9 @@ export function matchesSearch(item: MemberListItem, query: string): boolean {
 
 export const FILTER_LABEL: Record<MemberFilter, string> = {
   all: "All",
+  current: "Active",
+  lapsed: "Expired",
+  prospects: "Leads",
   pending: "Pending",
   active: "Active",
   expiring: "Expiring",

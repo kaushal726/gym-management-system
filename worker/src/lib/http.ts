@@ -22,7 +22,7 @@ export const MESSAGES = {
   conflict: "This was changed by someone else. Refresh and try again.",
   server: "Something went wrong. Please try again.",
   tooManyRequests: "Too many attempts. Please wait a few minutes and try again.",
-  viewOnly: "You are only looking at this gym. Its own team makes the changes.",
+  viewOnly: "You are not authorised to perform this action.",
   gymPaused: "This gym's GymDesk account is paused. Please contact GymDesk support.",
   gymClosedToPublic: "This gym isn't taking sign-ups or check-ins right now. Please contact the desk.",
   featureLocked: "This isn't included in your GymDesk plan.",

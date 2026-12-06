@@ -83,7 +83,7 @@ export function SubscriptionDetailSheet({
             {sub.createdByName ? ` · ${sub.createdByName}` : ""}
           </dd>
         </dl>
-        {sub.cancelledAt && <Notice tone="danger">Cancelled {formatDateTime(sub.cancelledAt)}: {sub.cancelledReason}</Notice>}
+        {sub.cancelledAt && <Notice tone="danger">Cancelled {formatDateTime(sub.cancelledAt)}{sub.cancelledReason ? `: ${sub.cancelledReason}` : ""}</Notice>}
         {live && (
           <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
             {sub.duePaise > 0 && (
@@ -143,7 +143,7 @@ export function PaymentDetailSheet({ open, payment, gymId, isOwner, onClose, onD
           </dl>
           {payment.voidedAt && (
             <Notice tone="danger">
-              Voided {formatDateTime(payment.voidedAt)}: {payment.voidReason}
+              Voided {formatDateTime(payment.voidedAt)}{payment.voidReason ? `: ${payment.voidReason}` : ""}
             </Notice>
           )}
           {!payment.voidedAt && !refund && isOwner && (
@@ -164,7 +164,7 @@ export function PaymentDetailSheet({ open, payment, gymId, isOwner, onClose, onD
         description={`${formatRupees(payment.amountPaise)} will no longer count as paid. The entry stays in the records.`}
         confirmLabel="Void entry"
         danger
-        placeholder="Entered twice, wrong amount…"
+        kind="voidPayment"
         onClose={() => setVoiding(false)}
         onConfirm={async (reason) => {
           await api.post(`/gyms/${gymId}/payments/${payment.id}/void`, { reason });

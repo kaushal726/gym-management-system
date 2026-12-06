@@ -35,7 +35,7 @@ function usePlaces(): Place[] {
     const href = `/admin/${s.gymId}`;
     places.push({ href, label: session.staffOf.length === 1 ? "Gym desk" : s.gymName, icon: <PiStorefrontBold />, current: (p) => p.startsWith(href) });
   }
-  if (session.isPlatformAdmin) places.push({ href: "/platform", label: "Gyms", icon: <PiBuildingsBold />, current: (p) => p.startsWith("/platform") });
+  if (session.isPlatformAdmin || session.isPlatformViewer) places.push({ href: "/platform", label: "Gyms", icon: <PiBuildingsBold />, current: (p) => p.startsWith("/platform") });
   // Home only helps when there is a choice to make; with one place it just leads back to it.
   const home: Place = { href: "/", label: "Home", icon: <PiHouseBold />, current: (p) => p === "/" };
   return places.length === 1 ? places : [home, ...places];

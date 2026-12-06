@@ -6,10 +6,12 @@ import { addDays, hourIn, todayIn, type IsoDate } from "../../../shared/dates.ts
 import { matchesFilter } from "../../../shared/filters.ts";
 import { formatRupees } from "../../../shared/money.ts";
 import { followupNudge } from "../../../shared/followupNudge.ts";
+import { reminderGroup } from "../../../shared/followupList.ts";
 import { displayDate, reminderMessage, remindersFor, type ReminderType } from "../../../shared/reminders.ts";
 import type { Env } from "../env.ts";
 import { newId, nowIso } from "../lib/ids.ts";
-import { countOpenFollowups, loadRoster, toListItem, type RosterEntry } from "../db/queries.ts";
+import { collapseOpen, loadFollowupRows, rosterByMember } from "../db/followups.ts";
+import { loadRoster, toListItem, type RosterEntry } from "../db/queries.ts";
 import { checkinOn, type GymRow } from "../db/rows.ts";
 import { followupStaffIds, ownerUserIds } from "../push/notify.ts";
 import { gymAccess, gymIsOpen, saasReminderDue } from "../../../shared/saas.ts";
@@ -85,20 +87,37 @@ export async function runDailyForGym(env: Env, gym: GymRow, today: IsoDate): Pro
     : [];
   const fresh = due.filter((_, i) => (claims[i]?.meta.changes ?? 0) > 0);
 
+  // A member has one open follow-up per job (renewal, dues, not coming, lead). A new reminder for the same job moves that
+  // row forward instead of adding another, so the list does not fill up with copies.
+  const openRows = await db.prepare("SELECT id, member_id, type FROM followups WHERE gym_id = ?1 AND contacted_at IS NULL ORDER BY for_date DESC").bind(gym.id).all<{ id: string; member_id: string; type: ReminderType }>();
+  const openByJob = new Map<string, string>();
+  for (const r of openRows.results) {
+    const key = `${r.member_id}|${reminderGroup(r.type)}`;
+    if (!openByJob.has(key)) openByJob.set(key, r.id);
+  }
+
   const writes: D1PreparedStatement[] = [];
   for (const d of fresh) {
-    const followupId = newId();
     const subId = d.subscriptionId.startsWith("lead:") ? null : d.subscriptionId;
-    writes.push(
-      db.prepare("INSERT OR IGNORE INTO followups (id, gym_id, member_id, subscription_id, type, for_date) VALUES (?1, ?2, ?3, ?4, ?5, ?6)").bind(
-        followupId,
-        gym.id,
-        d.entry.member.id,
-        subId,
-        d.type,
-        today,
-      ),
-    );
+    const jobKey = `${d.entry.member.id}|${reminderGroup(d.type)}`;
+    const existingId = openByJob.get(jobKey);
+    const followupId = existingId ?? newId();
+    if (existingId) {
+      writes.push(
+        db.prepare("UPDATE OR IGNORE followups SET type = ?1, for_date = ?2, subscription_id = ?3, push_failed = 0 WHERE id = ?4").bind(d.type, today, subId, existingId),
+      );
+    } else {
+      writes.push(
+        db.prepare("INSERT OR IGNORE INTO followups (id, gym_id, member_id, subscription_id, type, for_date) VALUES (?1, ?2, ?3, ?4, ?5, ?6)").bind(
+          followupId,
+          gym.id,
+          d.entry.member.id,
+          subId,
+          d.type,
+          today,
+        ),
+      );
+    }
     if (d.entry.member.user_id) {
       const msg = reminderMessage(d.type, {
         memberName: d.entry.member.name,
@@ -129,7 +148,10 @@ export async function runDailyForGym(env: Env, gym: GymRow, today: IsoDate): Pro
   }
 
   // The morning push for the people who work through the follow-up list: who is waiting for a call, and which plans end this week.
-  const nudge = followupNudge({ waiting: (await countOpenFollowups(db, gym.id, today)) + fresh.length, expiring });
+  const waitingNow = collapseOpen(await loadFollowupRows(db, gym.id, today, false), rosterByMember(roster));
+  const alreadyWaiting = new Set(waitingNow.map((r) => r.member_id));
+  const newlyWaiting = new Set(fresh.map((d) => d.entry.member.id).filter((id) => !alreadyWaiting.has(id)));
+  const nudge = followupNudge({ waiting: waitingNow.length + newlyWaiting.size, expiring });
   if (nudge) {
     for (const staffId of await followupStaffIds(db, gym.id)) {
       writes.push(queueStatement(db, gym.id, staffId, nudge.title, nudge.body, `/admin/${gym.id}/${nudge.page}`, `followups-${today}`, null));

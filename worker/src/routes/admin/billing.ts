@@ -83,7 +83,6 @@ billingRoutes.post("/members/:memberId/subscriptions", async (c) => {
 
   const finalPricePaise = paise(body, "finalPricePaise");
   const discountReason = optionalText(body, "discountReason", { max: 200 });
-  if (finalPricePaise !== plan.price_paise && !discountReason) throw badInput("discountReason", "Please give a reason for the changed price.");
 
   const isFirst = plan.kind === "MEMBERSHIP" && sameKind.length === 0;
   const joiningFeePaise = paise(body, "joiningFeePaise");
@@ -185,7 +184,7 @@ billingRoutes.post("/payments/:paymentId/void", ownerOnly, async (c) => {
     voided_at: string | null;
   }>();
   if (!target) throw notFound();
-  const reason = text(asBody(await c.req.json()), "reason", { max: 200 });
+  const reason = optionalText(asBody(await c.req.json()), "reason", { max: 200 });
   const payments = (await paymentRowsOfSubscription(c.env.DB, target.subscription_id)).map((p) => ({ amountPaise: p.amountPaise, voided: p.voidedAt != null }));
   if (!canVoid(payments, { amountPaise: target.amount_paise, voided: target.voided_at != null })) {
     throw conflict("This entry can't be voided: it is already voided, is a refund, or its money was refunded.");
@@ -214,7 +213,7 @@ billingRoutes.post("/subscriptions/:subscriptionId/cancel", ownerOnly, async (c)
   if (!sub) throw notFound();
   if (sub.cancelled) throw conflict("This plan is already cancelled.");
   const body = asBody(await c.req.json());
-  const reason = text(body, "reason", { max: 200 });
+  const reason = optionalText(body, "reason", { max: 200 });
   const payments = await paymentRowsOfSubscription(c.env.DB, sub.id);
   const refundable = maxRefund(payments.map((p) => ({ amountPaise: p.amountPaise, voided: p.voidedAt != null })));
   const refundBody = nested(body, "refund");
@@ -238,7 +237,7 @@ billingRoutes.post("/subscriptions/:subscriptionId/cancel", ownerOnly, async (c)
   if (refund) {
     const paymentId = newId();
     statements.push(
-      paymentStatement(c.env.DB, { id: paymentId, gymId: gym.id, subscriptionId: sub.id, memberId, amountPaise: -refund.amountPaise, mode: refund.mode, paidOn: today, collectedBy: user.id, note: `Refund: ${reason}` }),
+      paymentStatement(c.env.DB, { id: paymentId, gymId: gym.id, subscriptionId: sub.id, memberId, amountPaise: -refund.amountPaise, mode: refund.mode, paidOn: today, collectedBy: user.id, note: reason ? `Refund: ${reason}` : "Refund" }),
       bumpReceipt(c.env.DB, gym.id),
       auditStatement(c.env.DB, { gymId: gym.id, actorId: user.id, action: "PAYMENT_REFUND", entity: "payment", entityId: paymentId, after: { subscriptionId: sub.id, ...refund }, reason }),
     );
@@ -256,7 +255,7 @@ billingRoutes.patch("/subscriptions/:subscriptionId", ownerOnly, async (c) => {
   if (!sub) throw notFound();
   if (sub.cancelled) throw conflict("This plan was cancelled.");
   const body = asBody(await c.req.json());
-  const reason = text(body, "reason", { max: 200 });
+  const reason = optionalText(body, "reason", { max: 200 });
   const startDate = date(body, "startDate");
   if (daysBetween(today, startDate) > MAX_FUTURE_START_DAYS) throw badInput("startDate");
   const finalPricePaise = paise(body, "finalPricePaise");
@@ -319,7 +318,7 @@ billingRoutes.post("/subscriptions/:subscriptionId/freezes", async (c) => {
   const body = asBody(await c.req.json());
   const fromDate = date(body, "fromDate");
   const days = int(body, "days", 1, MAX_FREEZE_DAYS);
-  const reason = text(body, "reason", { max: 200 });
+  const reason = optionalText(body, "reason", { max: 200 });
   if (fromDate < sub.startDate || fromDate > sub.endDate) throw badInput("fromDate", "The freeze must start while this plan is running.");
   if (fromDate < today && role !== "OWNER") throw new ApiError(403, "Only the owner can start a freeze on a past date.", "fromDate");
   if (sub.freezeDaysUsed + days > sub.maxFreezeDays && role !== "OWNER") {
@@ -339,7 +338,7 @@ billingRoutes.post("/subscriptions/:subscriptionId/freezes", async (c) => {
       sub.id,
       fromDate,
       toDate,
-      reason,
+      reason ?? "",
       user.id,
       nowIso(),
     ),

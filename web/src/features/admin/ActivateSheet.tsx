@@ -10,6 +10,7 @@ import { MODE_LABEL } from "../../lib/states.ts";
 import { useApi } from "../../lib/useApi.ts";
 import { Button, ButtonLink } from "../../components/ui/Button.tsx";
 import { MoneyField, Segmented, SelectField, Switch, TextField } from "../../components/ui/Field.tsx";
+import { ReasonField } from "../../components/ui/ReasonField.tsx";
 import { EmptyState, Notice, Skeleton } from "../../components/ui/Feedback.tsx";
 import { Sheet } from "../../components/ui/Sheet.tsx";
 import { useAdmin } from "./AdminShell.tsx";
@@ -147,8 +148,8 @@ export function ActivateSheet({ open, detail, kind, onClose, onDone }: Props) {
             />
             <MoneyField label="Price" value={price} onChange={(e) => setPrice(e.target.value)} error={fieldError("finalPricePaise")} hint={discounted && plan ? `List price ${formatRupees(plan.pricePaise)}` : undefined} />
           </div>
-          {backdated && <TextField label="Why a past start date?" optional value={backdateReason} onChange={(e) => setBackdateReason(e.target.value)} placeholder="Joined earlier, entering from the register" error={fieldError("backdateReason")} />}
-          {discounted && <TextField label="Reason for the changed price" value={discountReason} onChange={(e) => setDiscountReason(e.target.value)} placeholder="Student offer, festival discount…" error={fieldError("discountReason")} />}
+          {backdated && <ReasonField kind="backdate" label="Why a past start date?" rows={1} value={backdateReason} onChange={setBackdateReason} error={fieldError("backdateReason") ?? undefined} />}
+          {discounted && <ReasonField kind="discount" label="Reason for the changed price" rows={1} value={discountReason} onChange={setDiscountReason} error={fieldError("discountReason") ?? undefined} />}
           {kind === "PT" && <TextField label="Trainer" value={trainerName} onChange={(e) => setTrainerName(e.target.value)} placeholder="Trainer's name" error={fieldError("trainerName")} />}
           {firstMembership && <MoneyField label="Joining fee" value={joiningFee} onChange={(e) => setJoiningFee(e.target.value)} error={fieldError("joiningFeePaise")} hint="Only on the first membership. Set 0 to waive." />}
 

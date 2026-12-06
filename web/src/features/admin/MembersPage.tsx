@@ -1,51 +1,62 @@
-/* Members: filter pills (same rules as the dashboard counts), search by name or phone, add a walk-in. Newest first by default;
- * the A-Z order puts names under letter headings, and a letter bar on the right jumps to a letter (tapping it switches to A-Z). */
+/* Members: four tabs (Active, Expired, Dues, Leads), search by name or mobile, a few small pills inside the open tab (same rules
+ * as the dashboard counts), and the list, A to Z with a letter bar to jump through it. Each filter has its own natural order, so
+ * there is no sort switch: new requests newest first, plans ending soonest first, everything else by name. Searching looks at
+ * every member, not only the open tab, so nobody is missed. */
 import { useEffect, useMemo, useRef, useState } from "react";
-import { PiMagnifyingGlassBold, PiPlusBold, PiSortAscendingBold, PiUsersThreeDuotone } from "react-icons/pi";
+import {
+  PiMagnifyingGlassBold,
+  PiPlusBold,
+  PiUsersThreeDuotone,
+} from "react-icons/pi";
 import type { MemberFilter, MemberListItem } from "../../../../shared/api.ts";
 import { MEMBER_FILTERS } from "../../../../shared/api.ts";
 import { FILTER_LABEL } from "../../../../shared/filters.ts";
+import {
+  MEMBER_TABS,
+  normalizeFilter,
+  tabOf,
+} from "../../../../shared/memberTabs.ts";
 import { localToday } from "../../lib/format.ts";
 import { groupByLetter } from "../../lib/letterGroups.ts";
 import { navigate, useQueryParam } from "../../lib/router.tsx";
 import { useApi } from "../../lib/useApi.ts";
 import { Button } from "../../components/ui/Button.tsx";
 import { FilterPills } from "../../components/ui/FilterPills.tsx";
+import { GenderFilter, type GenderChoice } from "./GenderFilter.tsx";
 import { LetterRail } from "../../components/ui/LetterRail.tsx";
-import { EmptyState, ErrorState, ListSkeleton, Notice } from "../../components/ui/Feedback.tsx";
+import { TabSwitch } from "../../components/ui/TabSwitch.tsx";
+import {
+  EmptyState,
+  ErrorState,
+  ListSkeleton,
+  Notice,
+} from "../../components/ui/Feedback.tsx";
 import { useAdmin } from "./AdminShell.tsx";
+import { JUMP_GAP_PX, scrollToLetter, topBarBottom } from "./letterJump.ts";
 import { MemberFormSheet } from "./MemberFormSheet.tsx";
-import { MemberRow } from "./MemberRow.tsx";
+import { MemberListRow } from "./MemberListRow.tsx";
 import { MembersTable } from "./MembersTable.tsx";
 
 const SEARCH_DELAY_MS = 250;
-const VISIBLE_FILTERS: MemberFilter[] = MEMBER_FILTERS.filter((f) => f !== "frozen");
-/** A short list is easy to scan, so the letter bar shows only from this many members. */
+
+/** Filters whose own order matters more than the name: new requests newest first, ending plans soonest first. */
+const OWN_ORDER: ReadonlySet<MemberFilter> = new Set(["pending", "expiring"]);
+/** A short list is easy to scan, so letter headings and the letter bar show only from this many members. */
 const LETTER_RAIL_MIN = 10;
-/** Room left above a letter heading after a jump, so it doesn't touch the top bar. */
-const JUMP_GAP_PX = 8;
-
-/** Where the phone's sticky top bar ends on screen (0 on a wide screen, which has none). */
-function topBarBottom(): number {
-  return document.querySelector<HTMLElement>(".screen-top")?.getBoundingClientRect().bottom ?? 0;
-}
-
-/** Scrolls the list so the heading of `letter` sits just under the phone's top bar. */
-function scrollToLetter(letter: string) {
-  const heading = [...document.querySelectorAll<HTMLElement>(`[data-letter-group="${letter}"]`)].find((el) => el.offsetParent !== null);
-  const scroller = heading?.closest<HTMLElement>(".shell__scroll");
-  if (!heading || !scroller) return;
-  const top = scroller.scrollTop + heading.getBoundingClientRect().top - Math.max(topBarBottom(), scroller.getBoundingClientRect().top) - JUMP_GAP_PX;
-  scroller.scrollTo({ top, behavior: "auto" });
-}
 
 export function MembersPage() {
   const { gymId, base, gym, reloadGym } = useAdmin();
   const filterParam = useQueryParam("filter");
-  const filter: MemberFilter = (MEMBER_FILTERS as readonly string[]).includes(filterParam ?? "") ? (filterParam as MemberFilter) : "all";
-  const byName = useQueryParam("sort") === "az";
+  const filter = normalizeFilter(
+    (MEMBER_FILTERS as readonly string[]).includes(filterParam ?? "")
+      ? (filterParam as MemberFilter)
+      : "all",
+  );
+  const tab = tabOf(filter);
+  const genderParam = useQueryParam("gender");
+  const gender: GenderChoice =
+    genderParam === "MALE" || genderParam === "FEMALE" ? genderParam : "ALL";
   const addOpen = useQueryParam("add") === "1";
-  const [pendingLetter, setPendingLetter] = useState<string | null>(null);
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
   useEffect(() => {
@@ -53,108 +64,195 @@ export function MembersPage() {
     return () => window.clearTimeout(t);
   }, [query]);
 
-  const { data, error, loading, reload } = useApi<{ items: MemberListItem[]; counts: Record<MemberFilter, number> }>(
-    `/gyms/${gymId}/members?filter=${filter}&q=${encodeURIComponent(debounced)}`,
+  const { data, error, loading, reload } = useApi<{
+    items: MemberListItem[];
+    counts: Record<MemberFilter, number>;
+  }>(
+    `/gyms/${gymId}/members?filter=${debounced ? "all" : filter}&q=${encodeURIComponent(debounced)}${gender === "ALL" ? "" : `&gender=${gender}`}`,
   );
-  const listUrl = (f: MemberFilter, az: boolean) => {
+  // The address keeps the tab, pill and gender, so a refresh or a shared link opens the same list.
+  const listUrl = (f: MemberFilter, g: GenderChoice = gender) => {
     const params = new URLSearchParams();
-    if (f !== "all") params.set("filter", f);
-    if (az) params.set("sort", "az");
-    const qs = params.toString();
-    return `${base}/members${qs ? `?${qs}` : ""}`;
+    if (f !== MEMBER_TABS[0].filter) params.set("filter", f);
+    if (g !== "ALL") params.set("gender", g);
+    const query = params.toString();
+    return query ? `${base}/members?${query}` : `${base}/members`;
   };
-  const setFilter = (f: MemberFilter) => navigate(listUrl(f, byName), { replace: true });
-  const setByName = (az: boolean) => navigate(listUrl(filter, az), { replace: true });
+  const setFilter = (f: MemberFilter) =>
+    navigate(listUrl(f), { replace: true });
+  const setGender = (g: GenderChoice) =>
+    navigate(listUrl(filter, g), { replace: true });
 
-  const groups = useMemo(() => groupByLetter(data?.items ?? [], (m) => m.name), [data?.items]);
-  const available = useMemo(() => new Set(groups.map((g) => g.letter)), [groups]);
-  const showRail = (data?.items.length ?? 0) >= LETTER_RAIL_MIN && groups.length > 1;
+  const items = data?.items ?? [];
+  const byName = !OWN_ORDER.has(filter);
+  const groups = useMemo(
+    () => (byName ? groupByLetter(items, (m) => m.name) : []),
+    [byName, items],
+  );
+  const lettered =
+    byName &&
+    !debounced &&
+    items.length >= LETTER_RAIL_MIN &&
+    groups.length > 1;
+  const shown = byName ? groups.flatMap((g) => g.items) : items;
+  const available = useMemo(
+    () => new Set(groups.map((g) => g.letter)),
+    [groups],
+  );
+  const pills = tab.pills;
 
-  // A letter tapped in newest-first order switches to A-Z; the jump waits until the headings are on screen.
-  useEffect(() => {
-    if (!byName || !pendingLetter) return;
-    scrollToLetter(pendingLetter);
-    setPendingLetter(null);
-  }, [byName, pendingLetter]);
   const list = useRef<HTMLDivElement>(null);
   // The letter bar starts beside the first member, then stays just under the top bar once the list scrolls up.
-  const railTop = () => Math.max(list.current?.getBoundingClientRect().top ?? 0, topBarBottom()) + JUMP_GAP_PX;
-  const jump = (letter: string) => {
-    if (byName) return scrollToLetter(letter);
-    setPendingLetter(letter);
-    setByName(true);
-  };
+  const railTop = () =>
+    Math.max(list.current?.getBoundingClientRect().top ?? 0, topBarBottom()) +
+    JUMP_GAP_PX;
 
   return (
     <div className="page">
-      <div className="page-head">
-        <div>
-          <h1>Members</h1>
-          <p>{data ? `${data.counts.all} people` : " "}</p>
-        </div>
-      </div>
+      <h1 className="sr-only">Members</h1>
       {gym.plan.members >= gym.plan.memberLimit && (
-        <Notice tone="warning">Your plan allows {gym.plan.memberLimit} members and all of them are used. To add more, please upgrade your GymDesk plan.</Notice>
+        <Notice tone="warning">
+          Your plan allows {gym.plan.memberLimit} members and all of them are
+          used. To add more, please upgrade your GymDesk plan.
+        </Notice>
       )}
 
       <div className="card">
         <div className="card__bar card__bar--tools">
-          <div className="members-search">
+          <TabSwitch
+            value={tab.id}
+            onChange={(id) =>
+              setFilter(MEMBER_TABS.find((t) => t.id === id)!.filter)
+            }
+            label="Member groups"
+            options={MEMBER_TABS.map((t) => ({
+              value: t.id,
+              label: t.label,
+              count: data?.counts[t.filter],
+            }))}
+          />
+          <div className="find-row">
             <div className="input-affix">
-              <PiMagnifyingGlassBold className="input-affix__prefix" aria-hidden />
-              <input className="input" type="search" placeholder="Search name or mobile" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="Search members" />
+              <PiMagnifyingGlassBold
+                className="input-affix__prefix"
+                aria-hidden
+              />
+              <input
+                className="input"
+                type="search"
+                placeholder="Search"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                aria-label="Search members"
+              />
             </div>
-            <button type="button" className="chip members-search__sort" aria-pressed={byName} onClick={() => setByName(!byName)} title={byName ? "Show newest first" : "Sort by name"}>
-              <PiSortAscendingBold aria-hidden />
-              A-Z
-            </button>
+            <GenderFilter value={gender} onChange={setGender} />
           </div>
-          <FilterPills value={filter} onChange={setFilter} label="Show members" options={VISIBLE_FILTERS.map((f) => ({ value: f, label: FILTER_LABEL[f], count: data?.counts[f] }))} />
+          {pills.length > 1 && !debounced && (
+            <FilterPills
+              value={filter}
+              onChange={setFilter}
+              label={`Show ${tab.label.toLowerCase()} members`}
+              options={pills.map((p) => ({
+                value: p.filter,
+                label: p.label,
+                count: data?.counts[p.filter],
+              }))}
+            />
+          )}
         </div>
         {error && !data ? (
           <ErrorState message={error.message} onRetry={reload} />
         ) : loading && !data ? (
           <ListSkeleton rows={6} />
-        ) : data && data.items.length === 0 ? (
+        ) : items.length === 0 ? (
           <EmptyState
             icon={<PiUsersThreeDuotone />}
-            title={debounced ? "No match" : filter === "all" ? "No members yet" : `No ${FILTER_LABEL[filter].toLowerCase()} members`}
-            text={debounced ? "Try another name or number." : filter === "all" ? "Add your first member, or put the QR code on the wall so people can sign up." : undefined}
+            title={
+              debounced
+                ? "No match"
+                : filter === "current"
+                  ? "No members yet"
+                  : `No ${FILTER_LABEL[filter].toLowerCase()} members`
+            }
+            text={
+              debounced
+                ? "Try another name or number."
+                : filter === "current"
+                  ? "Add your first member, or put the QR code on the wall so people can sign up."
+                  : "Nobody is here right now."
+            }
             action={
-              filter === "all" && !debounced ? (
-                <Button variant="primary" icon={<PiPlusBold />} onClick={() => navigate(`${base}/members?add=1`)}>
+              debounced ? (
+                <Button onClick={() => setQuery("")}>Clear search</Button>
+              ) : filter === "current" ? (
+                <Button
+                  variant="primary"
+                  icon={<PiPlusBold />}
+                  onClick={() => navigate(`${base}/members?add=1`)}
+                >
                   Add member
                 </Button>
-              ) : undefined
+              ) : (
+                <Button onClick={() => setFilter(MEMBER_TABS[0].filter)}>
+                  Show active members
+                </Button>
+              )
             }
           />
         ) : (
           <div ref={list}>
-            <div className="list only-phone" data-rail={showRail || undefined}>
-              {byName
+            <div className="mlist only-phone" data-rail={lettered || undefined}>
+              {lettered
                 ? groups.map((g) => (
                     <section key={g.letter} aria-label={g.letter}>
                       <h2 className="letter-head" data-letter-group={g.letter}>
                         {g.letter}
                       </h2>
                       {g.items.map((m) => (
-                        <MemberRow key={m.id} member={m} href={`${base}/members/${m.id}`} />
+                        <MemberListRow
+                          key={m.id}
+                          member={m}
+                          href={`${base}/members/${m.id}`}
+                        />
                       ))}
                     </section>
                   ))
-                : data?.items.map((m) => <MemberRow key={m.id} member={m} href={`${base}/members/${m.id}`} />)}
+                : shown.map((m) => (
+                    <MemberListRow
+                      key={m.id}
+                      member={m}
+                      href={`${base}/members/${m.id}`}
+                    />
+                  ))}
             </div>
-            <div className="only-desktop" data-rail={showRail || undefined}>
-              <MembersTable items={data?.items ?? []} groups={byName ? groups : undefined} base={base} />
+            <div className="only-desktop" data-rail={lettered || undefined}>
+              <MembersTable
+                items={shown}
+                groups={lettered ? groups : undefined}
+                base={base}
+              />
             </div>
-            {showRail && <LetterRail available={available} onJump={jump} label="Jump to a letter" topAt={railTop} />}
+            {lettered && (
+              <LetterRail
+                available={available}
+                onJump={scrollToLetter}
+                label="Jump to a letter"
+                topAt={railTop}
+              />
+            )}
           </div>
         )}
       </div>
 
-      <button type="button" className="fab" onClick={() => navigate(`${base}/members?add=1`)}>
+      <button
+        type="button"
+        className="fab fab--phone"
+        aria-label="Add member"
+        onClick={() => navigate(`${base}/members?add=1`)}
+      >
         <PiPlusBold aria-hidden />
-        <span>Add member</span>
+        <span>Add</span>
       </button>
 
       <MemberFormSheet
@@ -162,7 +260,7 @@ export function MembersPage() {
         gymId={gymId}
         today={localToday()}
         batches={gym.batches}
-        onClose={() => navigate(listUrl(filter, byName), { replace: true })}
+        onClose={() => navigate(listUrl(filter), { replace: true })}
         onSaved={(id) => {
           reloadGym();
           navigate(`${base}/members/${id}?activate=1`);

@@ -60,6 +60,10 @@
 
   --success: #0f7a52;
   --success-soft: #e3f6ee;
+  /* WhatsApp green to fill a button behind white text, and the violet used for "mark as done". */
+  --whatsapp-fill: #128a4b;
+  --violet: #5b3fc4;
+  --violet-soft: #ece8fb;
   --warning: #a65400;
   --warning-soft: #fff1dc;
   --danger: #c0271d;
@@ -153,6 +157,9 @@
 
   --success: #4cd9a0;
   --success-soft: #10291f;
+  --whatsapp-fill: #17a05a;
+  --violet: #b9a8ff;
+  --violet-soft: #241d42;
   --warning: #f5a742;
   --warning-soft: #302410;
   --danger: #ff7a70;

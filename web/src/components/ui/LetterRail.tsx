@@ -1,8 +1,8 @@
-/* A thin A to Z bar on the right edge, like a phone's contacts: tap a letter, or slide a finger along the bar, to jump the list.
- * Letters with no names are dimmed; landing on one jumps to the nearest letter that has names. While the finger is down a
+/* A thin letter bar on the right edge, like a phone's contacts: tap a letter, or slide a finger along the bar, to jump the list.
+ * Only letters that have names are shown, so the bar stays short and every letter leads somewhere. While the finger is down a
  * big bubble shows the letter, so it can be read under the thumb. */
 import { useEffect, useRef, useState, type PointerEvent } from "react";
-import { INDEX_LETTERS, nearestLetter } from "../../lib/letterGroups.ts";
+import { INDEX_LETTERS } from "../../lib/letterGroups.ts";
 
 /** `topAt` gives where the bar should start on screen (in px from the top); it is asked again on every scroll and resize, so the
  * bar can start beside the list and then stay just under a sticky top bar. */
@@ -37,9 +37,8 @@ export function LetterRail({ available, onJump, label, topAt }: { available: Rea
   const last = useRef<string | null>(null);
   const [touching, setTouching] = useState<{ letter: string; y: number } | null>(null);
 
-  const jump = (wanted: string, y: number | null) => {
-    const letter = nearestLetter(wanted, available);
-    if (!letter) return;
+  const letters = INDEX_LETTERS.filter((l) => available.has(l));
+  const jump = (letter: string, y: number | null) => {
     if (y != null) setTouching({ letter, y });
     if (letter === last.current) return;
     last.current = letter;
@@ -50,7 +49,7 @@ export function LetterRail({ available, onJump, label, topAt }: { available: Rea
     const box = rail.current?.getBoundingClientRect();
     if (!box || box.height === 0) return null;
     const y = Math.min(Math.max(clientY - box.top, 0), box.height - 1);
-    return { letter: INDEX_LETTERS[Math.floor((y / box.height) * INDEX_LETTERS.length)], y };
+    return { letter: letters[Math.floor((y / box.height) * letters.length)], y };
   };
 
   const onPointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -73,12 +72,11 @@ export function LetterRail({ available, onJump, label, topAt }: { available: Rea
   return (
     <nav ref={nav} className="letter-rail" aria-label={label}>
       <div ref={rail} className="letter-rail__track" onPointerDown={onPointerDown} onPointerMove={onPointerMove} onPointerUp={release} onPointerCancel={release}>
-        {INDEX_LETTERS.map((l) => (
+        {letters.map((l) => (
           <button
             key={l}
             type="button"
             className="letter-rail__letter"
-            data-empty={available.has(l) ? undefined : true}
             data-active={touching?.letter === l || undefined}
             aria-label={`Jump to ${l === "#" ? "other names" : l}`}
             onClick={() => {
@@ -86,7 +84,6 @@ export function LetterRail({ available, onJump, label, topAt }: { available: Rea
               last.current = null;
               jump(l, null);
             }}
-            tabIndex={available.has(l) ? 0 : -1}
           >
             {l}
           </button>

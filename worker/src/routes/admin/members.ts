@@ -2,7 +2,7 @@
 import { Hono } from "hono";
 import type { ClaimLink, MemberDetail, MemberFilter, MemberListItem } from "../../../../shared/api.ts";
 import { MEMBER_FILTERS } from "../../../../shared/api.ts";
-import { CLAIM_LINK_DAYS, batchChoices, parseBatches, type Batch } from "../../../../shared/constants.ts";
+import { CLAIM_LINK_DAYS, GENDERS, batchChoices, parseBatches, type Batch } from "../../../../shared/constants.ts";
 import { todayIn } from "../../../../shared/dates.ts";
 import { matchesFilter, matchesSearch } from "../../../../shared/filters.ts";
 import { nextStartDate } from "../../../../shared/membership.ts";
@@ -13,7 +13,7 @@ import { randomToken, sha256Hex } from "../../lib/crypto.ts";
 import { ApiError, badInput, conflict, notFound } from "../../lib/http.ts";
 import { newId, nowIso } from "../../lib/ids.ts";
 import { readMemberDetails } from "../../lib/memberInput.ts";
-import { asBody, optionalEmail, optionalText, text, type Body } from "../../lib/validate.ts";
+import { asBody, optionalEmail, optionalText, type Body } from "../../lib/validate.ts";
 import { freezesOfMember, getMember, loadRoster, paymentsOfMember, standing, subscriptionsOfMember, toListItem, toStateSummary, visitsOfMember } from "../../db/queries.ts";
 import { toMemberProfile, type MemberRow } from "../../db/rows.ts";
 import { assertRoomForMember, requireFeature } from "../../lib/tier.ts";
@@ -64,7 +64,9 @@ memberRoutes.get("/members", async (c) => {
   const filterParam = c.req.query("filter") ?? "all";
   const filter: MemberFilter = (MEMBER_FILTERS as readonly string[]).includes(filterParam) ? (filterParam as MemberFilter) : "all";
   const query = c.req.query("q") ?? "";
-  const items = (await loadRoster(c.env.DB, gym, today)).map((e) => toListItem(e, today));
+  const genderParam = c.req.query("gender");
+  const gender = (GENDERS as readonly string[]).includes(genderParam ?? "") ? genderParam : null;
+  const items = (await loadRoster(c.env.DB, gym, today)).map((e) => toListItem(e, today)).filter((i) => !gender || i.gender === gender);
   const counts = Object.fromEntries(MEMBER_FILTERS.map((f) => [f, items.filter((i) => matchesFilter(i, f)).length])) as Record<MemberFilter, number>;
   const list = items.filter((i) => matchesFilter(i, filter) && matchesSearch(i, query));
   // Expiring: the plan that ends first comes first.
@@ -180,7 +182,7 @@ memberRoutes.post("/members/:memberId/reject", async (c) => {
   const user = currentUser(c);
   const member = await memberOr404(c.env.DB, gym.id, c.req.param("memberId"));
   if (member.status !== "PENDING" && member.status !== "LEAD") throw conflict("Only a pending request can be rejected.");
-  const reason = text(asBody(await c.req.json()), "reason", { max: 200 });
+  const reason = optionalText(asBody(await c.req.json()), "reason", { max: 200 });
   await c.env.DB.batch([
     c.env.DB.prepare("UPDATE members SET status = 'REJECTED', rejected_reason = ?1 WHERE id = ?2").bind(reason, member.id),
     auditStatement(c.env.DB, { gymId: gym.id, actorId: user.id, action: "MEMBER_REJECT", entity: "member", entityId: member.id, before: { status: member.status }, after: { status: "REJECTED" }, reason }),
@@ -192,7 +194,7 @@ memberRoutes.post("/members/:memberId/archive", async (c) => {
   const { gym } = currentStaff(c);
   const user = currentUser(c);
   const member = await memberOr404(c.env.DB, gym.id, c.req.param("memberId"));
-  const reason = text(asBody(await c.req.json()), "reason", { max: 200 });
+  const reason = optionalText(asBody(await c.req.json()), "reason", { max: 200 });
   await c.env.DB.batch([
     c.env.DB.prepare("UPDATE members SET archived_at = ?1, archived_reason = ?2 WHERE id = ?3").bind(nowIso(), reason, member.id),
     auditStatement(c.env.DB, { gymId: gym.id, actorId: user.id, action: "MEMBER_ARCHIVE", entity: "member", entityId: member.id, reason }),
@@ -218,7 +220,7 @@ memberRoutes.post("/members/:memberId/anonymise", ownerOnly, async (c) => {
   const { gym } = currentStaff(c);
   const user = currentUser(c);
   const member = await memberOr404(c.env.DB, gym.id, c.req.param("memberId"));
-  const reason = text(asBody(await c.req.json()), "reason", { max: 200 });
+  const reason = optionalText(asBody(await c.req.json()), "reason", { max: 200 });
   await c.env.DB.batch([
     c.env.DB.prepare(
       `UPDATE members SET name = 'Deleted member', phone = 'deleted-' || id, dob = NULL, gender = NULL, emergency_name = NULL, emergency_phone = NULL,
@@ -235,7 +237,7 @@ memberRoutes.post("/members/:memberId/unlink", ownerOnly, async (c) => {
   const { gym } = currentStaff(c);
   const user = currentUser(c);
   const member = await memberOr404(c.env.DB, gym.id, c.req.param("memberId"));
-  const reason = text(asBody(await c.req.json()), "reason", { max: 200 });
+  const reason = optionalText(asBody(await c.req.json()), "reason", { max: 200 });
   if (!member.user_id && !member.invite_email) throw conflict("This member has no app link.");
   await c.env.DB.batch([
     c.env.DB.prepare("UPDATE members SET user_id = NULL, invite_email = NULL WHERE id = ?1").bind(member.id),

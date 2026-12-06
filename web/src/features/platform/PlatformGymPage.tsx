@@ -24,6 +24,8 @@ import { BackLink } from "../../components/ui/BackLink.tsx";
 
 type Open = "billing" | "owner" | "details" | "pause" | "resume" | "archive" | "restore" | null;
 
+const STATUS_KIND = { pause: "gymPause", resume: "gymRestore", archive: "gymArchive", restore: "gymRestore" } as const;
+
 const STATUS_ACTION = {
   pause: { title: "Pause this gym?", text: "Owner and staff are locked out, sign-ups, check-ins and reminders stop. Members can still see their own page.", label: "Pause gym", done: "Gym paused", danger: true },
   resume: { title: "Resume this gym?", text: "Owner and staff get back in straight away.", label: "Resume gym", done: "Gym resumed", danger: false },
@@ -35,6 +37,7 @@ export function PlatformGymPage({ gymId }: { gymId: string }) {
   const { session } = useSession();
   const toast = useToast();
   const { data, error, loading, reload } = useApi<PlatformGymDetail>(`/platform/gyms/${gymId}`);
+  const canEdit = !!session?.isPlatformAdmin;
   const [open, setOpen] = useState<Open>(null);
   const [menu, setMenu] = useState(false);
   const choose = (next: Open) => {
@@ -93,8 +96,8 @@ export function PlatformGymPage({ gymId }: { gymId: string }) {
         {gym.ownerEmail === session?.user?.email && <Notice tone="warning">The owner is your platform email. Change it to the gym owner's own Gmail.</Notice>}
         <ActionTiles>
           <ActionTile href={`/admin/${gym.id}`} tone="primary" icon={<PiEyeBold />} label="Owner's view" />
-          <ActionTile icon={<PiWalletBold />} label="Payment" onClick={() => setOpen("billing")} />
-          <ActionTile icon={<PiDotsThreeBold />} label="More" onClick={() => setMenu(true)} />
+          {canEdit && <ActionTile icon={<PiWalletBold />} label="Payment" onClick={() => setOpen("billing")} />}
+          {canEdit && <ActionTile icon={<PiDotsThreeBold />} label="More" onClick={() => setMenu(true)} />}
         </ActionTiles>
       </div>
 
@@ -226,7 +229,7 @@ export function PlatformGymPage({ gymId }: { gymId: string }) {
           description={STATUS_ACTION[statusAction].text}
           confirmLabel={STATUS_ACTION[statusAction].label}
           danger={STATUS_ACTION[statusAction].danger}
-          placeholder="Payment pending, gym closed…"
+          kind={STATUS_KIND[statusAction]}
           onClose={() => setOpen(null)}
           onConfirm={async (reason) => {
             await api.post(`/platform/gyms/${gym.id}/${statusAction}`, { reason });

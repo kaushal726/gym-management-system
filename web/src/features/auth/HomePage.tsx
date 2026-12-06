@@ -38,7 +38,7 @@ export function HomePage() {
   }
 
   // The platform admin's home is the console; gyms are reached from there, never mixed in.
-  if (session.isPlatformAdmin) return <Redirect to="/platform" />;
+  if (session.isPlatformAdmin || session.isPlatformViewer) return <Redirect to="/platform" />;
 
   const destinations: Destination[] = [
     ...session.staffOf.map((s) => ({ href: `/admin/${s.gymId}`, title: s.gymName, sub: `${ROLE_LABEL[s.role]} · open the desk`, icon: <PiBriefcaseBold /> })),

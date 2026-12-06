@@ -233,6 +233,105 @@ select.input {
   }
 }
 
+/* Reason box with common reasons to tap underneath. */
+.reason-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+/* Search box with the gender toggle beside it. */
+.find-row {
+  display: flex;
+  gap: var(--space-2);
+  align-items: center;
+}
+.find-row .input-affix {
+  flex: 1;
+  min-width: 0;
+}
+.gender-filter {
+  display: flex;
+  flex-shrink: 0;
+  padding: 3px;
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2);
+}
+.gender-filter__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  height: 40px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: none;
+  color: var(--text-3);
+  font-size: var(--text-xs);
+  font-weight: 700;
+}
+.gender-filter__btn {
+  gap: 3px;
+}
+.gender-filter__icon {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+}
+.gender-filter__icon--male {
+  color: #3b9cf0;
+}
+.gender-filter__icon--female {
+  color: #ec5b9c;
+}
+.gender-filter__btn[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--on-ink);
+}
+
+/* Tab switch (TabSwitch): equal tabs on one soft track, the open one raised. */
+.tab-switch {
+  display: grid;
+  grid-auto-columns: minmax(0, 1fr);
+  grid-auto-flow: column;
+  gap: 2px;
+  padding: 4px;
+  border-radius: var(--radius-lg);
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+}
+.tab-switch__tab {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 40px;
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  color: var(--text-3);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.tab-switch__tab[aria-selected="true"] {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+}
+.tab-switch__count {
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.tab-switch__tab[aria-selected="true"] .tab-switch__count {
+  color: var(--accent-strong);
+}
+
 /* Tabs: a real tab bar with an underline and a count pill. */
 .tabs {
   display: flex;
@@ -537,10 +636,130 @@ select.input {
 .action-tile--primary:hover:not(:disabled) {
   background: var(--ink-hover);
 }
+/* One set of colours for the actions that always mean the same thing, so a button looks alike wherever it appears:
+ * WhatsApp is green, Call is blue, money (take a payment) is amber, Done is violet, and the main step is the accent. */
+.tone-accent {
+  --tone-bg: var(--accent-soft);
+  --tone-fg: var(--accent-soft-text);
+}
+.tone-whatsapp {
+  --tone-bg: var(--success-soft);
+  --tone-fg: var(--success);
+}
+.tone-call {
+  --tone-bg: var(--accent-soft);
+  --tone-fg: var(--accent-soft-text);
+}
+.tone-money {
+  --tone-bg: var(--warning-soft);
+  --tone-fg: var(--warning);
+}
+.tone-done {
+  --tone-bg: var(--violet-soft);
+  --tone-fg: var(--violet);
+}
+
+.action-tile--accent,
+.action-tile--whatsapp,
+.action-tile--call,
+.action-tile--money {
+  border-color: transparent;
+  background: var(--tone-bg);
+  color: var(--tone-fg);
+}
+.action-tile--accent:hover:not(:disabled),
+.action-tile--whatsapp:hover:not(:disabled),
+.action-tile--call:hover:not(:disabled),
+.action-tile--money:hover:not(:disabled) {
+  background: var(--tone-bg);
+  filter: brightness(0.95);
+}
 .action-tile--danger {
   border-color: transparent;
   background: var(--danger-soft);
   color: var(--danger);
+}
+
+/* ---------- Follow-ups ---------- */
+.fu {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+}
+.fu:last-child {
+  border-bottom: 0;
+}
+.fu__who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.fu__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+}
+.fu__name {
+  overflow: hidden;
+  color: inherit;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.fu__sub,
+.fu__date,
+.fu__note {
+  color: var(--text-3);
+  font-size: var(--text-sm);
+}
+.fu__date {
+  flex-shrink: 0;
+}
+.fu__note {
+  margin: 0;
+}
+.fu__tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-left: 52px;
+}
+.fu__actions {
+  display: grid;
+  grid-template-columns: 1.4fr 1fr 1fr;
+  gap: var(--space-2);
+  margin-top: 2px;
+}
+.fu__act {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--tone-bg);
+  color: var(--tone-fg);
+  font-size: var(--text-sm);
+  font-weight: 650;
+  text-decoration: none;
+}
+.fu__act:hover:not(:disabled) {
+  filter: brightness(0.95);
+  text-decoration: none;
+}
+.fu__act:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.fu__act:disabled {
+  opacity: 0.6;
+}
+.fu__act svg {
+  width: 18px;
+  height: 18px;
 }
 
 /* ---------- Lists ---------- */
@@ -1060,7 +1279,7 @@ a.stat:hover {
 .toasts {
   position: fixed;
   left: 50%;
-  bottom: calc(var(--bottom-nav-height) + var(--space-4) + env(safe-area-inset-bottom));
+  top: calc(var(--space-4) + env(safe-area-inset-top));
   z-index: 60;
   display: flex;
   flex-direction: column;
@@ -1069,33 +1288,46 @@ a.stat:hover {
   transform: translateX(-50%);
   pointer-events: none;
 }
-@media (min-width: 1024px) {
-  .toasts {
-    bottom: var(--space-6);
-  }
-}
 .toast {
   display: flex;
   align-items: center;
   gap: var(--space-3);
-  padding: var(--space-3) var(--space-4);
-  border-radius: var(--radius-pill);
-  background: var(--ink);
-  color: var(--on-ink);
+  padding: var(--space-3);
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
   font-size: var(--text-sm);
   font-weight: 600;
+  line-height: 1.4;
   box-shadow: var(--shadow-pop);
-  animation: pop-in var(--dur) var(--ease-out) both;
+  animation: toast-in var(--dur) var(--ease-out) both;
   pointer-events: auto;
 }
-.toast svg {
-  flex-shrink: 0;
+.toast__icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  background: var(--success-soft);
+  color: var(--success);
+}
+.toast__icon svg {
   width: 18px;
   height: 18px;
 }
-.toast--error {
-  background: var(--danger-fill);
-  color: #fff;
+.toast--error .toast__icon {
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
 }
 
 /* ---------- Notice banner ---------- */
@@ -1701,80 +1933,64 @@ a.stat:hover {
   text-transform: uppercase;
 }
 
-/* Quick actions: round tiles like a phone app home */
+/* Quick actions: a 2x2 grid of cards, each with an icon, a label and one line of context */
 .quick-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
-  padding: var(--space-4) var(--space-2);
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-card);
 }
 .quick {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
-  padding: var(--space-2) 0;
+  gap: var(--space-3);
+  min-height: 64px;
+  padding: var(--space-3);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
   color: var(--text);
   text-decoration: none;
-  text-align: center;
-}
-.quick:hover {
-  text-decoration: none;
-}
-.quick__icon {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 60px;
-  height: 60px;
-  border-radius: 20px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
-  color: var(--ink);
   transition:
     transform var(--dur) var(--ease-out),
     background-color var(--dur-fast) ease;
 }
-.quick:first-child .quick__icon {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: var(--on-accent);
-  box-shadow: 0 8px 20px var(--accent-glow);
+.quick:hover {
+  text-decoration: none;
+  background: var(--surface-2);
 }
-.quick:active .quick__icon {
-  transform: scale(0.94);
+.quick:active {
+  transform: scale(0.98);
 }
-@media (hover: hover) {
-  .quick:hover .quick__icon {
-    transform: translateY(-2px);
-  }
+.quick__icon {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--tone-bg);
+  color: var(--tone-fg);
 }
 .quick__icon svg {
-  width: 28px;
-  height: 28px;
+  width: 24px;
+  height: 24px;
 }
-.quick__badge {
-  position: absolute;
-  top: -6px;
-  right: -6px;
-  min-width: 22px;
-  height: 22px;
-  padding: 0 6px;
-  border-radius: var(--radius-pill);
-  background: var(--ink);
-  color: #fff;
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 22px;
+.quick__text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
 }
 .quick__label {
   font-size: var(--text-sm);
   font-weight: 650;
+}
+.quick__hint {
+  font-size: var(--text-xs);
+  color: var(--text-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* Small secondary numbers under the attention list */
@@ -1880,9 +2096,6 @@ a.stat:hover {
     min-width: 420px;
     border-top: 0;
     padding-top: 0;
-  }
-  .quick-row {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
 
@@ -2213,33 +2426,89 @@ a.stat:hover {
   border-color: #ff7266;
 }
 
-/* ---------- Members: search with the A-Z switch, letter headings and the letter bar ---------- */
-.members-search {
+/* ---------- Members list: two-line rows, letter headings and the letter bar ---------- */
+.mlist {
   display: flex;
-  gap: var(--space-2);
+  flex-direction: column;
 }
-.members-search .input-affix {
+.mrow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: 68px;
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  color: inherit;
+  text-decoration: none;
+  transition: background-color var(--dur-fast) ease;
+}
+.mrow:hover {
+  background: var(--surface-2);
+  text-decoration: none;
+}
+.mrow:active {
+  background: var(--surface-2);
+}
+.mlist > .mrow:last-child,
+.mlist > section:last-child > .mrow:last-child {
+  border-bottom: 0;
+}
+.mrow__body {
+  display: flex;
   flex: 1;
+  flex-direction: column;
+  gap: 2px;
   min-width: 0;
 }
-.members-search__sort {
-  min-height: 44px;
+.mrow__name {
+  overflow: hidden;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
-.members-search__sort svg {
-  width: 16px;
-  height: 16px;
-}
-
-/* A letter heading in the A-Z list, phone and table. */
-.letter-head {
-  margin: 0;
-  padding: var(--space-2) var(--space-4);
-  border-bottom: 1px solid var(--border);
-  background: var(--surface-2);
+.mrow__fact {
+  overflow: hidden;
   color: var(--text-2);
   font-size: var(--text-sm);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mrow__fact[data-tone="muted"] {
+  color: var(--text-3);
+}
+.mrow__fact[data-tone="warning"] {
+  color: var(--warning);
+  font-weight: 600;
+}
+.mrow__fact[data-tone="danger"] {
+  color: var(--danger);
+  font-weight: 600;
+}
+.mrow__due {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  line-height: 1.2;
+}
+.mrow__due strong {
+  color: var(--warning);
+  font-size: var(--text-sm);
+  font-variant-numeric: tabular-nums;
+}
+.mrow__due span {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+
+/* A letter heading in the A-Z list: a small quiet label, so it guides the eye without taking a row's worth of room. */
+.letter-head {
+  margin: 0;
+  padding: var(--space-3) var(--space-4) 2px;
+  color: var(--accent-ink);
+  font-size: var(--text-xs);
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
 }
 .table--rows tbody tr.table__letter {
   cursor: default;
@@ -2248,16 +2517,46 @@ a.stat:hover {
   background: transparent;
 }
 .table__letter th {
-  padding-block: var(--space-2);
-  background: var(--surface-2);
-  color: var(--text-2);
-  font-size: var(--text-sm);
+  padding: var(--space-4) var(--space-4) var(--space-1);
+  border-bottom: 0;
+  color: var(--accent-ink);
+  font-size: var(--text-xs);
   font-weight: 800;
+  letter-spacing: 0.08em;
+}
+.mtable__who {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.mtable__name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.mtable__name strong {
+  font-weight: 650;
+}
+.mtable__name span {
+  color: var(--text-3);
+  font-size: var(--text-xs);
+}
+.mtable__due {
+  color: var(--warning);
+}
+.mtable .nowrap {
+  white-space: nowrap;
+}
+/* On a wide screen the sidebar already has an Add member button, so the floating one would be a second copy. */
+@media (min-width: 1024px) {
+  .fab--phone {
+    display: none;
+  }
 }
 
 /* Room on the right of each row so the letter bar never covers a badge. */
-.list[data-rail] .list-row {
-  padding-right: 40px;
+.mlist[data-rail] .mrow {
+  padding-right: 44px;
 }
 .only-desktop[data-rail] {
   padding-right: 36px;
@@ -2271,13 +2570,16 @@ a.stat:hover {
   bottom: calc(var(--bottom-nav-height) + env(safe-area-inset-bottom) + var(--space-4) + 52px + var(--space-3));
   z-index: 15;
   display: flex;
+  align-items: flex-start;
   width: 34px;
+  pointer-events: none;
 }
 .letter-rail__track {
   display: flex;
   flex: 1;
   flex-direction: column;
-  justify-content: space-between;
+  max-height: 100%;
+  pointer-events: auto;
   padding: var(--space-1) 0;
   border-radius: var(--radius-pill);
   background: color-mix(in srgb, var(--surface) 82%, transparent);
@@ -2288,24 +2590,19 @@ a.stat:hover {
 }
 .letter-rail__letter {
   display: flex;
-  flex: 1;
+  flex: 0 1 28px;
   align-items: center;
   justify-content: center;
-  min-height: 0;
-  max-height: 22px;
+  min-height: 14px;
   padding: 0;
   border: 0;
   background: transparent;
   color: var(--accent-ink);
   font: inherit;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 800;
   line-height: 1;
   pointer-events: none;
-}
-.letter-rail__letter[data-empty] {
-  color: var(--text-3);
-  opacity: 0.45;
 }
 .letter-rail__letter[data-active] {
   color: var(--ink);
@@ -2350,4 +2647,9 @@ a.stat:hover {
     right: var(--space-2);
     bottom: calc(var(--space-8) + 52px + var(--space-3));
   }
+}
+
+/* A gym opened by the platform admin or the view-only team: nothing to add, so the add button is gone (the server refuses writes anyway) */
+.shell--viewing .fab {
+  display: none;
 }

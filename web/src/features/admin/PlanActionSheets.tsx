@@ -8,8 +8,9 @@ import { ApiRequestError, api, errorField, errorMessage } from "../../lib/api.ts
 import { formatDate } from "../../lib/format.ts";
 import { MODE_LABEL } from "../../lib/states.ts";
 import { Button } from "../../components/ui/Button.tsx";
-import { MoneyField, Segmented, Switch, TextAreaField, TextField } from "../../components/ui/Field.tsx";
+import { MoneyField, Segmented, Switch, TextField } from "../../components/ui/Field.tsx";
 import { Notice } from "../../components/ui/Feedback.tsx";
+import { ReasonField } from "../../components/ui/ReasonField.tsx";
 import { Sheet } from "../../components/ui/Sheet.tsx";
 
 const MODES = (Object.keys(MODE_LABEL) as PaymentMode[]).map((m) => ({ value: m, label: MODE_LABEL[m] }));
@@ -118,7 +119,7 @@ export function FreezeSheet({ open, gymId, sub, today, isOwner, onClose, onDone 
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" loading={busy} disabled={!valid || !reason.trim()} onClick={() => void submit()}>
+          <Button variant="primary" loading={busy} disabled={!valid} onClick={() => void submit()}>
             Freeze
           </Button>
         </>
@@ -135,7 +136,7 @@ export function FreezeSheet({ open, gymId, sub, today, isOwner, onClose, onDone 
           </Notice>
         )}
         {isOwner && valid && n > left && <Notice tone="warning">This is more than the plan allows. As the owner you can still go ahead.</Notice>}
-        <TextAreaField label="Reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Injury, travel, exams…" maxLength={200} />
+        <ReasonField kind="freeze" value={reason} onChange={setReason} />
         {error && !["fromDate", "days"].includes(error.field ?? "") && <Notice tone="danger">{error.message}</Notice>}
       </div>
     </Sheet>
@@ -174,7 +175,7 @@ export function CancelSheet({ open, gymId, sub, today, onClose, onDone }: BasePr
       footer={
         <>
           <Button onClick={onClose}>Back</Button>
-          <Button variant="danger" loading={busy} disabled={!reason.trim()} onClick={() => void submit()}>
+          <Button variant="danger" loading={busy} onClick={() => void submit()}>
             Cancel plan
           </Button>
         </>
@@ -182,7 +183,7 @@ export function CancelSheet({ open, gymId, sub, today, onClose, onDone }: BasePr
     >
       <div className="form-grid">
         <Notice tone="warning">The plan stays in the records as cancelled. Nothing is deleted.</Notice>
-        <TextAreaField label="Reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Moving city, upgrading to a longer plan…" maxLength={200} />
+        <ReasonField kind="cancel" value={reason} onChange={setReason} />
         {maxRefund > 0 && <Switch checked={refund} onChange={setRefund} label="Give a refund" hint={`Unused value about ${formatRupees(suggestion)}. Most refundable: ${formatRupees(maxRefund)}.`} />}
         {refund && (
           <div className="form-grid form-grid--2">

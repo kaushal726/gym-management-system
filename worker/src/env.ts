@@ -14,6 +14,8 @@ export interface Env {
   VAPID_PRIVATE_JWK?: string;
   /** Secret: comma-separated emails allowed into /platform. */
   PLATFORM_ADMIN_EMAILS?: string;
+  /** Core-team members who may see the whole platform and every gym, but change nothing. */
+  PLATFORM_VIEWER_EMAILS?: string;
   /** "1" lets anyone signed in create their own gym (self-serve SaaS signup). */
   ALLOW_GYM_SIGNUP?: string;
   /** The one public address (Cloudflare Pages). Requests to any other host are redirected there. Empty locally. */

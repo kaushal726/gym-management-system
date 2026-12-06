@@ -2,7 +2,7 @@
 import { Children, type CSSProperties, type ReactNode } from "react";
 import { Link } from "../../lib/router.tsx";
 
-type Tone = "default" | "primary" | "danger";
+type Tone = "default" | "primary" | "danger" | "accent" | "whatsapp" | "call" | "money";
 
 interface Props {
   icon: ReactNode;
@@ -17,7 +17,7 @@ interface Props {
 }
 
 export function ActionTile({ icon, label, tone = "default", href, external, onClick, loading, disabled }: Props) {
-  const className = `action-tile action-tile--${tone}`;
+  const className = `action-tile action-tile--${tone} tone-${tone}`;
   const content = (
     <>
       {loading ? <span className="spinner" aria-hidden /> : icon}

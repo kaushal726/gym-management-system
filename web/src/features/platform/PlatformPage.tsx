@@ -39,6 +39,7 @@ export function PlatformPage() {
   const { session, refresh } = useSession();
   const toast = useToast();
   const { data, error, loading, reload } = useApi<{ items: PlatformGym[] }>("/platform/gyms");
+  const canEdit = !!session?.isPlatformAdmin;
   const [creating, setCreating] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
 
@@ -52,7 +53,7 @@ export function PlatformPage() {
       <div className="page-head">
         <div>
           <h1>Gyms</h1>
-          <p>Every gym on GymDesk.</p>
+          <p>{canEdit ? "Every gym on GymDesk." : "Every gym on GymDesk. View only."}</p>
         </div>
       </div>
 
@@ -92,9 +93,9 @@ export function PlatformPage() {
           <EmptyState
             icon={<PiBuildingsDuotone />}
             title={items.length === 0 ? "No gyms yet" : "Nothing here"}
-            text={items.length === 0 ? "Onboard the first gym with its owner's Gmail." : undefined}
+            text={items.length === 0 && canEdit ? "Onboard the first gym with its owner's Gmail." : undefined}
             action={
-              items.length === 0 ? (
+              items.length === 0 && canEdit ? (
                 <Button variant="primary" icon={<PiPlusBold />} onClick={() => setCreating(true)}>
                   Onboard gym
                 </Button>
@@ -131,10 +132,12 @@ export function PlatformPage() {
         )}
       </div>
 
-      <button type="button" className="fab" onClick={() => setCreating(true)}>
-        <PiPlusBold aria-hidden />
-        <span>Onboard gym</span>
-      </button>
+      {canEdit && (
+        <button type="button" className="fab" onClick={() => setCreating(true)}>
+          <PiPlusBold aria-hidden />
+          <span>Onboard gym</span>
+        </button>
+      )}
 
       <Sheet open={creating} title="Onboard a gym" description="The owner opens it with their own Gmail." onClose={() => setCreating(false)}>
         <GymCreateForm

@@ -45,6 +45,8 @@ export interface SessionInfo {
   staffOf: StaffGym[];
   memberOf: MemberOf[];
   isPlatformAdmin: boolean;
+  /** Core team: sees the platform console and every gym, changes nothing. */
+  isPlatformViewer: boolean;
 }
 
 export interface AppConfig {
@@ -236,9 +238,10 @@ export interface MemberListItem {
   ptActive: boolean;
   lastVisit: IsoDate | null;
   batch: Batch | null;
+  gender: Gender | null;
 }
 
-export const MEMBER_FILTERS = ["all", "pending", "active", "expiring", "grace", "expired", "dues", "frozen", "leads", "archived"] as const;
+export const MEMBER_FILTERS = ["all", "current", "lapsed", "prospects", "pending", "active", "expiring", "grace", "expired", "dues", "frozen", "leads", "archived"] as const;
 export type MemberFilter = (typeof MEMBER_FILTERS)[number];
 
 export interface MemberDetail {

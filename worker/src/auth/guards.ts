@@ -27,12 +27,21 @@ export const requireUser: MiddlewareHandler<AppEnv> = async (c, next) => {
   await next();
 };
 
-export function isPlatformAdmin(env: Env, email: string): boolean {
-  return (env.PLATFORM_ADMIN_EMAILS ?? "")
+function listed(emails: string | undefined, email: string): boolean {
+  return (emails ?? "")
     .split(",")
     .map((e) => e.trim().toLowerCase())
     .filter(Boolean)
     .includes(email.toLowerCase());
+}
+
+export function isPlatformAdmin(env: Env, email: string): boolean {
+  return listed(env.PLATFORM_ADMIN_EMAILS, email);
+}
+
+/** A core-team member who can look at everything on the platform but never change it. An admin is never also a viewer. */
+export function isPlatformViewer(env: Env, email: string): boolean {
+  return !isPlatformAdmin(env, email) && listed(env.PLATFORM_VIEWER_EMAILS, email);
 }
 
 export const requirePlatformAdmin: MiddlewareHandler<AppEnv> = async (c, next) => {
@@ -41,11 +50,19 @@ export const requirePlatformAdmin: MiddlewareHandler<AppEnv> = async (c, next) =
   await next();
 };
 
+/** Reads of the platform console: the admin and the view-only team. Every write stays behind requirePlatformAdmin. */
+export const requirePlatformReader: MiddlewareHandler<AppEnv> = async (c, next) => {
+  const user = currentUser(c);
+  if (!isPlatformAdmin(c.env, user.email) && !isPlatformViewer(c.env, user.email)) throw forbidden();
+  await next();
+};
+
 const READ_METHODS = new Set(["GET", "HEAD"]);
 
-/** The platform admin may open any gym as its owner would see it, for reading only, even while it is paused. */
+/** The platform admin and the view-only team may open any gym as its owner would see it, for reading only, even while it is paused. */
 async function viewerContext(c: Parameters<MiddlewareHandler<AppEnv>>[0], gymId: string): Promise<StaffContext | null> {
-  if (!isPlatformAdmin(c.env, currentUser(c).email)) return null;
+  const email = currentUser(c).email;
+  if (!isPlatformAdmin(c.env, email) && !isPlatformViewer(c.env, email)) return null;
   const gym = await c.env.DB.prepare("SELECT * FROM gyms WHERE id = ?1").bind(gymId).first<GymRow>();
   if (!gym) return null;
   if (!READ_METHODS.has(c.req.method)) throw new ApiError(403, MESSAGES.viewOnly, undefined, "VIEW_ONLY");

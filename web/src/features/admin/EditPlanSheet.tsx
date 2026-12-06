@@ -8,7 +8,8 @@ import { ApiRequestError, api, errorField, errorMessage } from "../../lib/api.ts
 import { formatDate, planLength } from "../../lib/format.ts";
 import { useApi } from "../../lib/useApi.ts";
 import { Button } from "../../components/ui/Button.tsx";
-import { MoneyField, SelectField, TextAreaField, TextField } from "../../components/ui/Field.tsx";
+import { MoneyField, SelectField, TextField } from "../../components/ui/Field.tsx";
+import { ReasonField } from "../../components/ui/ReasonField.tsx";
 import { Notice } from "../../components/ui/Feedback.tsx";
 import { Sheet } from "../../components/ui/Sheet.tsx";
 
@@ -78,7 +79,7 @@ export function EditPlanSheet({ open, gymId, sub, onClose, onDone }: Props) {
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" loading={busy} disabled={!preview || "problem" in preview || !reason.trim()} onClick={() => void save()}>
+          <Button variant="primary" loading={busy} disabled={!preview || "problem" in preview} onClick={() => void save()}>
             Save changes
           </Button>
         </>
@@ -118,7 +119,7 @@ export function EditPlanSheet({ open, gymId, sub, onClose, onDone }: Props) {
               </dd>
             </dl>
           ))}
-        <TextAreaField label="Reason" value={reason} onChange={(e) => setReason(e.target.value)} maxLength={200} rows={2} placeholder="Wrong plan picked, price agreed at the desk…" error={fieldError("reason")} hint="Saved in the audit log." />
+        <ReasonField kind="planEdit" value={reason} onChange={setReason} error={fieldError("reason") ?? undefined} hint="Saved in the audit log." />
         {error && !["planId", "startDate", "finalPricePaise", "reason"].includes(error.field ?? "") && <Notice tone="danger">{error.message}</Notice>}
         <button type="submit" hidden />
       </form>

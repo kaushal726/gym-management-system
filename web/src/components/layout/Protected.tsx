@@ -37,18 +37,18 @@ export function Protected({ guard, children }: { guard: Guard; children: ReactNo
     );
   }
 
-  if (guard === "platform" && !session.isPlatformAdmin) {
+  if (guard === "platform" && !session.isPlatformAdmin && !session.isPlatformViewer) {
     return <StatusScreen art="locked" title="This page is for GymDesk admins" text="Gym owners and staff manage their gym from the gym's own page." />;
   }
 
-  if (guard === "gymSignup" && (!config?.allowGymSignup || session.isPlatformAdmin)) {
+  if (guard === "gymSignup" && (!config?.allowGymSignup || session.isPlatformAdmin || session.isPlatformViewer)) {
     return (
       <StatusScreen
         art="locked"
         title="Gyms are set up by GymDesk"
         text="Please contact GymDesk to get your gym onboarded."
         actions={
-          session.isPlatformAdmin ? (
+          session.isPlatformAdmin || session.isPlatformViewer ? (
             <ButtonLink href="/platform" variant="primary" icon={<PiBuildingsBold />}>
               Open platform console
             </ButtonLink>

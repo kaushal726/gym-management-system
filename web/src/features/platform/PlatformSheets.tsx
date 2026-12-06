@@ -8,7 +8,8 @@ import { TIERS, TIER_SPECS, type Tier } from "../../../../shared/tiers.ts";
 import { ApiRequestError, api, errorField, errorMessage } from "../../lib/api.ts";
 import { formatDate } from "../../lib/format.ts";
 import { Button } from "../../components/ui/Button.tsx";
-import { MoneyField, Segmented, SelectField, TextAreaField, TextField } from "../../components/ui/Field.tsx";
+import { MoneyField, Segmented, SelectField, TextField } from "../../components/ui/Field.tsx";
+import { ReasonField } from "../../components/ui/ReasonField.tsx";
 import { Notice } from "../../components/ui/Feedback.tsx";
 import { Sheet } from "../../components/ui/Sheet.tsx";
 
@@ -148,7 +149,7 @@ export function OwnerSheet({ open, gym, onClose, onDone }: SheetProps) {
       footer={
         <>
           <Button onClick={onClose}>Cancel</Button>
-          <Button variant="primary" loading={busy} disabled={!email || !reason.trim()} onClick={() => void submit()}>
+          <Button variant="primary" loading={busy} disabled={!email} onClick={() => void submit()}>
             Change owner
           </Button>
         </>
@@ -157,7 +158,7 @@ export function OwnerSheet({ open, gym, onClose, onDone }: SheetProps) {
       <div className="form-grid">
         <Notice tone="warning">The current owner loses access straight away. The new owner opens the gym by signing in with this Gmail.</Notice>
         <TextField label="New owner's Gmail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} error={fieldError("email")} autoComplete="off" />
-        <TextAreaField label="Reason" value={reason} onChange={(e) => setReason(e.target.value)} placeholder="Owner changed Gmail, gym sold…" maxLength={200} />
+        <ReasonField kind="ownerChange" value={reason} onChange={setReason} />
         {error && error.field !== "email" && <Notice tone="danger">{error.message}</Notice>}
       </div>
     </Sheet>

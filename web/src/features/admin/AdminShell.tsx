@@ -33,7 +33,7 @@ interface AdminContextValue {
   /** Asks again how many follow-ups are open (after one is marked done). */
   reloadFollowups: () => void;
   base: string;
-  /** The platform admin looking at a gym that isn't theirs: every page shows what the owner sees, and changes are refused. */
+  /** The platform admin or view-only team looking at a gym that isn't theirs: every page shows what the owner sees, and changes are refused. */
   viewing: boolean;
 }
 
@@ -124,7 +124,7 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
   const toast = useToast();
   const [moreOpen, setMoreOpen] = useState(false);
   const ownStaff = session?.staffOf.find((s) => s.gymId === gymId);
-  const viewing = !ownStaff && !!session?.isPlatformAdmin;
+  const viewing = !ownStaff && !!(session?.isPlatformAdmin || session?.isPlatformViewer);
   const viewedGym = useApi<PlatformGymDetail>(viewing ? `/platform/gyms/${gymId}` : null);
   const staff: StaffGym | undefined = ownStaff ?? (viewedGym.data ? { gymId, gymName: viewedGym.data.gym.name, gymSlug: viewedGym.data.gym.slug, role: "OWNER", access: viewedGym.data.gym.access, validTill: viewedGym.data.gym.validTill } : undefined);
   const gym = useApi<GymSettings>(staff ? `/gyms/${gymId}/settings` : null);
@@ -149,7 +149,7 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
         title="You're not on this gym's team"
         text="This Gmail isn't added to this gym. Ask the gym owner to add it under Staff, or sign in with the Gmail they added."
         actions={
-          session?.isPlatformAdmin ? (
+          session?.isPlatformAdmin || session?.isPlatformViewer ? (
             <ButtonLink href="/platform" variant="primary" icon={<PiBuildingsBold />}>
               Open platform console
             </ButtonLink>
@@ -200,7 +200,7 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
 
   return (
     <AdminContext.Provider value={{ gymId, plan: { access: staff.access, validTill: staff.validTill }, role: staff.role, isOwner, gym: gym.data, reloadGym: gym.reload, reloadFollowups: followups.reload, base, viewing }}>
-      <div className="shell">
+      <div className={viewing ? "shell shell--viewing" : "shell"}>
         <aside className="shell__sidebar" aria-label="Main">
           <div className="brand">
             <BrandMark size={36} />
@@ -209,9 +209,11 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
               <div className="brand__sub">{isOwner ? `${roleLine} · ${gym.data.plan.label}` : roleLine}</div>
             </div>
           </div>
-          <ButtonLink href={`${base}/members?add=1`} variant="accent" block icon={<PiPlusBold />}>
-            Add member
-          </ButtonLink>
+          {!viewing && (
+            <ButtonLink href={`${base}/members?add=1`} variant="accent" block icon={<PiPlusBold />}>
+              Add member
+            </ButtonLink>
+          )}
           <nav className="side-nav" style={{ marginTop: 16 }}>
             {viewing && (
               <Link href={`/platform/gyms/${gymId}`} className="side-nav__item">

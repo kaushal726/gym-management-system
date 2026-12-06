@@ -9,7 +9,7 @@ import { MAX_AMOUNT_PAISE } from "../../../shared/money.ts";
 import { SAAS_PAYMENT_MODES } from "../../../shared/saas.ts";
 import { TIERS, type Tier } from "../../../shared/tiers.ts";
 import type { AppEnv, Env } from "../env.ts";
-import { currentUser, isPlatformAdmin, requirePlatformAdmin, requireUser } from "../auth/guards.ts";
+import { currentUser, isPlatformAdmin, requirePlatformAdmin, requirePlatformReader, requireUser, isPlatformViewer } from "../auth/guards.ts";
 import { auditStatement } from "../lib/audit.ts";
 import { ApiError, badInput, conflict, forbidden, notFound } from "../lib/http.ts";
 import { newId, nowIso } from "../lib/ids.ts";
@@ -132,12 +132,12 @@ async function gymOr404(db: D1Database, gymId: string): Promise<GymListRow> {
   return row;
 }
 
-platformRoutes.get("/gyms", requirePlatformAdmin, async (c) => {
+platformRoutes.get("/gyms", requirePlatformReader, async (c) => {
   const { results } = await c.env.DB.prepare(`${GYM_LIST_SQL} ORDER BY g.created_at DESC`).bind(todayIn(DEFAULT_TIME_ZONE)).all<GymListRow>();
   return c.json<{ items: PlatformGym[] }>({ items: results.map(toPlatformGym) });
 });
 
-platformRoutes.get("/gyms/:id", requirePlatformAdmin, async (c) => {
+platformRoutes.get("/gyms/:id", requirePlatformReader, async (c) => {
   const gym = await gymOr404(c.env.DB, c.req.param("id"));
   const [staff, billing] = await c.env.DB.batch([
     c.env.DB.prepare(
@@ -198,7 +198,7 @@ function statusRoute(to: GymRow["status"], allowedFrom: GymRow["status"][], acti
     const user = currentUser(c);
     const gym = await gymOr404(c.env.DB, c.req.param("id")!);
     if (!allowedFrom.includes(gym.status)) throw conflict("This gym can't be changed that way right now.");
-    const reason = text(asBody(await c.req.json()), "reason", { max: 200 });
+    const reason = optionalText(asBody(await c.req.json()), "reason", { max: 200 });
     await c.env.DB.batch([
       c.env.DB.prepare("UPDATE gyms SET status = ?1, status_reason = ?2, status_changed_at = ?3 WHERE id = ?4").bind(to, reason, nowIso(), gym.id),
       auditStatement(c.env.DB, { gymId: gym.id, actorId: user.id, action, entity: "gym", entityId: gym.id, before: { status: gym.status }, after: { status: to }, reason }),
@@ -219,7 +219,7 @@ platformRoutes.post("/gyms/:id/owner", requirePlatformAdmin, async (c) => {
   const body = asBody(await c.req.json());
   const ownerEmail = readOwnerEmail(c.env, body, "email");
   if (ownerEmail === gym.owner_email) throw badInput("email", "This is already the owner's email.");
-  const reason = text(body, "reason", { max: 200 });
+  const reason = optionalText(body, "reason", { max: 200 });
   const existingUser = await c.env.DB.prepare("SELECT id FROM users WHERE email = ?1").bind(ownerEmail).first<{ id: string }>();
   await c.env.DB.batch([
     // Old owner off first, so the one-active-owner index is never broken mid-batch.
@@ -261,7 +261,7 @@ platformRoutes.post("/gyms/:id/billing", requirePlatformAdmin, async (c) => {
 /** Self-serve: a signed-in person creates a gym and becomes its owner (only when ALLOW_GYM_SIGNUP=1). */
 platformRoutes.post("/signup-gym", requireUser, async (c) => {
   const user = currentUser(c);
-  if (c.env.ALLOW_GYM_SIGNUP !== "1" || isPlatformAdmin(c.env, user.email)) throw forbidden();
+  if (c.env.ALLOW_GYM_SIGNUP !== "1" || isPlatformAdmin(c.env, user.email) || isPlatformViewer(c.env, user.email)) throw forbidden();
   const id = await createGym(c.env, asBody(await c.req.json()), user.email, user.id, {
     name: null,
     validTill: null,

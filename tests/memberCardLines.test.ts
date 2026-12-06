@@ -27,6 +27,7 @@ function member(over: Partial<MemberListItem>): MemberListItem {
     ptActive: false,
     lastVisit: null,
     batch: "EVENING",
+    gender: null,
     ...over,
   };
 }

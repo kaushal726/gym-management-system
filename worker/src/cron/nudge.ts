@@ -7,7 +7,8 @@ import { followupNudge } from "../../../shared/followupNudge.ts";
 import { matchesFilter } from "../../../shared/filters.ts";
 import { gymAccess, gymIsOpen } from "../../../shared/saas.ts";
 import type { Env } from "../env.ts";
-import { countOpenFollowups, loadRoster, toListItem } from "../db/queries.ts";
+import { countOpenFollowups } from "../db/followups.ts";
+import { loadRoster, toListItem } from "../db/queries.ts";
 import type { GymRow } from "../db/rows.ts";
 import { newId, nowIso } from "../lib/ids.ts";
 import { followupStaffIds } from "../push/notify.ts";
@@ -31,7 +32,7 @@ async function nudgeGym(env: Env, gym: GymRow, today: IsoDate): Promise<NudgeRes
 
   const roster = await loadRoster(db, gym, today);
   const expiring = roster.map((e) => toListItem(e, today)).filter((i) => matchesFilter(i, "expiring")).length;
-  const waiting = await countOpenFollowups(db, gym.id, today);
+  const waiting = await countOpenFollowups(db, gym, today, roster);
   const nudge = followupNudge({ waiting, expiring });
   const staff = nudge ? await followupStaffIds(db, gym.id) : [];
 

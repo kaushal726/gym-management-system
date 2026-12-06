@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { INDEX_LETTERS, firstLetter, groupByLetter, nearestLetter } from "../web/src/lib/letterGroups.ts";
+import { firstLetter, groupByLetter } from "../web/src/lib/letterGroups.ts";
 
 describe("firstLetter", () => {
   it("uses the first letter, ignoring case, spaces and accents", () => {
@@ -34,19 +34,5 @@ describe("groupByLetter", () => {
     expect(groupByLetter([], (n: string) => n)).toEqual([]);
     groupByLetter(input, (n) => n);
     expect(input).toEqual(["b", "a"]);
-  });
-});
-
-describe("nearestLetter", () => {
-  const available = new Set(["B", "M", "#"]);
-  it("keeps a letter that has names", () => expect(nearestLetter("M", available)).toBe("M"));
-  it("moves to the next letter that has names", () => expect(nearestLetter("C", available)).toBe("M"));
-  it("falls back to the last earlier one when nothing follows", () => expect(nearestLetter("#", new Set(["B"]))).toBe("B"));
-  it("always lands on an available letter for every letter", () => {
-    for (const l of INDEX_LETTERS) expect(available.has(nearestLetter(l, available)!)).toBe(true);
-  });
-  it("is null when there are no names or the letter is unknown", () => {
-    expect(nearestLetter("A", new Set())).toBeNull();
-    expect(nearestLetter("?", available)).toBeNull();
   });
 });
