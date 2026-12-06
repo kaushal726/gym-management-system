@@ -20,9 +20,9 @@ export interface TierSpec {
 }
 
 export const TIER_SPECS: Record<Tier, TierSpec> = {
-  STARTER: { label: "Starter", priceRupeesPerMonth: 299, memberLimit: 50, staffLimit: 0, features: { checkin: false, reports: false, auditLog: false, monthlyBackup: false, website: false } },
-  GROWTH: { label: "Growth", priceRupeesPerMonth: 499, memberLimit: 200, staffLimit: 3, features: { checkin: true, reports: true, auditLog: false, monthlyBackup: false, website: false } },
-  PRO: { label: "Pro", priceRupeesPerMonth: 799, memberLimit: 400, staffLimit: null, features: { checkin: true, reports: true, auditLog: true, monthlyBackup: true, website: true } },
+  STARTER: { label: "Starter", priceRupeesPerMonth: 199, memberLimit: 50, staffLimit: 0, features: { checkin: false, reports: false, auditLog: false, monthlyBackup: false, website: false } },
+  GROWTH: { label: "Growth", priceRupeesPerMonth: 299, memberLimit: 200, staffLimit: 3, features: { checkin: true, reports: true, auditLog: false, monthlyBackup: false, website: false } },
+  PRO: { label: "Pro", priceRupeesPerMonth: 449, memberLimit: 400, staffLimit: null, features: { checkin: true, reports: true, auditLog: true, monthlyBackup: true, website: true } },
 };
 
 export const FEATURE_LABEL: Record<TierFeature, string> = {
