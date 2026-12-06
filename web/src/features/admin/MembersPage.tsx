@@ -247,7 +247,7 @@ export function MembersPage() {
 
       <button
         type="button"
-        className="fab fab--phone"
+        className="fab"
         aria-label="Add member"
         onClick={() => navigate(`${base}/members?add=1`)}
       >

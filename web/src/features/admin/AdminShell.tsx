@@ -1,5 +1,5 @@
 /* The staff app frame: sidebar on desktop; top bar, bottom nav and a "More" sheet on phones. */
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { PiArrowsClockwiseBold, PiBuildingsBold, PiChartBarBold, PiCheckSquareBold, PiGearSixBold, PiGlobeHemisphereEastBold, PiHouseBold, PiListBold, PiLockSimpleBold, PiPhoneCallBold, PiPlusBold, PiQrCodeBold, PiRepeatBold, PiShieldCheckBold, PiSignOutBold, PiStackBold, PiUserCheckBold, PiUsersThreeBold } from "react-icons/pi";
 import type { GymSettings, PlatformGymDetail, StaffGym } from "../../../../shared/api.ts";
 import type { StaffRole } from "../../../../shared/constants.ts";
@@ -20,6 +20,7 @@ import { gymIsOpen } from "../../../../shared/saas.ts";
 import { PlanAlert } from "./PlanStatus.tsx";
 import { ScreenTop } from "../../components/layout/ScreenTop.tsx";
 import { MadeBy } from "../../components/ui/MadeBy.tsx";
+import { ScrollTopButton } from "../../components/ui/ScrollTopButton.tsx";
 import { ThemeCycleButton, ThemePicker } from "../../components/ui/ThemePicker.tsx";
 
 interface AdminContextValue {
@@ -123,6 +124,7 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
   const path = usePath();
   const toast = useToast();
   const [moreOpen, setMoreOpen] = useState(false);
+  const scroller = useRef<HTMLDivElement>(null);
   const ownStaff = session?.staffOf.find((s) => s.gymId === gymId);
   const viewing = !ownStaff && !!(session?.isPlatformAdmin || session?.isPlatformViewer);
   const viewedGym = useApi<PlatformGymDetail>(viewing ? `/platform/gyms/${gymId}` : null);
@@ -266,7 +268,7 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
         </aside>
 
         <div className="shell__main">
-          <div className="shell__scroll">
+          <div className="shell__scroll" ref={scroller}>
             <ScreenTop
               name={gym.data.name}
               aside={
@@ -282,6 +284,7 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
             {children}
             <MadeBy />
           </div>
+          <ScrollTopButton scroller={scroller} />
           <nav className="bottom-nav" aria-label="Main">
             {bottom.map((i) => (
               <Link key={i.href} href={i.href} className="bottom-nav__item" aria-current={isCurrent(path, i.href, base) ? "page" : undefined}>

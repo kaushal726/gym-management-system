@@ -2547,12 +2547,6 @@ a.stat:hover {
 .mtable .nowrap {
   white-space: nowrap;
 }
-/* On a wide screen the sidebar already has an Add member button, so the floating one would be a second copy. */
-@media (min-width: 1024px) {
-  .fab--phone {
-    display: none;
-  }
-}
 
 /* Room on the right of each row so the letter bar never covers a badge. */
 .mlist[data-rail] .mrow {
@@ -2652,4 +2646,47 @@ a.stat:hover {
 /* A gym opened by the platform admin or the view-only team: nothing to add, so the add button is gone (the server refuses writes anyway) */
 .shell--viewing .fab {
   display: none;
+}
+
+/* Back to top: sits where the floating button would, or just above it on a page that has one */
+.to-top {
+  position: fixed;
+  right: var(--space-4);
+  bottom: calc(var(--space-4) + var(--bottom-nav-height) + env(safe-area-inset-bottom));
+  z-index: 19;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: var(--radius-pill);
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: var(--shadow-pop);
+  cursor: pointer;
+  animation: pop-in var(--dur) var(--ease-out) both;
+}
+.to-top:hover {
+  background: var(--surface-2);
+}
+.to-top:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+.to-top svg {
+  width: 20px;
+  height: 20px;
+}
+.shell:has(.fab) .to-top {
+  bottom: calc(var(--space-4) + var(--bottom-nav-height) + env(safe-area-inset-bottom) + 52px + var(--space-3));
+}
+@media (min-width: 1024px) {
+  .to-top {
+    bottom: var(--space-8);
+    right: var(--space-8);
+  }
+  .shell:has(.fab) .to-top {
+    bottom: calc(var(--space-8) + 52px + var(--space-3));
+  }
 }
