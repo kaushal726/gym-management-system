@@ -2,7 +2,7 @@
 import { Children, type CSSProperties, type ReactNode } from "react";
 import { Link } from "../../lib/router.tsx";
 
-type Tone = "default" | "primary" | "danger" | "accent" | "whatsapp" | "call" | "money";
+type Tone = "default" | "primary" | "danger" | "accent" | "renew" | "whatsapp" | "call" | "money";
 
 interface Props {
   icon: ReactNode;

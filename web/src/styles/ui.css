@@ -654,12 +654,14 @@ select.input {
   --tone-bg: var(--warning-soft);
   --tone-fg: var(--warning);
 }
+.tone-renew,
 .tone-done {
   --tone-bg: var(--violet-soft);
   --tone-fg: var(--violet);
 }
 
 .action-tile--accent,
+.action-tile--renew,
 .action-tile--whatsapp,
 .action-tile--call,
 .action-tile--money {
@@ -668,6 +670,7 @@ select.input {
   color: var(--tone-fg);
 }
 .action-tile--accent:hover:not(:disabled),
+.action-tile--renew:hover:not(:disabled),
 .action-tile--whatsapp:hover:not(:disabled),
 .action-tile--call:hover:not(:disabled),
 .action-tile--money:hover:not(:disabled) {

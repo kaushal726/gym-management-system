@@ -122,7 +122,7 @@ export function MemberDetailPage({ memberId }: { memberId: string }) {
         {!rejected && !archived && (
           <ActionTiles>
             <ActionTile
-              tone="accent"
+              tone="renew"
               icon={pending || member.status !== "JOINED" ? <PiPlayCircleBold /> : <PiArrowsClockwiseBold />}
               label={pending ? "Activate" : data.isFirstSubscription ? "Start plan" : "Renew"}
               onClick={() => setOpen({ kind: "activate", plan: "MEMBERSHIP" })}
