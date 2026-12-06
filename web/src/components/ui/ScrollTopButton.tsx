@@ -21,6 +21,7 @@ export function ScrollTopButton({ scroller }: { scroller: RefObject<HTMLElement 
   return (
     <button type="button" className="to-top" aria-label="Back to top" onClick={() => scroller.current?.scrollTo({ top: 0, behavior: "smooth" })}>
       <PiArrowUpBold aria-hidden />
+      <span>Top</span>
     </button>
   );
 }

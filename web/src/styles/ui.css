@@ -2646,50 +2646,58 @@ a.stat:hover {
   }
 }
 
-/* A gym opened by the platform admin or the view-only team: nothing to add, so the add button is gone (the server refuses writes anyway) */
-.shell--viewing .fab {
-  display: none;
-}
-
-/* Back to top: sits where the floating button would, or just above it on a page that has one */
+/* Back to top: a small pill in the middle above the bottom bar, so it never stacks on the floating Add button */
 .to-top {
   position: fixed;
-  right: var(--space-4);
+  left: 50%;
   bottom: calc(var(--space-4) + var(--bottom-nav-height) + env(safe-area-inset-bottom));
   z-index: 19;
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  width: 48px;
-  height: 48px;
+  gap: var(--space-2);
+  height: 40px;
+  padding: 0 var(--space-4) 0 var(--space-3);
   border-radius: var(--radius-pill);
   border: 1px solid var(--border);
   background: var(--surface);
-  color: var(--ink);
+  color: var(--text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 650;
   box-shadow: var(--shadow-pop);
   cursor: pointer;
-  animation: pop-in var(--dur) var(--ease-out) both;
+  transform: translateX(-50%);
+  animation: to-top-in var(--dur) var(--ease-out) both;
 }
 .to-top:hover {
   background: var(--surface-2);
+}
+.to-top:active {
+  transform: translateX(-50%) scale(0.97);
 }
 .to-top:focus-visible {
   outline: none;
   box-shadow: var(--focus-ring);
 }
 .to-top svg {
-  width: 20px;
-  height: 20px;
+  width: 16px;
+  height: 16px;
 }
-.shell:has(.fab) .to-top {
-  bottom: calc(var(--space-4) + var(--bottom-nav-height) + env(safe-area-inset-bottom) + 52px + var(--space-3));
+@keyframes to-top-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, 8px);
+  }
 }
 @media (min-width: 1024px) {
   .to-top {
-    bottom: var(--space-8);
+    left: auto;
     right: var(--space-8);
-  }
-  .shell:has(.fab) .to-top {
     bottom: calc(var(--space-8) + 52px + var(--space-3));
+    transform: none;
+    animation-name: pop-in;
+  }
+  .to-top:active {
+    transform: scale(0.97);
   }
 }

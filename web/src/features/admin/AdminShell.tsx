@@ -202,7 +202,7 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
 
   return (
     <AdminContext.Provider value={{ gymId, plan: { access: staff.access, validTill: staff.validTill }, role: staff.role, isOwner, gym: gym.data, reloadGym: gym.reload, reloadFollowups: followups.reload, base, viewing }}>
-      <div className={viewing ? "shell shell--viewing" : "shell"}>
+      <div className="shell">
         <aside className="shell__sidebar" aria-label="Main">
           <div className="brand">
             <BrandMark size={36} />
@@ -211,11 +211,9 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
               <div className="brand__sub">{isOwner ? `${roleLine} · ${gym.data.plan.label}` : roleLine}</div>
             </div>
           </div>
-          {!viewing && (
-            <ButtonLink href={`${base}/members?add=1`} variant="accent" block icon={<PiPlusBold />}>
-              Add member
-            </ButtonLink>
-          )}
+          <ButtonLink href={`${base}/members?add=1`} variant="accent" block icon={<PiPlusBold />}>
+            Add member
+          </ButtonLink>
           <nav className="side-nav" style={{ marginTop: 16 }}>
             {viewing && (
               <Link href={`/platform/gyms/${gymId}`} className="side-nav__item">
