@@ -4,7 +4,7 @@ import { PiPencilSimpleBold, PiPlusBold, PiStackDuotone } from "react-icons/pi";
 import type { Plan, PlanInput } from "../../../../shared/api.ts";
 import type { PlanKind } from "../../../../shared/constants.ts";
 import { formatRupees, paiseToInput, rupeesToPaise } from "../../../../shared/money.ts";
-import { api, errorField, errorMessage } from "../../lib/api.ts";
+import { api, errorField, errorMessage, announceError } from "../../lib/api.ts";
 import { planLength } from "../../lib/format.ts";
 import { useApi } from "../../lib/useApi.ts";
 import { Button, IconButton } from "../../components/ui/Button.tsx";
@@ -44,6 +44,7 @@ function PlanSheet({ open, plan, gymId, onClose, onSaved }: { open: boolean; pla
   const save = async () => {
     const pricePaise = rupeesToPaise(price);
     if (pricePaise == null) {
+      announceError("Please enter a valid price.");
       setError({ message: "Please enter a valid price.", field: "pricePaise" });
       return;
     }

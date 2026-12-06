@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import type { MemberInput, MemberProfile } from "../../../../shared/api.ts";
 import { BATCH_LABEL, GENDERS, batchChoices, type Batch, type Gender } from "../../../../shared/constants.ts";
 import { ageOn } from "../../../../shared/dates.ts";
-import { api, errorField, errorMessage } from "../../lib/api.ts";
+import { api, errorField, errorMessage, announceError } from "../../lib/api.ts";
 import { Button } from "../../components/ui/Button.tsx";
 import { Segmented, TextField } from "../../components/ui/Field.tsx";
 import { Notice } from "../../components/ui/Feedback.tsx";
@@ -57,6 +57,7 @@ export function MemberFormSheet({ open, gymId, today, member, batches, selfEdit 
   const save = async () => {
     setError(null);
     if (!member && !form.email.trim()) {
+      announceError("Please enter the member's Gmail so they can sign in.");
       setError({ message: "Please enter the member's Gmail so they can sign in.", field: "email" });
       return;
     }

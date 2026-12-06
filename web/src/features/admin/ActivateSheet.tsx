@@ -4,7 +4,7 @@ import type { ActivateInput, MemberDetail, Plan } from "../../../../shared/api.t
 import type { PaymentMode, PlanKind } from "../../../../shared/constants.ts";
 import { planEndDate } from "../../../../shared/dates.ts";
 import { formatRupees, paiseToInput, rupeesToPaise } from "../../../../shared/money.ts";
-import { api, errorField, errorMessage } from "../../lib/api.ts";
+import { api, errorField, errorMessage, announceError } from "../../lib/api.ts";
 import { formatDate, planLength } from "../../lib/format.ts";
 import { MODE_LABEL } from "../../lib/states.ts";
 import { useApi } from "../../lib/useApi.ts";
@@ -71,6 +71,7 @@ export function ActivateSheet({ open, detail, kind, onClose, onDone }: Props) {
 
   const submit = async () => {
     if (!plan || pricePaise == null || feePaise == null || (payNow && (amountPaise == null || amountPaise <= 0))) {
+      announceError("Please check the amounts.");
       setError({ message: "Please check the amounts.", field: pricePaise == null ? "finalPricePaise" : feePaise == null ? "joiningFeePaise" : "amountPaise" });
       return;
     }

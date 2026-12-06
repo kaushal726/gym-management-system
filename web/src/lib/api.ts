@@ -13,6 +13,21 @@ export class ApiRequestError extends Error {
   }
 }
 
+/** Fired when a save (anything but a read) fails, so the toast can show it wherever the form is scrolled to. */
+export const API_ERROR_EVENT = "gymdesk:api-error";
+/** Background calls that fail quietly: nobody pressed a button for them. */
+const QUIET_PATHS = ["/auth/push/"];
+
+/** Shows a message as an error toast, for a form that rejects its own input before anything is sent. */
+export function announceError(message: string): void {
+  window.dispatchEvent(new CustomEvent<string>(API_ERROR_EVENT, { detail: message }));
+}
+
+function reportFailure(method: string, path: string, message: string) {
+  if (method === "GET" || QUIET_PATHS.some((p) => path.startsWith(p))) return;
+  announceError(message);
+}
+
 const OFFLINE_MESSAGE = "You seem to be offline. Check your internet and try again.";
 
 async function request<T>(method: string, path: string, body?: unknown): Promise<T> {
@@ -25,10 +40,15 @@ async function request<T>(method: string, path: string, body?: unknown): Promise
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
+    reportFailure(method, path, OFFLINE_MESSAGE);
     throw new ApiRequestError(0, OFFLINE_MESSAGE);
   }
   const data = (await res.json().catch(() => null)) as (T & ApiErrorBody) | null;
-  if (!res.ok) throw new ApiRequestError(res.status, data?.error ?? "Something went wrong. Please try again.", data?.field, data?.code);
+  if (!res.ok) {
+    const message = data?.error ?? "Something went wrong. Please try again.";
+    reportFailure(method, path, message);
+    throw new ApiRequestError(res.status, message, data?.field, data?.code);
+  }
   return data as T;
 }
 

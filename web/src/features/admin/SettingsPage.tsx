@@ -4,7 +4,7 @@ import { PiDownloadSimpleBold, PiMapPinBold } from "react-icons/pi";
 import type { GymSettings } from "../../../../shared/api.ts";
 import { BATCHES, BATCH_LABEL, DEFAULT_CHECKIN_RADIUS_M, type Batch } from "../../../../shared/constants.ts";
 import { paiseToInput, rupeesToPaise } from "../../../../shared/money.ts";
-import { api, errorField, errorMessage } from "../../lib/api.ts";
+import { api, errorField, errorMessage, announceError } from "../../lib/api.ts";
 import { Button, ButtonLink } from "../../components/ui/Button.tsx";
 import { MoneyField, SelectField, Switch, TextField } from "../../components/ui/Field.tsx";
 import { Notice } from "../../components/ui/Feedback.tsx";
@@ -44,6 +44,7 @@ export function SettingsPage() {
   const save = async () => {
     const joiningFeePaise = rupeesToPaise(form.joiningFee || "0");
     if (joiningFeePaise == null) {
+      announceError("Please enter a valid amount.");
       setError({ message: "Please enter a valid amount.", field: "joiningFeePaise" });
       return;
     }
