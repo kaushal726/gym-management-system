@@ -11,7 +11,7 @@ import { useApi } from "../../lib/useApi.ts";
 import { Button, ButtonLink } from "../../components/ui/Button.tsx";
 import { MoneyField, Segmented, SelectField, Switch, TextField } from "../../components/ui/Field.tsx";
 import { ReasonField } from "../../components/ui/ReasonField.tsx";
-import { EmptyState, Notice, Skeleton } from "../../components/ui/Feedback.tsx";
+import { EmptyState, Skeleton } from "../../components/ui/Feedback.tsx";
 import { Sheet } from "../../components/ui/Sheet.tsx";
 import { useAdmin } from "./AdminShell.tsx";
 
@@ -174,7 +174,6 @@ export function ActivateSheet({ open, detail, kind, onClose, onDone }: Props) {
               </dd>
             </dl>
           </div>
-          {error && <Notice tone="danger">{error.message}</Notice>}
         </div>
       )}
     </Sheet>

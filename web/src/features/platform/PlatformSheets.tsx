@@ -62,7 +62,7 @@ export function BillingSheet({ open, gym, today, onClose, onDone }: SheetProps) 
   const [paidOn, setPaidOn] = useState(today);
   const [validTill, setValidTill] = useState(extend(base, 1));
   const [note, setNote] = useState("");
-  const { busy, error, setError, run, fieldError } = useForm();
+  const { busy, setError, run, fieldError } = useForm();
   useEffect(() => {
     if (!open) return;
     setPaidOn(today);
@@ -118,7 +118,6 @@ export function BillingSheet({ open, gym, today, onClose, onDone }: SheetProps) 
         <Segmented label="Paid by" value={mode} onChange={setMode} options={SAAS_PAYMENT_MODES.map((m) => ({ value: m, label: MODE_LABEL[m] }))} />
         <TextField label="Note" optional value={note} onChange={(e) => setNote(e.target.value)} placeholder="UPI reference" maxLength={200} />
         {gym.access === "PAUSED" && gym.status === "PAUSED" && <Notice tone="warning">This gym was paused by hand. Recording a payment doesn't resume it; use Resume after saving.</Notice>}
-        {error && !error.field && <Notice tone="danger">{error.message}</Notice>}
       </div>
     </Sheet>
   );
@@ -127,7 +126,7 @@ export function BillingSheet({ open, gym, today, onClose, onDone }: SheetProps) 
 export function OwnerSheet({ open, gym, onClose, onDone }: SheetProps) {
   const [email, setEmail] = useState("");
   const [reason, setReason] = useState("");
-  const { busy, error, setError, run, fieldError } = useForm();
+  const { busy, setError, run, fieldError } = useForm();
   useEffect(() => {
     if (open) {
       setEmail("");
@@ -159,7 +158,6 @@ export function OwnerSheet({ open, gym, onClose, onDone }: SheetProps) {
         <Notice tone="warning">The current owner loses access straight away. The new owner opens the gym by signing in with this Gmail.</Notice>
         <TextField label="New owner's Gmail" type="email" value={email} onChange={(e) => setEmail(e.target.value)} error={fieldError("email")} autoComplete="off" />
         <ReasonField kind="ownerChange" value={reason} onChange={setReason} />
-        {error && error.field !== "email" && <Notice tone="danger">{error.message}</Notice>}
       </div>
     </Sheet>
   );
@@ -167,7 +165,7 @@ export function OwnerSheet({ open, gym, onClose, onDone }: SheetProps) {
 
 export function DetailsSheet({ open, gym, onClose, onDone }: SheetProps) {
   const [form, setForm] = useState<GymDetailsInput>({ name: gym.name, slug: gym.slug, phone: gym.phone, address: gym.address, validTill: gym.validTill, tier: gym.tier });
-  const { busy, error, setError, run, fieldError } = useForm();
+  const { busy, setError, run, fieldError } = useForm();
   useEffect(() => {
     if (open) {
       setForm({ name: gym.name, slug: gym.slug, phone: gym.phone, address: gym.address, validTill: gym.validTill, tier: gym.tier });
@@ -209,7 +207,6 @@ export function DetailsSheet({ open, gym, onClose, onDone }: SheetProps) {
           ))}
         </SelectField>
         <TextField label="GymDesk valid till" optional type="date" value={form.validTill ?? ""} onChange={(e) => setForm({ ...form, validTill: e.target.value || null })} error={fieldError("validTill")} hint="Sets the date directly. To log money the gym paid, use Payment." />
-        {error && !error.field && <Notice tone="danger">{error.message}</Notice>}
       </div>
     </Sheet>
   );

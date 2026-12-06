@@ -8,7 +8,6 @@ import { localToday } from "../../lib/format.ts";
 import { useSession } from "../../lib/session.tsx";
 import { Button } from "../../components/ui/Button.tsx";
 import { Checkbox, Segmented, TextField } from "../../components/ui/Field.tsx";
-import { Notice } from "../../components/ui/Feedback.tsx";
 
 const GENDER_LABEL: Record<Gender, string> = { MALE: "Male", FEMALE: "Female", OTHER: "Other" };
 
@@ -94,7 +93,6 @@ export function RegisterForm({ slug, gymName, batches, onDone }: { slug: string;
       <Checkbox checked={form.consent} onChange={(v) => set("consent", v)}>
         I agree that {gymName} may keep these details to manage my membership and send me reminders. I can ask the gym to delete them.
       </Checkbox>
-      {error && !["name", "phone", "dob", "guardianName", "guardianPhone", "emergencyName", "emergencyPhone"].includes(error.field ?? "") && <Notice tone="danger">{error.message}</Notice>}
       <Button type="submit" variant="primary" block loading={busy} disabled={!form.consent}>
         Send my details
       </Button>

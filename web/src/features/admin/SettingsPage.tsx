@@ -108,7 +108,6 @@ export function SettingsPage() {
           Save changes
         </Button>
       </div>
-      {error && !error.field && <Notice tone="danger">{error.message}</Notice>}
 
       <div className="two-col">
         <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>

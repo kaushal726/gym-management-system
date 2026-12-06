@@ -7,7 +7,6 @@ import { api, errorField, errorMessage } from "../../lib/api.ts";
 import { localToday } from "../../lib/format.ts";
 import { Button } from "../../components/ui/Button.tsx";
 import { SelectField, TextField } from "../../components/ui/Field.tsx";
-import { Notice } from "../../components/ui/Feedback.tsx";
 
 /** The fields under "More details". */
 const MORE_FIELDS = ["slug", "saasPlanName", "validTill", "phone", "address"];
@@ -115,7 +114,6 @@ export function GymCreateForm({ endpoint, askOwner, onCreated }: { endpoint: str
           </div>
         </div>
       )}
-      {error && !["name", "slug", "ownerEmail", "phone", "address"].includes(error.field ?? "") && <Notice tone="danger">{error.message}</Notice>}
       <Button type="submit" variant="primary" loading={busy}>
         Create gym
       </Button>

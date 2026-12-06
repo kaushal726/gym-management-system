@@ -4,7 +4,7 @@ import type { ReactNode } from "react";
 import { PiArchiveBold, PiArrowCounterClockwiseBold, PiCheckSquareBold, PiCopyBold, PiLinkBold, PiLinkBreakBold, PiTrashBold, PiUserMinusBold, PiWhatsappLogoBold } from "react-icons/pi";
 import type { ClaimLink, MemberDetail } from "../../../../shared/api.ts";
 import { whatsappLink } from "../../../../shared/phone.ts";
-import { api, errorMessage } from "../../lib/api.ts";
+import { announceError, api, errorMessage } from "../../lib/api.ts";
 import { queueCheckin } from "../../lib/offlineCheckins.ts";
 import { STATE_LABEL } from "../../lib/states.ts";
 import { Button, ButtonLink } from "../../components/ui/Button.tsx";
@@ -18,7 +18,6 @@ type Confirm = "reject" | "archive" | "anonymise" | "unlink" | null;
 export function MemberMoreSheet({ open, detail, onClose, onDone }: { open: boolean; detail: MemberDetail; onClose: () => void; onDone: (message: string) => void }) {
   const { gymId, gym, isOwner } = useAdmin();
   const [confirm, setConfirm] = useState<Confirm>(null);
-  const [error, setError] = useState<string | null>(null);
   const [link, setLink] = useState<ClaimLink | null>(null);
   const { member } = detail;
   const base = `/gyms/${gymId}/members/${member.id}`;
@@ -26,21 +25,19 @@ export function MemberMoreSheet({ open, detail, onClose, onDone }: { open: boole
   const pending = member.status === "PENDING" || member.status === "LEAD";
 
   const run = async (fn: () => Promise<string>) => {
-    setError(null);
     try {
       onDone(await fn());
     } catch (err) {
-      setError(errorMessage(err));
+      announceError(errorMessage(err));
     }
   };
 
   // The WhatsApp button appears after the link is made, so the tap that opens WhatsApp is the person's own (no popup blocking).
   const sendLink = async () => {
-    setError(null);
     try {
       setLink(await api.post<ClaimLink>(`${base}/claim-link`));
     } catch (err) {
-      setError(errorMessage(err));
+      announceError(errorMessage(err));
     }
   };
 
@@ -109,7 +106,6 @@ export function MemberMoreSheet({ open, detail, onClose, onDone }: { open: boole
             </button>
           ))}
         </div>
-        {error && <Notice tone="danger">{error}</Notice>}
       </Sheet>
       <ReasonSheet
         open={open && confirm === "reject"}

@@ -6,7 +6,6 @@ import { ageOn } from "../../../../shared/dates.ts";
 import { api, errorField, errorMessage, announceError } from "../../lib/api.ts";
 import { Button } from "../../components/ui/Button.tsx";
 import { Segmented, TextField } from "../../components/ui/Field.tsx";
-import { Notice } from "../../components/ui/Feedback.tsx";
 import { Sheet } from "../../components/ui/Sheet.tsx";
 
 const GENDER_LABEL: Record<Gender, string> = { MALE: "Male", FEMALE: "Female", OTHER: "Other" };
@@ -147,8 +146,6 @@ export function MemberFormSheet({ open, gymId, today, member, batches, selfEdit 
           <TextField label="Emergency contact" optional value={form.emergencyName} onChange={(e) => set("emergencyName", e.target.value)} error={fieldError("emergencyName")} />
           <TextField label="Emergency mobile" optional type="tel" inputMode="numeric" value={form.emergencyPhone} onChange={(e) => set("emergencyPhone", e.target.value)} error={fieldError("emergencyPhone")} />
         </div>
-        {error && !error.field && <Notice tone="danger">{error.message}</Notice>}
-        {error?.field && !["name", "phone", "email", "dob", "guardianName", "guardianPhone", "emergencyName", "emergencyPhone"].includes(error.field) && <Notice tone="danger">{error.message}</Notice>}
         <button type="submit" hidden />
       </form>
     </Sheet>

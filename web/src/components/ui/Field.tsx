@@ -10,23 +10,17 @@ interface FieldProps {
 
 export function Field({ label, optional, hint, error, children }: FieldProps) {
   const id = useId();
-  const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
+  const describedBy = hint ? `${id}-hint` : undefined;
   return (
     <div className="field">
       <label className="field__label" htmlFor={id}>
         {label} {optional && <small>(optional)</small>}
       </label>
       {children({ id, ...(error ? { "aria-invalid": true as const } : {}), ...(describedBy ? { "aria-describedby": describedBy } : {}) })}
-      {error ? (
-        <span className="field__error" id={`${id}-error`} role="alert">
-          {error}
+      {hint && (
+        <span className="field__hint" id={`${id}-hint`}>
+          {hint}
         </span>
-      ) : (
-        hint && (
-          <span className="field__hint" id={`${id}-hint`}>
-            {hint}
-          </span>
-        )
       )}
     </div>
   );
