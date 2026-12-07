@@ -12,6 +12,7 @@ import { MoneyField, Segmented, Switch, TextField } from "../../components/ui/Fi
 import { Notice } from "../../components/ui/Feedback.tsx";
 import { ReasonField } from "../../components/ui/ReasonField.tsx";
 import { Sheet } from "../../components/ui/Sheet.tsx";
+import { BillPicker, uploadBill, type PickedBill } from "./BillPicker.tsx";
 
 const MODES = (Object.keys(MODE_LABEL) as PaymentMode[]).map((m) => ({ value: m, label: MODE_LABEL[m] }));
 
@@ -44,9 +45,11 @@ export function PaymentSheet({ open, gymId, sub, onClose, onDone }: BaseProps) {
   const [amount, setAmount] = useState("");
   const [mode, setMode] = useState<PaymentMode>("CASH");
   const [note, setNote] = useState("");
+  const [bill, setBill] = useState<PickedBill | null>(null);
   const { busy, error, setError, run } = useSubmit();
   useEffect(() => {
     if (open && sub) {
+      setBill(null);
       setAmount(paiseToInput(sub.duePaise));
       setNote("");
       setError(null);
@@ -57,7 +60,8 @@ export function PaymentSheet({ open, gymId, sub, onClose, onDone }: BaseProps) {
   const submit = () =>
     run(async () => {
       if (paise == null || paise <= 0) throw new ApiRequestError(400, "Please enter the amount received.", "amountPaise");
-      await api.post(`/gyms/${gymId}/subscriptions/${sub.id}/payments`, { amountPaise: paise, mode, note: note || null });
+      const saved = await api.post<{ paymentId: string }>(`/gyms/${gymId}/subscriptions/${sub.id}/payments`, { amountPaise: paise, mode, note: note || null });
+      await uploadBill(gymId, saved.paymentId, bill);
       onDone(`${formatRupees(paise)} recorded`);
     });
   return (
@@ -79,6 +83,7 @@ export function PaymentSheet({ open, gymId, sub, onClose, onDone }: BaseProps) {
         <MoneyField label="Amount received" value={amount} onChange={(e) => setAmount(e.target.value)} error={error?.field === "amountPaise" ? error.message : null} />
         <Segmented label="Paid by" value={mode} onChange={setMode} options={MODES} />
         <TextField label="Note" optional value={note} onChange={(e) => setNote(e.target.value)} maxLength={200} placeholder="UPI reference, cheque no…" />
+        <BillPicker value={bill} onChange={setBill} disabled={busy} />
         {error && error.field !== "amountPaise" && <Notice tone="danger">{error.message}</Notice>}
         <p className="muted" style={{ fontSize: 13 }}>
           The owner gets a notification for every payment.

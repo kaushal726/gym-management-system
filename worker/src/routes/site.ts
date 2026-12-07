@@ -6,16 +6,15 @@ import { SITE_LIMITS, normalizeSite, photoUrl, type GymSite } from "../../../sha
 import type { AppEnv } from "../env.ts";
 import { currentStaff, currentUser, ownerOnly } from "../auth/guards.ts";
 import { auditStatement } from "../lib/audit.ts";
-import { ApiError, badInput, notFound } from "../lib/http.ts";
+import { ApiError, notFound } from "../lib/http.ts";
 import { newId, nowIso } from "../lib/ids.ts";
+import { ID_PATTERN, IMAGE_TYPES, readImage, type ImageType } from "../lib/imageBytes.ts";
 import { asBody, bool } from "../lib/validate.ts";
 import { getGymBySlug } from "../db/queries.ts";
 import { tierOf, toPublicGym, type GymRow } from "../db/rows.ts";
 import { requireFeature } from "../lib/tier.ts";
 import { tierAllows } from "../../../shared/tiers.ts";
 
-/** Ids are uppercase base-32 (lib/ids.ts); anything else in an image address is not ours. */
-const ID_PATTERN = /^[0-9A-Z]{10,40}$/;
 /** An uploaded photo never changes under the same id, so browsers and the CDN may keep it for a year. */
 const PHOTO_CACHE = "public, max-age=31536000, immutable";
 
@@ -25,12 +24,8 @@ const PHOTO_CACHE = "public, max-age=31536000, immutable";
  */
 const r2KeyOf = (gymId: string, photoId: string, type: PhotoType) => `gyms/${gymId}/website/${photoId}.${PHOTO_TYPES[type].ext}`;
 
-/** The two formats a phone's compressed photo can arrive in: WebP, or JPEG from browsers that can't write WebP (Safari). */
-const PHOTO_TYPES = {
-  webp: { ext: "webp", contentType: "image/webp" },
-  jpeg: { ext: "jpg", contentType: "image/jpeg" },
-} as const;
-type PhotoType = keyof typeof PHOTO_TYPES;
+const PHOTO_TYPES = IMAGE_TYPES;
+type PhotoType = ImageType;
 
 async function photoIdsOf(db: D1Database, gymId: string): Promise<string[]> {
   const { results } = await db.prepare("SELECT id FROM gym_photos WHERE gym_id = ?1 ORDER BY created_at").bind(gymId).all<{ id: string }>();
@@ -141,34 +136,11 @@ function changedSections(before: GymSite, after: GymSite): string[] {
   return (Object.keys(after) as (keyof GymSite)[]).filter((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k]));
 }
 
-/** What the bytes really are, by their first bytes (never by what the client says): WebP starts "RIFF....WEBP", JPEG FF D8 FF. */
-function photoTypeOf(bytes: Uint8Array): PhotoType | null {
-  const tag = (from: number) => String.fromCharCode(...bytes.subarray(from, from + 4));
-  if (bytes.length > 12 && tag(0) === "RIFF" && tag(8) === "WEBP") return "webp";
-  if (bytes.length > 3 && bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "jpeg";
-  return null;
-}
-
-function decodeBase64(data: unknown): Uint8Array {
-  if (typeof data !== "string" || data.length === 0 || data.length > Math.ceil((SITE_LIMITS.photoBytes * 4) / 3) + 4) throw badInput("photo", "This photo is too large. Please pick a smaller one.");
-  try {
-    const binary = atob(data);
-    const bytes = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-    return bytes;
-  } catch {
-    throw badInput("photo", "This photo could not be read. Please pick another one.");
-  }
-}
-
 siteAdminRoutes.post("/site/photos", ownerOnly, async (c) => {
   const { gym } = currentStaff(c);
   const user = currentUser(c);
   const body = asBody(await c.req.json());
-  const bytes = decodeBase64(body.data);
-  const type = photoTypeOf(bytes);
-  if (!type) throw badInput("photo", "This photo could not be read. Please pick another one.");
-  if (bytes.length > SITE_LIMITS.photoBytes) throw badInput("photo", "This photo is too large. Please pick a smaller one.");
+  const { bytes, type } = readImage(body.data, SITE_LIMITS.photoBytes, "photo", "This photo is too large. Please pick a smaller one.", "This photo could not be read. Please pick another one.");
 
   const count = await c.env.DB.prepare("SELECT COUNT(*) AS n FROM gym_photos WHERE gym_id = ?1").bind(gym.id).first<{ n: number }>();
   if ((count?.n ?? 0) >= SITE_LIMITS.photos) throw new ApiError(409, `You can keep up to ${SITE_LIMITS.photos} photos. Remove one to add another.`, "photo");

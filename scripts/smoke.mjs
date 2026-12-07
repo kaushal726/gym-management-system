@@ -217,6 +217,23 @@ ok(r.status === 409, "a refund entry cannot be voided");
 r = await owner.post(`${G}/payments/${ptPayment.id}/void`, { reason: "x" });
 ok(r.status === 409, "a payment whose money was refunded cannot be voided");
 
+// Bill photo on a payment: staff attach one, once; it is served back to staff only
+const tinyWebp = (size) => Buffer.concat([Buffer.from("RIFF"), Buffer.alloc(4), Buffer.from("WEBP"), Buffer.alloc(size)]).toString("base64");
+r = await manager.post(`${G}/payments/${ptPayment.id}/bill`, { data: "not an image" });
+ok(r.status === 400, "a bill that is not a picture is refused", r.status);
+r = await manager.post(`${G}/payments/${ptPayment.id}/bill`, { data: tinyWebp(31 * 1024) });
+ok(r.status === 400, "a bill over 30 KB is refused", r.status);
+r = await manager.post(`${G}/payments/${ptPayment.id}/bill`, { data: tinyWebp(2000) });
+ok(r.status === 201, "staff attach a small bill picture", r.body);
+r = await manager.post(`${G}/payments/${ptPayment.id}/bill`, { data: tinyWebp(2000) });
+ok(r.status === 409, "a second bill is not accepted", r.status);
+r = await owner.get(`${G}/members/${raviId}`);
+ok(r.body.payments.find((p) => p.id === ptPayment.id)?.hasBill === true && r.body.payments.find((p) => p.id === firstPaymentId)?.hasBill === false, "the payment shows whether it has a bill");
+r = await manager.get(`${G}/payments/${ptPayment.id}/bill`);
+ok(r.status === 200, "staff can open the bill", r.status);
+r = await ravi.get(`${G}/payments/${ptPayment.id}/bill`);
+ok(r.status === 403 || r.status === 404, "a member cannot open a bill", r.status);
+
 // Check-in
 r = await ravi.post(`/api/public/gyms/${slug}/checkin`, {});
 ok(r.status === 200 && r.body.result === "ACTIVE" && !r.body.alreadyToday, "member checks in and sees ACTIVE", r.body);

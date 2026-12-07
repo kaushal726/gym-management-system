@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { PiPauseCircleBold, PiPencilSimpleBold, PiWalletBold, PiXCircleBold } from "react-icons/pi";
 import type { Payment, Subscription } from "../../../../shared/api.ts";
+import { billUrl } from "../../../../shared/bills.ts";
 import { formatRupees } from "../../../../shared/money.ts";
 import { api } from "../../lib/api.ts";
 import { formatDate, formatDateTime, planLength } from "../../lib/format.ts";
@@ -10,6 +11,7 @@ import { Button } from "../../components/ui/Button.tsx";
 import { Notice } from "../../components/ui/Feedback.tsx";
 import { ReasonSheet } from "../../components/ui/ReasonSheet.tsx";
 import { Sheet } from "../../components/ui/Sheet.tsx";
+import { BillPicker, uploadBill, type PickedBill } from "./BillPicker.tsx";
 
 export function SubscriptionDetailSheet({
   open,
@@ -115,6 +117,8 @@ export function SubscriptionDetailSheet({
 
 export function PaymentDetailSheet({ open, payment, gymId, isOwner, onClose, onDone }: { open: boolean; payment: Payment | null; gymId: string; isOwner: boolean; onClose: () => void; onDone: (message: string) => void }) {
   const [voiding, setVoiding] = useState(false);
+  const [bill, setBill] = useState<PickedBill | null>(null);
+  const [saving, setSaving] = useState(false);
   if (!payment) return null;
   const refund = payment.amountPaise < 0;
   return (
@@ -141,6 +145,32 @@ export function PaymentDetailSheet({ open, payment, gymId, isOwner, onClose, onD
             <dt>Entered</dt>
             <dd>{formatDateTime(payment.createdAt)}</dd>
           </dl>
+          {payment.hasBill ? (
+            <a href={billUrl(gymId, payment.id)} target="_blank" rel="noopener noreferrer">
+              <img className="bill-view" src={billUrl(gymId, payment.id)} alt={`Bill for receipt ${payment.receiptNo}`} loading="lazy" />
+            </a>
+          ) : (
+            !refund && (
+              <>
+                <BillPicker value={bill} onChange={setBill} disabled={saving} />
+                {bill && (
+                  <Button
+                    variant="primary"
+                    loading={saving}
+                    onClick={async () => {
+                      setSaving(true);
+                      const kept = await uploadBill(gymId, payment.id, bill);
+                      setSaving(false);
+                      setBill(null);
+                      if (kept) onDone("Bill added");
+                    }}
+                  >
+                    Save bill
+                  </Button>
+                )}
+              </>
+            )
+          )}
           {payment.voidedAt && (
             <Notice tone="danger">
               Voided {formatDateTime(payment.voidedAt)}{payment.voidReason ? `: ${payment.voidReason}` : ""}

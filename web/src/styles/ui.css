@@ -2349,6 +2349,16 @@ a.stat:hover {
   letter-spacing: 0.02em;
   opacity: 0.6;
 }
+.made-by__link {
+  color: var(--accent-soft-text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.made-by__link:hover {
+  text-decoration-thickness: 2px;
+}
 .made-by strong {
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -2701,3 +2711,8 @@ a.stat:hover {
     transform: scale(0.97);
   }
 }
+
+/* ---------- Bill photo on a payment ---------- */
+.bill-picker__picked { display: flex; align-items: center; gap: var(--space-3, 12px); }
+.bill-picker__picked img { width: 56px; height: 56px; object-fit: cover; border-radius: var(--radius-md, 10px); border: 1px solid var(--border); background: var(--surface-2); }
+.bill-view { display: block; width: 100%; max-height: 60vh; object-fit: contain; border-radius: var(--radius-md, 10px); border: 1px solid var(--border); background: var(--surface-2); }

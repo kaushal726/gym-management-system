@@ -3,13 +3,23 @@ import { AxiomMark } from "./AxiomMark.tsx";
 
 const MAKER = "Axiom";
 
-export function MadeBy() {
+interface MadeByProps {
+  /** An optional line of link text under the maker line, e.g. to the plans page. */
+  link?: { href: string; label: string };
+}
+
+export function MadeBy({ link }: MadeByProps) {
   return (
     <p className="made-by">
       <AxiomMark className="made-by__mark" />
       <span className="made-by__text">
         Crafted with care by <strong>{MAKER}</strong>
       </span>
+      {link && (
+        <a className="made-by__link" href={link.href}>
+          {link.label}
+        </a>
+      )}
     </p>
   );
 }

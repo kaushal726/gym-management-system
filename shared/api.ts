@@ -161,6 +161,8 @@ export interface Payment {
   note: string | null;
   voidedAt: string | null;
   voidReason: string | null;
+  /** A bill picture is kept with this payment (see billUrl). */
+  hasBill: boolean;
   createdAt: string;
   memberId: string;
   memberName?: string;

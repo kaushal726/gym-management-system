@@ -119,6 +119,7 @@ export interface PaymentRow {
   note: string | null;
   voided_at: string | null;
   void_reason: string | null;
+  bill_key: string | null;
   created_at: string;
   plan_name: string;
   collected_by_name: string | null;
@@ -277,6 +278,7 @@ export function toPayment(p: PaymentRow): Payment {
     note: p.note,
     voidedAt: p.voided_at,
     voidReason: p.void_reason,
+    hasBill: p.bill_key != null,
     createdAt: p.created_at,
     memberId: p.member_id,
     ...(p.member_name ? { memberName: p.member_name } : {}),

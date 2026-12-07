@@ -119,6 +119,9 @@ function ShellSkeleton() {
   );
 }
 
+/** The public page that sells GymDesk, with every plan and its price. */
+const PLANS_PAGE_PATH = "/gym-membership-management-software/";
+
 export function AdminShell({ gymId, children }: { gymId: string; children: ReactNode }) {
   const { session, signOut } = useSession();
   const path = usePath();
@@ -280,7 +283,7 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
             />
             {!viewing && <PlanAlert access={staff.access} validTill={staff.validTill} role={staff.role} />}
             {children}
-            <MadeBy />
+            <MadeBy link={{ href: PLANS_PAGE_PATH, label: "View GymDesk plans and pricing" }} />
           </div>
           <ScrollTopButton scroller={scroller} />
           <nav className="bottom-nav" aria-label="Main">

@@ -12,6 +12,8 @@ import { auditStatement } from "../../lib/audit.ts";
 import { ApiError, badInput, conflict, notFound } from "../../lib/http.ts";
 import { newId, nowIso } from "../../lib/ids.ts";
 import { asBody, date, int, nested, oneOf, optionalText, paise, text, type Body } from "../../lib/validate.ts";
+import { BILL_LIMITS } from "../../../../shared/bills.ts";
+import { ID_PATTERN, IMAGE_TYPES, readImage } from "../../lib/imageBytes.ts";
 import { getMember, getSubscription, paymentRowsOfSubscription, subscriptionsOfMember } from "../../db/queries.ts";
 import type { PlanRow } from "../../db/rows.ts";
 import { notifyUsers, ownerUserIds } from "../../push/notify.ts";
@@ -133,8 +135,8 @@ billingRoutes.post("/members/:memberId/subscriptions", async (c) => {
       reason: [discountReason, backdateReason].filter(Boolean).join(" · ") || null,
     }),
   ];
-  if (payment) {
-    const paymentId = newId();
+  const paymentId = payment ? newId() : null;
+  if (payment && paymentId) {
     statements.push(
       paymentStatement(c.env.DB, { id: paymentId, gymId: gym.id, subscriptionId, memberId: member.id, amountPaise: payment.amountPaise, mode: payment.mode, paidOn: today, collectedBy: user.id, note: payment.note }),
       bumpReceipt(c.env.DB, gym.id),
@@ -145,7 +147,7 @@ billingRoutes.post("/members/:memberId/subscriptions", async (c) => {
   if (payment) {
     alertOwners(c.env, c.executionCtx, gym.id, user, role, "Payment recorded", `${formatRupees(payment.amountPaise)} ${payment.mode} from ${member.name} for ${plan.name}`, member.id);
   }
-  return c.json({ subscriptionId }, 201);
+  return c.json({ subscriptionId, paymentId }, 201);
 });
 
 billingRoutes.post("/subscriptions/:subscriptionId/payments", async (c) => {
@@ -362,3 +364,47 @@ billingRoutes.post("/subscriptions/:subscriptionId/freezes", async (c) => {
   return c.json({ freezeId }, 201);
 });
 
+
+/* ---------- The photo of a bill kept with a payment ---------- */
+
+const BILL_CACHE = "private, max-age=31536000, immutable";
+const billKeyOf = (gymId: string, paymentId: string, ext: string) => `gyms/${gymId}/bills/${paymentId}.${ext}`;
+
+/** The payment's stored bill key (null when none), or 404 when the payment is not this gym's. */
+async function billKeyOfPayment(db: D1Database, gymId: string, paymentId: string): Promise<string | null> {
+  if (!ID_PATTERN.test(paymentId)) throw notFound();
+  const row = await db.prepare("SELECT bill_key FROM payments WHERE gym_id = ?1 AND id = ?2").bind(gymId, paymentId).first<{ bill_key: string | null }>();
+  if (!row) throw notFound();
+  return row.bill_key;
+}
+
+/** Attaches a bill picture to a payment. One bill per payment; the picture is kept, never replaced. */
+billingRoutes.post("/payments/:paymentId/bill", async (c) => {
+  const { gym } = currentStaff(c);
+  const user = currentUser(c);
+  const paymentId = c.req.param("paymentId");
+  if ((await billKeyOfPayment(c.env.DB, gym.id, paymentId)) !== null) throw conflict("This payment already has a bill.");
+  const body = asBody(await c.req.json());
+  const { bytes, type } = readImage(body.data, BILL_LIMITS.maxBytes, "bill", "This bill picture is too large. Please try again.", "This bill picture could not be read. Please try again.");
+  const key = billKeyOf(gym.id, paymentId, IMAGE_TYPES[type].ext);
+  await c.env.IMAGES.put(key, bytes, { httpMetadata: { contentType: IMAGE_TYPES[type].contentType, cacheControl: BILL_CACHE } });
+  try {
+    await c.env.DB.batch([
+      c.env.DB.prepare("UPDATE payments SET bill_key = ?1 WHERE id = ?2 AND gym_id = ?3 AND bill_key IS NULL").bind(key, paymentId, gym.id),
+      auditStatement(c.env.DB, { gymId: gym.id, actorId: user.id, action: "PAYMENT_BILL_ADD", entity: "payment", entityId: paymentId, after: { bytes: bytes.length } }),
+    ]);
+  } catch (err) {
+    await c.env.IMAGES.delete(key);
+    throw err;
+  }
+  return c.json({ ok: true }, 201);
+});
+
+/** The bill picture itself, for staff of the gym only. */
+billingRoutes.get("/payments/:paymentId/bill", async (c) => {
+  const { gym } = currentStaff(c);
+  const key = await billKeyOfPayment(c.env.DB, gym.id, c.req.param("paymentId"));
+  const object = key ? await c.env.IMAGES.get(key) : null;
+  if (!object) throw notFound();
+  return new Response(object.body, { headers: { "Content-Type": object.httpMetadata?.contentType ?? "image/webp", "Cache-Control": BILL_CACHE, ETag: object.httpEtag } });
+});

@@ -14,6 +14,7 @@ import { ReasonField } from "../../components/ui/ReasonField.tsx";
 import { EmptyState, Skeleton } from "../../components/ui/Feedback.tsx";
 import { Sheet } from "../../components/ui/Sheet.tsx";
 import { useAdmin } from "./AdminShell.tsx";
+import { BillPicker, uploadBill, type PickedBill } from "./BillPicker.tsx";
 
 const MODES = (Object.keys(MODE_LABEL) as PaymentMode[]).map((m) => ({ value: m, label: MODE_LABEL[m] }));
 
@@ -42,12 +43,14 @@ export function ActivateSheet({ open, detail, kind, onClose, onDone }: Props) {
   const [payNow, setPayNow] = useState(true);
   const [amount, setAmount] = useState("");
   const [mode, setMode] = useState<PaymentMode>("CASH");
+  const [bill, setBill] = useState<PickedBill | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<{ message: string; field?: string } | null>(null);
 
   const plan = options.find((p) => p.id === planId) ?? null;
   useEffect(() => {
     if (!open) return;
+    setBill(null);
     setStartDate(defaultStart);
     setJoiningFee(firstMembership ? paiseToInput(gym.joiningFeePaise) : "0");
     setError(null);
@@ -88,7 +91,8 @@ export function ActivateSheet({ open, detail, kind, onClose, onDone }: Props) {
       payment: payNow && amountPaise ? { amountPaise, mode, note: null } : null,
     };
     try {
-      await api.post(`/gyms/${gymId}/members/${detail.member.id}/subscriptions`, body);
+      const saved = await api.post<{ paymentId: string | null }>(`/gyms/${gymId}/members/${detail.member.id}/subscriptions`, body);
+      await uploadBill(gymId, saved.paymentId, bill);
       onDone();
     } catch (err) {
       setError({ message: errorMessage(err), field: errorField(err) });
@@ -162,6 +166,7 @@ export function ActivateSheet({ open, detail, kind, onClose, onDone }: Props) {
               <Segmented label="Paid by" value={mode} onChange={setMode} options={MODES} />
             </div>
           )}
+          {payNow && <BillPicker value={bill} onChange={setBill} disabled={busy} />}
           <div className="card card--pad" style={{ background: "var(--surface-2)", borderColor: "transparent" }}>
             <dl className="kv">
               <dt>Total</dt>

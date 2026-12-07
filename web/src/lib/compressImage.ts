@@ -70,13 +70,13 @@ async function encodeWithin(canvas: HTMLCanvasElement, maxBytes: number): Promis
   return null;
 }
 
-/** The photo, shrunk and compressed to at most `maxBytes`, as base64 ready for the upload body. */
-export async function compressImage(file: File, maxSide: number, maxBytes: number): Promise<string> {
+/** The photo, shrunk and compressed to at most `maxBytes`, as base64 ready for the upload body. `minSide` is the smallest it may be shrunk to. */
+export async function compressImage(file: File, maxSide: number, maxBytes: number, minSide: number = MIN_SIDE): Promise<string> {
   const source = await decode(file);
   const width = "naturalWidth" in source ? source.naturalWidth : source.width;
   const height = "naturalHeight" in source ? source.naturalHeight : source.height;
   try {
-    for (let side = maxSide; side >= MIN_SIDE; side = Math.round(side * SIDE_STEP)) {
+    for (let side = maxSide; side >= minSide; side = Math.round(side * SIDE_STEP)) {
       const blob = await encodeWithin(drawAt(source, width, height, side), maxBytes);
       if (blob) return blobToBase64(blob);
     }
