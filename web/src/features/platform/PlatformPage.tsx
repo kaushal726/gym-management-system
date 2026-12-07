@@ -1,7 +1,7 @@
 /* /platform — the SaaS console. Every gym with its health (never its money), filters by plan state,
  * and onboarding a new gym with its one owner. */
 import { useState } from "react";
-import { PiBuildingsDuotone, PiPlusBold, PiUsersThreeDuotone, PiWarningBold } from "react-icons/pi";
+import { PiBellRingingBold, PiBuildingsDuotone, PiPlusBold, PiUsersThreeDuotone, PiWarningBold } from "react-icons/pi";
 import type { PlatformGym } from "../../../../shared/api.ts";
 import { GYM_ACCESS_LABEL, type GymAccess } from "../../../../shared/saas.ts";
 import { TIER_SPECS } from "../../../../shared/tiers.ts";
@@ -16,6 +16,7 @@ import { Badge, EmptyState, ErrorState, ListSkeleton } from "../../components/ui
 import { Sheet } from "../../components/ui/Sheet.tsx";
 import { useToast } from "../../components/ui/Toast.tsx";
 import type { Tone } from "../../lib/states.ts";
+import { AnnounceSheet } from "./AnnounceSheet.tsx";
 import { GymCreateForm } from "./GymCreateForm.tsx";
 
 export const ACCESS_TONE: Record<GymAccess, Tone> = { ACTIVE: "success", EXPIRING: "warning", GRACE: "warning", PAUSED: "danger", ARCHIVED: "neutral" };
@@ -41,6 +42,7 @@ export function PlatformPage() {
   const { data, error, loading, reload } = useApi<{ items: PlatformGym[] }>("/platform/gyms");
   const canEdit = !!session?.isPlatformAdmin;
   const [creating, setCreating] = useState(false);
+  const [announcing, setAnnouncing] = useState(false);
   const [filter, setFilter] = useState<Filter>("all");
 
   const items = data?.items ?? [];
@@ -55,6 +57,11 @@ export function PlatformPage() {
           <h1>Gyms</h1>
           <p>{canEdit ? "Every gym on GymDesk." : "Every gym on GymDesk. View only."}</p>
         </div>
+        {canEdit && (
+          <Button icon={<PiBellRingingBold />} onClick={() => setAnnouncing(true)}>
+            Notify
+          </Button>
+        )}
       </div>
 
       {data && (
@@ -138,6 +145,8 @@ export function PlatformPage() {
           <span>Onboard gym</span>
         </button>
       )}
+
+      {canEdit && <AnnounceSheet open={announcing} onClose={() => setAnnouncing(false)} />}
 
       <Sheet open={creating} title="Onboard a gym" description="The owner opens it with their own Gmail." onClose={() => setCreating(false)}>
         <GymCreateForm
