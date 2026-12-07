@@ -98,7 +98,7 @@ export function JoinPage({ slug }: { slug: string }) {
           <EmptyState icon={<PiProhibitDuotone />} title="Not taking sign-ups right now" text="Please contact the gym's desk." />
         </div>
       ) : !member ? (
-        <RegisterForm slug={slug} gymName={gym.name} batches={gym.batches} onDone={entry.reload} />
+        <RegisterForm slug={slug} gymName={gym.name} batches={gym.batches} plans={entry.data.plans} onDone={entry.reload} />
       ) : member.status === "PENDING" || member.status === "LEAD" ? (
         <div className="card desk-pass enter">
           <span className="desk-pass__tag">Request sent</span>

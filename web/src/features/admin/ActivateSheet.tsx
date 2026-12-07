@@ -56,8 +56,8 @@ export function ActivateSheet({ open, detail, kind, onClose, onDone }: Props) {
     setError(null);
   }, [open, defaultStart, firstMembership, gym.joiningFeePaise]);
   useEffect(() => {
-    if (open && options.length && !options.some((p) => p.id === planId)) setPlanId(options[0].id);
-  }, [open, options, planId]);
+    if (open && options.length && !options.some((p) => p.id === planId)) setPlanId(options.find((p) => p.id === detail.member.interestedPlanId)?.id ?? options[0].id);
+  }, [open, options, planId, detail.member.interestedPlanId]);
   useEffect(() => {
     if (plan) setPrice(paiseToInput(plan.pricePaise));
   }, [plan]);

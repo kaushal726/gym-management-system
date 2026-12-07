@@ -73,6 +73,8 @@ export interface PublicGym {
 export interface GymEntry {
   gym: PublicGym;
   member: { id: string; status: MemberStatus; requestNo: number | null; name: string } | null;
+  /** The membership plans a new member can say they are interested in (cheapest first). */
+  plans: SitePlan[];
 }
 
 export interface RegisterInput {
@@ -85,6 +87,8 @@ export interface RegisterInput {
   guardianName: string | null;
   guardianPhone: string | null;
   batch: Batch | null;
+  /** A membership plan of this gym they are interested in. */
+  planId: string | null;
   consent: boolean;
 }
 
@@ -209,6 +213,9 @@ export interface MemberProfile {
   linkedEmail: string | null;
   /** The Gmail staff added; the first Google sign-in with it links the member. */
   inviteEmail: string | null;
+  /** The membership plan they picked on the QR form, if any. */
+  interestedPlanId: string | null;
+  interestedPlanName: string | null;
 }
 
 export interface StateSummary {

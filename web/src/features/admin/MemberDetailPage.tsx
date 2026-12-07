@@ -94,7 +94,7 @@ export function MemberDetailPage({ memberId }: { memberId: string }) {
           </div>
         </div>
 
-        {pending && <Notice tone="info">{member.source === "QR" ? `Signed up from the QR code${member.requestNo ? ` · request #${member.requestNo}` : ""}.` : "Added at the desk."} Pick a plan and take the payment to make them a member.</Notice>}
+        {pending && <Notice tone="info">{member.source === "QR" ? `Signed up from the QR code${member.requestNo ? ` · request #${member.requestNo}` : ""}.` : "Added at the desk."} {member.interestedPlanName ? `Interested in ${member.interestedPlanName}. ` : ""}Pick a plan and take the payment to make them a member.</Notice>}
         {rejected && <Notice tone="danger">Rejected: {member.rejectedReason}</Notice>}
         {archived && <Notice tone="warning">Archived: {member.archivedReason}. No reminders go out.</Notice>}
 

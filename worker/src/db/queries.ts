@@ -14,7 +14,7 @@ const SUBSCRIPTION_COLUMNS = `
 
 const PAYMENT_COLUMNS = `p.*, s.plan_name, u.name AS collected_by_name`;
 
-export const MEMBER_COLUMNS = `m.*, u.picture_url, u.email AS linked_email`;
+export const MEMBER_COLUMNS = `m.*, u.picture_url, u.email AS linked_email, (SELECT name FROM plans WHERE id = m.interested_plan_id) AS interested_plan_name`;
 
 export type SubFlagged = Subscription & { cancelled: boolean };
 

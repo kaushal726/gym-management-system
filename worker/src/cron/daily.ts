@@ -2,7 +2,7 @@
  * worked out for every member, each one lands on the follow-up list and in the push queue, and the
  * owners get a morning digest. Safe to run twice: every insert is keyed, so a rerun adds nothing. */
 import { PENDING_EXPIRY_DAYS } from "../../../shared/constants.ts";
-import { addDays, hourIn, todayIn, type IsoDate } from "../../../shared/dates.ts";
+import { addDays, daysBetween, hourIn, todayIn, type IsoDate } from "../../../shared/dates.ts";
 import { matchesFilter } from "../../../shared/filters.ts";
 import { formatRupees } from "../../../shared/money.ts";
 import { followupNudge } from "../../../shared/followupNudge.ts";
@@ -14,7 +14,7 @@ import { collapseOpen, loadFollowupRows, rosterByMember } from "../db/followups.
 import { loadRoster, toListItem, type RosterEntry } from "../db/queries.ts";
 import { checkinOn, type GymRow } from "../db/rows.ts";
 import { followupStaffIds, ownerUserIds } from "../push/notify.ts";
-import { gymAccess, gymIsOpen, saasReminderDue } from "../../../shared/saas.ts";
+import { gymAccess, gymIsOpen, saasReminderDue, saasReminderText } from "../../../shared/saas.ts";
 
 interface QueuedReminder {
   entry: RosterEntry;
@@ -142,7 +142,7 @@ export async function runDailyForGym(env: Env, gym: GymRow, today: IsoDate): Pro
     writes.push(queueStatement(db, gym.id, ownerId, `Good morning, ${gym.name}`, `${parts.join(" · ")}.`, `/admin/${gym.id}`, `digest-${today}`, null));
     if (saasReminderDue(saas, today) && gym.valid_till) {
       writes.push(
-        queueStatement(db, gym.id, ownerId, "GymDesk plan renewal", `Your GymDesk plan ends on ${displayDate(gym.valid_till)}. Please renew to keep the desk running without a break.`, `/admin/${gym.id}`, `saas-${today}`, null),
+        queueStatement(db, gym.id, ownerId, "GymDesk plan renewal", saasReminderText(daysBetween(today, gym.valid_till), displayDate(gym.valid_till)), `/admin/${gym.id}`, `saas-${today}`, null),
       );
     }
   }

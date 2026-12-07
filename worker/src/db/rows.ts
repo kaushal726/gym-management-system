@@ -59,6 +59,9 @@ export interface MemberRow {
   created_at: string;
   invite_email: string | null;
   batch: Batch | null;
+  interested_plan_id: string | null;
+  /** Joined from plans when selected. */
+  interested_plan_name?: string | null;
   /** Joined from users when selected. */
   picture_url?: string | null;
   linked_email?: string | null;
@@ -231,6 +234,8 @@ export function toMemberProfile(m: MemberRow): MemberProfile {
     pictureUrl: m.picture_url ?? null,
     linkedEmail: m.linked_email ?? null,
     inviteEmail: m.invite_email,
+    interestedPlanId: m.interested_plan_id,
+    interestedPlanName: m.interested_plan_name ?? null,
   };
 }
 

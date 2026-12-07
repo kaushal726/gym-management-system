@@ -42,11 +42,20 @@ export function gymIsOpen(access: GymAccess): boolean {
   return access === "ACTIVE" || access === "EXPIRING" || access === "GRACE";
 }
 
+/** Days before valid_till (negative: after it) on which the owner gets a renewal reminder. */
+export const SAAS_REMINDER_DAYS: readonly number[] = [30, SAAS_REMIND_DAYS, 1, 0, -1];
+
 /** True on the days the owner gets a "plan ends soon" reminder. */
 export function saasReminderDue(gym: GymSaasState, today: IsoDate): boolean {
   if (gym.status !== "ACTIVE" || !gym.validTill) return false;
   const left = daysBetween(today, gym.validTill);
-  return left === SAAS_REMIND_DAYS || left === 1 || left === 0 || left === -1;
+  return SAAS_REMINDER_DAYS.includes(left);
+}
+
+/** The owner's renewal reminder: how long is left, and the date. */
+export function saasReminderText(daysLeft: number, endsOn: string): string {
+  const when = daysLeft > 1 ? `ends in ${daysLeft} days (${endsOn})` : daysLeft === 1 ? `ends tomorrow (${endsOn})` : daysLeft === 0 ? `ends today (${endsOn})` : `ended on ${endsOn}`;
+  return `Your GymDesk plan ${when}. Please renew to keep the desk running without a break.`;
 }
 
 export const GYM_ACCESS_LABEL: Record<GymAccess, string> = {

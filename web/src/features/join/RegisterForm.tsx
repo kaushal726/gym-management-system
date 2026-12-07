@@ -1,17 +1,19 @@
-/* The self-registration form behind the gym's QR. Only what the desk needs; the plan is chosen at the desk. */
+/* The self-registration form behind the gym's QR. Only what the desk needs. The plan they like is optional: the desk confirms it
+ * and takes the payment. */
 import { useState } from "react";
-import type { RegisterInput } from "../../../../shared/api.ts";
+import type { RegisterInput, SitePlan } from "../../../../shared/api.ts";
 import { BATCH_LABEL, GENDERS, type Batch, type Gender } from "../../../../shared/constants.ts";
 import { ageOn } from "../../../../shared/dates.ts";
+import { formatRupees } from "../../../../shared/money.ts";
 import { api, errorField, errorMessage } from "../../lib/api.ts";
-import { localToday } from "../../lib/format.ts";
+import { localToday, planLength } from "../../lib/format.ts";
 import { useSession } from "../../lib/session.tsx";
 import { Button } from "../../components/ui/Button.tsx";
 import { Checkbox, Segmented, TextField } from "../../components/ui/Field.tsx";
 
 const GENDER_LABEL: Record<Gender, string> = { MALE: "Male", FEMALE: "Female", OTHER: "Other" };
 
-export function RegisterForm({ slug, gymName, batches, onDone }: { slug: string; gymName: string; batches: readonly Batch[]; onDone: () => void }) {
+export function RegisterForm({ slug, gymName, batches, plans, onDone }: { slug: string; gymName: string; batches: readonly Batch[]; plans: readonly SitePlan[]; onDone: () => void }) {
   const { session } = useSession();
   const [form, setForm] = useState({
     name: session?.user?.name ?? "",
@@ -19,6 +21,7 @@ export function RegisterForm({ slug, gymName, batches, onDone }: { slug: string;
     dob: "",
     gender: "" as Gender | "",
     batch: "" as Batch | "",
+    planId: "",
     emergencyName: "",
     emergencyPhone: "",
     guardianName: "",
@@ -41,6 +44,7 @@ export function RegisterForm({ slug, gymName, batches, onDone }: { slug: string;
       dob: form.dob || null,
       gender: form.gender || null,
       batch: form.batch || null,
+      planId: form.planId || null,
       emergencyName: form.emergencyName,
       emergencyPhone: form.emergencyPhone,
       guardianName: minor ? form.guardianName : null,
@@ -69,7 +73,7 @@ export function RegisterForm({ slug, gymName, batches, onDone }: { slug: string;
       <div>
         <h2>Your details</h2>
         <p className="muted" style={{ marginTop: 6 }}>
-          Fill this once. The desk will pick your plan and take the payment.
+          Fill this once. The desk will confirm your plan and take the payment.
         </p>
       </div>
       <TextField label="Gmail" type="email" value={session?.user?.email ?? ""} readOnly disabled hint="From your Google sign-in. This is how you open your plan later." />
@@ -80,6 +84,23 @@ export function RegisterForm({ slug, gymName, batches, onDone }: { slug: string;
         <Segmented label="Gender" optional value={form.gender as Gender} onChange={(v) => set("gender", v)} options={GENDERS.map((g) => ({ value: g, label: GENDER_LABEL[g] }))} />
       </div>
       <Segmented label="Batch" optional value={form.batch as Batch} onChange={(v) => set("batch", v)} options={batches.map((b) => ({ value: b, label: BATCH_LABEL[b] }))} />
+      {plans.length > 0 && (
+        <fieldset className="plan-pick">
+          <legend>
+            Plan you are interested in <span className="muted">(optional)</span>
+          </legend>
+          {plans.map((plan) => {
+            const picked = form.planId === plan.id;
+            return (
+              <button key={plan.id} type="button" className="plan-pick__option" aria-pressed={picked} onClick={() => set("planId", picked ? "" : plan.id)}>
+                <span className="plan-pick__name">{plan.name}</span>
+                <span className="plan-pick__meta">{planLength(plan.durationMonths, plan.durationDays)}</span>
+                <span className="plan-pick__price tabular">{formatRupees(plan.pricePaise)}</span>
+              </button>
+            );
+          })}
+        </fieldset>
+      )}
       {minor && (
         <div className="form-grid form-grid--2">
           <TextField label="Parent or guardian's name" optional value={form.guardianName} onChange={(e) => set("guardianName", e.target.value)} error={fieldError("guardianName")} />

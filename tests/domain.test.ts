@@ -270,9 +270,9 @@ describe("gym SaaS access", () => {
     expect(gymIsOpen("GRACE")).toBe(true);
     expect(gymIsOpen("PAUSED")).toBe(false);
   });
-  it("reminds the owner a week before, the day before, on the day and the day after", () => {
+  it("reminds the owner a month and a week before, the day before, on the day and the day after", () => {
     const days = everyDay("2026-12-01", "2027-01-10").filter((d) => saasReminderDue(gym("2026-12-31"), d));
-    expect(days).toEqual(["2026-12-24", "2026-12-30", "2026-12-31", "2027-01-01"]);
+    expect(days).toEqual(["2026-12-01", "2026-12-24", "2026-12-30", "2026-12-31", "2027-01-01"]);
     expect(saasReminderDue(gym("2026-12-31", "PAUSED"), "2026-12-24")).toBe(false);
   });
 });

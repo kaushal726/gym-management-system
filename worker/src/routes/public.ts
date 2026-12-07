@@ -1,6 +1,6 @@
 /* What a member does from the gym's QR: see the gym, register, check in, and link a desk-added record. */
 import { Hono } from "hono";
-import type { CheckinResult, GymEntry, MeMembership } from "../../../shared/api.ts";
+import type { CheckinResult, GymEntry, MeMembership, SitePlan } from "../../../shared/api.ts";
 import { CLAIM_BLOCK_MESSAGE, type ClaimBlock, type ClaimInfo } from "../../../shared/claim.ts";
 import { ageOn, todayIn } from "../../../shared/dates.ts";
 import { GENDERS, batchChoices, parseBatches } from "../../../shared/constants.ts";
@@ -39,6 +39,15 @@ async function staffUserIds(db: D1Database, gymId: string): Promise<string[]> {
   return results.map((r) => r.user_id);
 }
 
+/** The plans a person can pick on the sign-up form: the gym's active membership plans, cheapest first (personal training is arranged at the desk). */
+async function signupPlans(db: D1Database, gymId: string): Promise<SitePlan[]> {
+  const { results } = await db
+    .prepare("SELECT id, name, price_paise, duration_months, duration_days FROM plans WHERE gym_id = ?1 AND active = 1 AND kind = 'MEMBERSHIP' ORDER BY price_paise")
+    .bind(gymId)
+    .all<{ id: string; name: string; price_paise: number; duration_months: number | null; duration_days: number | null }>();
+  return results.map((r) => ({ id: r.id, name: r.name, pricePaise: r.price_paise, durationMonths: r.duration_months, durationDays: r.duration_days }));
+}
+
 publicRoutes.get("/gyms/:slug", async (c) => {
   const gym = await gymOr404(c.env.DB, c.req.param("slug"));
   const user = c.get("user");
@@ -46,6 +55,7 @@ publicRoutes.get("/gyms/:slug", async (c) => {
   return c.json<GymEntry>({
     gym: toPublicGym(gym),
     member: member ? { id: member.id, status: member.status, requestNo: member.request_no, name: member.name } : null,
+    plans: member ? [] : await signupPlans(c.env.DB, gym.id),
   });
 });
 
@@ -70,6 +80,9 @@ publicRoutes.post("/gyms/:slug/register", requireUser, async (c) => {
   const guardianName = optionalText(body, "guardianName", { max: 80 });
   const guardianPhone = optionalMobile(body, "guardianPhone");
 
+  const planId = optionalText(body, "planId", { max: 40 });
+  if (planId && !(await signupPlans(c.env.DB, gym.id)).some((plan) => plan.id === planId)) throw badInput("planId", "Please pick one of the plans shown.");
+
   const emailTaken = await c.env.DB.prepare("SELECT 1 FROM members WHERE gym_id = ?1 AND invite_email = ?2").bind(gym.id, user.email.toLowerCase()).first();
   if (emailTaken) throw new ApiError(409, "This Gmail is already registered at this gym. Please see the desk.", "email");
 
@@ -89,11 +102,11 @@ publicRoutes.post("/gyms/:slug/register", requireUser, async (c) => {
   await c.env.DB.batch([
     c.env.DB.prepare(
       `INSERT INTO members (id, gym_id, user_id, invite_email, name, phone, dob, gender, emergency_name, emergency_phone, guardian_name, guardian_phone,
-         source, status, request_no, consent_at, created_by, created_at, batch)
-       VALUES (?1, ?2, ?3, ?14, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 'QR', 'PENDING', (SELECT next_request_no FROM gyms WHERE id = ?2), ?12, ?3, ?12, ?13)`,
-    ).bind(id, gym.id, user.id, row.name, row.phone, row.dob, row.gender, row.emergencyName, row.emergencyPhone, row.guardianName, row.guardianPhone, now, row.batch, user.email.toLowerCase()),
+         source, status, request_no, consent_at, created_by, created_at, batch, interested_plan_id)
+       VALUES (?1, ?2, ?3, ?14, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, 'QR', 'PENDING', (SELECT next_request_no FROM gyms WHERE id = ?2), ?12, ?3, ?12, ?13, ?15)`,
+    ).bind(id, gym.id, user.id, row.name, row.phone, row.dob, row.gender, row.emergencyName, row.emergencyPhone, row.guardianName, row.guardianPhone, now, row.batch, user.email.toLowerCase(), planId),
     c.env.DB.prepare("UPDATE gyms SET next_request_no = next_request_no + 1 WHERE id = ?1").bind(gym.id),
-    auditStatement(c.env.DB, { gymId: gym.id, actorId: user.id, action: "MEMBER_REGISTER", entity: "member", entityId: id, after: row }),
+    auditStatement(c.env.DB, { gymId: gym.id, actorId: user.id, action: "MEMBER_REGISTER", entity: "member", entityId: id, after: { ...row, planId } }),
   ]);
   c.executionCtx.waitUntil(
     staffUserIds(c.env.DB, gym.id).then((ids) => notifyUsers(c.env, ids, { title: "New joining request", body: `${name} registered and is waiting at the desk.`, url: `/admin/${gym.id}/members/${id}`, tag: `pending-${id}` })),
