@@ -27,12 +27,16 @@ export const requireUser: MiddlewareHandler<AppEnv> = async (c, next) => {
   await next();
 };
 
-function listed(emails: string | undefined, email: string): boolean {
+/** The addresses in a comma-separated secret, trimmed and lower-cased. */
+export function emailList(emails: string | undefined): string[] {
   return (emails ?? "")
     .split(",")
     .map((e) => e.trim().toLowerCase())
-    .filter(Boolean)
-    .includes(email.toLowerCase());
+    .filter(Boolean);
+}
+
+function listed(emails: string | undefined, email: string): boolean {
+  return emailList(emails).includes(email.toLowerCase());
 }
 
 export function isPlatformAdmin(env: Env, email: string): boolean {

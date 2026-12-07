@@ -9,13 +9,14 @@ import { MAX_AMOUNT_PAISE } from "../../../shared/money.ts";
 import { SAAS_PAYMENT_MODES } from "../../../shared/saas.ts";
 import { TIERS, type Tier } from "../../../shared/tiers.ts";
 import type { AppEnv, Env } from "../env.ts";
-import { currentUser, isPlatformAdmin, requirePlatformAdmin, requirePlatformReader, requireUser, isPlatformViewer } from "../auth/guards.ts";
+import { currentUser, emailList, isPlatformAdmin, requirePlatformAdmin, requirePlatformReader, requireUser, isPlatformViewer } from "../auth/guards.ts";
 import { auditStatement } from "../lib/audit.ts";
 import { ApiError, badInput, conflict, forbidden, notFound } from "../lib/http.ts";
 import { newId, nowIso } from "../lib/ids.ts";
 import { asBody, date, email, int, oneOf, optionalDate, optionalText, text, type Body } from "../lib/validate.ts";
 import { accessOf, tierOf, type GymRow } from "../db/rows.ts";
 import { COUNTED_MEMBER_CONDITION } from "../lib/tier.ts";
+import { notifyUsers, pushTargets } from "../push/notify.ts";
 
 export const platformRoutes = new Hono<AppEnv>();
 
@@ -269,4 +270,27 @@ platformRoutes.post("/signup-gym", requireUser, async (c) => {
     tier: "STARTER",
   });
   return c.json({ id }, 201);
+});
+
+/* ---------- Announcements ---------- */
+
+/** Every active gym owner, plus the platform admins and viewers (the core team). */
+async function announcementAudience(env: Env): Promise<string[]> {
+  const team = [...emailList(env.PLATFORM_ADMIN_EMAILS), ...emailList(env.PLATFORM_VIEWER_EMAILS)];
+  const marks = team.map((_, i) => `?${i + 1}`).join(", ");
+  const owners = env.DB.prepare("SELECT DISTINCT user_id AS id FROM gym_staff WHERE role = 'OWNER' AND active = 1 AND user_id IS NOT NULL");
+  const members = team.length ? env.DB.prepare(`SELECT id FROM users WHERE lower(email) IN (${marks})`).bind(...team) : null;
+  const [ownerRows, teamRows] = await Promise.all([owners.all<{ id: string }>(), members ? members.all<{ id: string }>() : Promise.resolve({ results: [] as { id: string }[] })]);
+  return [...new Set([...ownerRows.results, ...teamRows.results].map((r) => r.id))];
+}
+
+/** Sends one push to every gym owner and the core team. Without `send: true` it only counts who would get it. */
+platformRoutes.post("/announce", requirePlatformAdmin, async (c) => {
+  const body = asBody(await c.req.json());
+  const message = { title: text(body, "title", { max: 60 }), body: text(body, "body", { max: 160 }), url: "/", tag: "announce" };
+  const audience = await announcementAudience(c.env);
+  const devices = new Set((await pushTargets(c.env.DB, audience)).map((t) => t.user_id));
+  if (body.send !== true) return c.json({ people: audience.length, withDevices: devices.size, sent: false });
+  const reached = await notifyUsers(c.env, [...devices], message);
+  return c.json({ people: audience.length, withDevices: devices.size, reached: reached.size, sent: true });
 });
