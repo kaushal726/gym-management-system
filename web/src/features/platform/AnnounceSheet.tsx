@@ -1,5 +1,5 @@
-/* The platform admin writes a notice for the gym owners from a template: a new feature, a payment reminder, or a simple message. Picking a
- * template fills in sample wording, and every field has small suggestions to tap, so a notice can go out in two taps. It opens as a bottom
+/* The platform admin writes a notice for the gym owners from a template: a new feature, a payment reminder, or a simple message. The fields
+ * start empty, with faded example wording inside them. It opens as a bottom
  * sheet for each owner the next time they open the app, until they tap OK, and can also go out as a push. The form shows a live preview,
  * then who would get it, and only sends after a second tap. */
 import { useEffect, useState } from "react";
@@ -11,6 +11,7 @@ import {
   ART_LABEL,
   TEMPLATE_FIELDS,
   TEMPLATE_LABEL,
+  emptyDesign,
   type AnnouncementDesign,
   type AnnouncementInput,
   type AnnouncementReach,
@@ -23,8 +24,7 @@ import { Notice } from "../../components/ui/Feedback.tsx";
 import { Sheet } from "../../components/ui/Sheet.tsx";
 import { useToast } from "../../components/ui/Toast.tsx";
 import { NoticeView } from "../announcements/NoticeView.tsx";
-import { SUGGESTIONS, sampleFor, titleFromHeadline } from "./noticeSuggestions.ts";
-import { SuggestChips } from "./SuggestChips.tsx";
+import { EXAMPLES, titleFromHeadline } from "./noticeExamples.ts";
 
 /** Notices from this form go to gym owners only. */
 const AUDIENCE = "OWNERS";
@@ -37,20 +37,19 @@ const padded = (items: string[], count: number) => Array.from({ length: count },
 export function AnnounceSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
   const toast = useToast();
   const [template, setTemplate] = useState<AnnouncementTemplate>("FEATURE");
-  const [title, setTitle] = useState(sampleFor("FEATURE").title);
-  const [body, setBody] = useState(sampleFor("FEATURE").body);
-  const [design, setDesign] = useState<AnnouncementDesign>(sampleFor("FEATURE").design);
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [design, setDesign] = useState<AnnouncementDesign>(emptyDesign("FEATURE"));
   const [push, setPush] = useState(true);
   const [reach, setReach] = useState<AnnouncementReach | null>(null);
   const [busy, setBusy] = useState(false);
   const fields = TEMPLATE_FIELDS[template];
 
   const applyTemplate = (next: AnnouncementTemplate) => {
-    const sample = sampleFor(next);
     setTemplate(next);
-    setTitle(sample.title);
-    setBody(sample.body);
-    setDesign(sample.design);
+    setTitle("");
+    setBody("");
+    setDesign(emptyDesign(next));
     setReach(null);
   };
 
@@ -93,7 +92,7 @@ export function AnnounceSheet({ open, onClose }: { open: boolean; onClose: () =>
   };
 
   const { headline } = design;
-  const hints = SUGGESTIONS[template];
+  const example = EXAMPLES[template];
   return (
     <Sheet
       open={open}
@@ -120,8 +119,7 @@ export function AnnounceSheet({ open, onClose }: { open: boolean; onClose: () =>
         <Segmented label="Template" value={template} onChange={applyTemplate} options={TEMPLATES} />
         {!fields.designed && (
           <div>
-            <TextField label="Title" value={title} maxLength={ANNOUNCEMENT_LIMITS.title} onChange={(e) => edit(setTitle)(e.target.value)} />
-            <SuggestChips label="Title" options={hints.title} onPick={edit(setTitle)} />
+            <TextField label="Title" placeholder={example.title} value={title} maxLength={ANNOUNCEMENT_LIMITS.title} onChange={(e) => edit(setTitle)(e.target.value)} />
           </div>
         )}
         {fields.designed && (
@@ -130,31 +128,26 @@ export function AnnounceSheet({ open, onClose }: { open: boolean; onClose: () =>
               <span className="field__label">Poster headline</span>
               <div className="form-grid form-grid--3">
                 <div>
-                  <TextField label="Top line" optional value={headline.top} maxLength={ANNOUNCEMENT_LIMITS.headlinePart} onChange={(e) => editHeadline("top", e.target.value)} />
-                  <SuggestChips label="Top line" options={hints.top} onPick={(v) => editHeadline("top", v)} />
+                  <TextField label="Top line" optional placeholder={example.top} value={headline.top} maxLength={ANNOUNCEMENT_LIMITS.headlinePart} onChange={(e) => editHeadline("top", e.target.value)} />
                 </div>
                 <div>
-                  <TextField label="Highlighted word" value={headline.highlight} maxLength={ANNOUNCEMENT_LIMITS.headlinePart} onChange={(e) => editHeadline("highlight", e.target.value)} />
-                  <SuggestChips label="Highlighted word" options={hints.highlight} onPick={(v) => editHeadline("highlight", v)} />
+                  <TextField label="Highlighted word" placeholder={example.highlight} value={headline.highlight} maxLength={ANNOUNCEMENT_LIMITS.headlinePart} onChange={(e) => editHeadline("highlight", e.target.value)} />
                 </div>
                 <div>
-                  <TextField label="Bottom line" optional value={headline.bottom} maxLength={ANNOUNCEMENT_LIMITS.headlinePart} onChange={(e) => editHeadline("bottom", e.target.value)} />
-                  <SuggestChips label="Bottom line" options={hints.bottom} onPick={(v) => editHeadline("bottom", v)} />
+                  <TextField label="Bottom line" optional placeholder={example.bottom} value={headline.bottom} maxLength={ANNOUNCEMENT_LIMITS.headlinePart} onChange={(e) => editHeadline("bottom", e.target.value)} />
                 </div>
               </div>
             </div>
             <Segmented label="Picture" value={design.art} onChange={(art) => editDesign({ art })} options={ARTS} />
             {fields.sticker && (
               <div>
-                <TextField label="Sticker" optional value={design.sticker} maxLength={ANNOUNCEMENT_LIMITS.sticker} onChange={(e) => editDesign({ sticker: e.target.value })} />
-                <SuggestChips label="Sticker" options={hints.sticker} onPick={(sticker) => editDesign({ sticker })} />
+                <TextField label="Sticker" optional placeholder={example.sticker} value={design.sticker} maxLength={ANNOUNCEMENT_LIMITS.sticker} onChange={(e) => editDesign({ sticker: e.target.value })} />
               </div>
             )}
           </>
         )}
         <div>
-          <TextAreaField label="Message" rows={3} value={body} maxLength={ANNOUNCEMENT_LIMITS.body} onChange={(e) => edit(setBody)(e.target.value)} />
-          <SuggestChips label="Message" options={hints.message} onPick={edit(setBody)} />
+          <TextAreaField label="Message" rows={3} placeholder={example.message} value={body} maxLength={ANNOUNCEMENT_LIMITS.body} onChange={(e) => edit(setBody)(e.target.value)} />
         </div>
         {fields.strip && (
           <div className="field">
@@ -163,10 +156,9 @@ export function AnnounceSheet({ open, onClose }: { open: boolean; onClose: () =>
             </span>
             <div className="form-grid form-grid--3">
               {padded(design.strip, ANNOUNCEMENT_LIMITS.stripItems).map((item, i) => (
-                <TextField key={i} label={`Word ${i + 1}`} value={item} maxLength={ANNOUNCEMENT_LIMITS.stripItem} onChange={(e) => editList("strip", ANNOUNCEMENT_LIMITS.stripItems, i, e.target.value)} />
+                <TextField key={i} label={`Word ${i + 1}`} placeholder={example.strip[i]} value={item} maxLength={ANNOUNCEMENT_LIMITS.stripItem} onChange={(e) => editList("strip", ANNOUNCEMENT_LIMITS.stripItems, i, e.target.value)} />
               ))}
             </div>
-            <SuggestChips label="Banner words" options={hints.strips.map((set) => set.join(" · "))} onPick={(_, i) => editDesign({ strip: hints.strips[i] ?? [] })} />
           </div>
         )}
         {fields.steps && (
@@ -176,14 +168,13 @@ export function AnnounceSheet({ open, onClose }: { open: boolean; onClose: () =>
             </span>
             <div className="form-grid form-grid--3">
               {padded(design.steps, ANNOUNCEMENT_LIMITS.steps).map((item, i) => (
-                <TextField key={i} label={`Step ${i + 1}`} value={item} maxLength={ANNOUNCEMENT_LIMITS.step} onChange={(e) => editList("steps", ANNOUNCEMENT_LIMITS.steps, i, e.target.value)} />
+                <TextField key={i} label={`Step ${i + 1}`} placeholder={example.steps[i]} value={item} maxLength={ANNOUNCEMENT_LIMITS.step} onChange={(e) => editList("steps", ANNOUNCEMENT_LIMITS.steps, i, e.target.value)} />
               ))}
             </div>
-            <SuggestChips label="Steps" options={hints.steps.map((set) => set.join(" · "))} onPick={(_, i) => editDesign({ steps: hints.steps[i] ?? [] })} />
           </div>
         )}
         <Switch checked={push} onChange={edit(setPush)} label="Also send a push" hint="Reaches phones that have notifications on. The sheet shows for everyone either way." />
-        {(body.trim() !== "" || fields.designed) && (
+        {(fields.designed ? headline.highlight.trim() !== "" : body.trim() !== "") && (
           <div className="field">
             <span className="field__label">Preview</span>
             <div className="announce-preview">
