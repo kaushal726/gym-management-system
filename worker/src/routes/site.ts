@@ -11,8 +11,9 @@ import { newId, nowIso } from "../lib/ids.ts";
 import { ID_PATTERN, IMAGE_TYPES, readImage, type ImageType } from "../lib/imageBytes.ts";
 import { asBody, bool } from "../lib/validate.ts";
 import { getGymBySlug } from "../db/queries.ts";
-import { toPublicGym, type GymRow } from "../db/rows.ts";
+import { tierOf, toPublicGym, type GymRow } from "../db/rows.ts";
 import { requireFeature } from "../lib/tier.ts";
+import { tierAllows } from "../../../shared/tiers.ts";
 
 /** An uploaded photo never changes under the same id, so browsers and the CDN may keep it for a year. */
 const PHOTO_CACHE = "public, max-age=31536000, immutable";
@@ -67,10 +68,10 @@ async function pageOf(db: D1Database, gym: GymRow, photoIds: string[]): Promise<
   };
 }
 
-/** The public page exists once the owner has published it. It stays up if the plan changes; only editing needs the plan. */
+/** The public page exists only while the gym's plan includes it and the owner has published it. */
 sitePublicRoutes.get("/gyms/:slug/site", async (c) => {
   const gym = await getGymBySlug(c.env.DB, c.req.param("slug"));
-  if (!gym || !gym.site_published_at) throw notFound();
+  if (!gym || !gym.site_published_at || !tierAllows(tierOf(gym), "website")) throw notFound();
   return c.json<GymSitePage>(await pageOf(c.env.DB, gym, await photoIdsOf(c.env.DB, gym.id)));
 });
 
@@ -84,7 +85,8 @@ export async function servePhoto(bucket: R2Bucket, gymId: string, photoId: strin
   throw notFound();
 }
 
-/* ---------- Owner: the editor ---------- */
+/* ---------- Owner: the website page ----------
+ * Pro can see the ready-made site and put it online (GET /site, publish). Changing its words or photos (PATCH /site, photos) is Max. */
 
 export const siteAdminRoutes = new Hono<AppEnv>();
 
@@ -116,7 +118,7 @@ siteAdminRoutes.post("/site/publish", ownerOnly, async (c) => {
   return c.json<{ publishedAt: string | null }>({ publishedAt });
 });
 
-siteAdminRoutes.patch("/site", ownerOnly, async (c) => {
+siteAdminRoutes.patch("/site", ownerOnly, requireFeature("websiteEdit"), async (c) => {
   const { gym } = currentStaff(c);
   const user = currentUser(c);
   const body = asBody(await c.req.json());
@@ -135,7 +137,7 @@ function changedSections(before: GymSite, after: GymSite): string[] {
   return (Object.keys(after) as (keyof GymSite)[]).filter((k) => JSON.stringify(before[k]) !== JSON.stringify(after[k]));
 }
 
-siteAdminRoutes.post("/site/photos", ownerOnly, async (c) => {
+siteAdminRoutes.post("/site/photos", ownerOnly, requireFeature("websiteEdit"), async (c) => {
   const { gym } = currentStaff(c);
   const user = currentUser(c);
   const body = asBody(await c.req.json());
@@ -160,7 +162,7 @@ siteAdminRoutes.post("/site/photos", ownerOnly, async (c) => {
   return c.json<SitePhoto>({ id, url: photoUrl(gym.id, id) });
 });
 
-siteAdminRoutes.post("/site/photos/:photoId/remove", ownerOnly, async (c) => {
+siteAdminRoutes.post("/site/photos/:photoId/remove", ownerOnly, requireFeature("websiteEdit"), async (c) => {
   const { gym } = currentStaff(c);
   const user = currentUser(c);
   const photoId = c.req.param("photoId");

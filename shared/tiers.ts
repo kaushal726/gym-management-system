@@ -6,7 +6,7 @@ export const TIERS = ["STARTER", "GROWTH", "PRO", "MAX"] as const;
 export type Tier = (typeof TIERS)[number];
 
 /** What a tier can switch on or off. The staff and member limits are separate numbers on the tier. */
-export const TIER_FEATURES = ["checkin", "reports", "auditLog", "monthlyBackup", "website", "billPhotos"] as const;
+export const TIER_FEATURES = ["checkin", "reports", "auditLog", "monthlyBackup", "website", "websiteEdit", "billPhotos"] as const;
 export type TierFeature = (typeof TIER_FEATURES)[number];
 
 export interface TierSpec {
@@ -20,10 +20,10 @@ export interface TierSpec {
 }
 
 export const TIER_SPECS: Record<Tier, TierSpec> = {
-  STARTER: { label: "Starter", priceRupeesPerMonth: 199, memberLimit: 50, staffLimit: 0, features: { checkin: false, reports: false, auditLog: false, monthlyBackup: false, website: false, billPhotos: false } },
-  GROWTH: { label: "Growth", priceRupeesPerMonth: 299, memberLimit: 200, staffLimit: 3, features: { checkin: true, reports: true, auditLog: false, monthlyBackup: false, website: false, billPhotos: false } },
-  PRO: { label: "Pro", priceRupeesPerMonth: 449, memberLimit: 400, staffLimit: null, features: { checkin: true, reports: true, auditLog: true, monthlyBackup: true, website: false, billPhotos: false } },
-  MAX: { label: "Max", priceRupeesPerMonth: 599, memberLimit: 1000, staffLimit: null, features: { checkin: true, reports: true, auditLog: true, monthlyBackup: true, website: true, billPhotos: true } },
+  STARTER: { label: "Starter", priceRupeesPerMonth: 199, memberLimit: 50, staffLimit: 0, features: { checkin: false, reports: false, auditLog: false, monthlyBackup: false, website: false, websiteEdit: false, billPhotos: false } },
+  GROWTH: { label: "Growth", priceRupeesPerMonth: 299, memberLimit: 200, staffLimit: 3, features: { checkin: true, reports: true, auditLog: false, monthlyBackup: false, website: false, websiteEdit: false, billPhotos: false } },
+  PRO: { label: "Pro", priceRupeesPerMonth: 449, memberLimit: 400, staffLimit: null, features: { checkin: true, reports: true, auditLog: true, monthlyBackup: true, website: true, websiteEdit: false, billPhotos: false } },
+  MAX: { label: "Max", priceRupeesPerMonth: 599, memberLimit: 1000, staffLimit: null, features: { checkin: true, reports: true, auditLog: true, monthlyBackup: true, website: true, websiteEdit: true, billPhotos: true } },
 };
 
 export const FEATURE_LABEL: Record<TierFeature, string> = {
@@ -31,7 +31,8 @@ export const FEATURE_LABEL: Record<TierFeature, string> = {
   reports: "Reports and CSV export",
   auditLog: "Audit log",
   monthlyBackup: "Monthly data backup",
-  website: "Gym website editor",
+  website: "Gym website",
+  websiteEdit: "Website editing",
   billPhotos: "Bill photos",
 };
 
