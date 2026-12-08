@@ -2916,3 +2916,27 @@ a.stat:hover {
   border-radius: var(--radius-md, 16px);
   background: var(--surface);
 }
+
+/* Suggestions under a field in the notice form: many small chips that take little room. */
+.suggest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 2px;
+}
+.suggest__chip {
+  max-width: 100%;
+  padding: 3px 8px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-pill);
+  background: var(--surface-2, var(--surface));
+  color: var(--text-2, var(--text));
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+}
+.suggest__chip:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
