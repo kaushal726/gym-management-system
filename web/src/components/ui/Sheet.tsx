@@ -12,9 +12,11 @@ interface SheetProps {
   children: ReactNode;
   footer?: ReactNode;
   wide?: boolean;
+  /** No title bar: the content brings its own heading, and only a close button floats in the corner. The title is still read out to screen readers. */
+  bare?: boolean;
 }
 
-export function Sheet({ open, title, description, onClose, children, footer, wide }: SheetProps) {
+export function Sheet({ open, title, description, onClose, children, footer, wide, bare }: SheetProps) {
   const titleId = useId();
   const panel = useRef<HTMLDivElement>(null);
   const opener = useRef<Element | null>(null);
@@ -51,15 +53,26 @@ export function Sheet({ open, title, description, onClose, children, footer, wid
   if (!open) return null;
   return createPortal(
     <div className="sheet-backdrop" onMouseDown={(e) => e.target === e.currentTarget && onClose()}>
-      <div ref={panel} className={`sheet${wide ? " sheet--wide" : ""}`} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
+      <div ref={panel} className={`sheet${wide ? " sheet--wide" : ""}${bare ? " sheet--bare" : ""}`} role="dialog" aria-modal="true" aria-labelledby={titleId} tabIndex={-1}>
         <div className="sheet__grip" aria-hidden />
-        <div className="sheet__head">
-          <div>
-            <h2 id={titleId}>{title}</h2>
-            {description && <p>{description}</p>}
+        {bare ? (
+          <>
+            <h2 id={titleId} className="sr-only">
+              {title}
+            </h2>
+            <span className="sheet__close">
+              <IconButton label="Close" icon={<PiXBold />} onClick={onClose} />
+            </span>
+          </>
+        ) : (
+          <div className="sheet__head">
+            <div>
+              <h2 id={titleId}>{title}</h2>
+              {description && <p>{description}</p>}
+            </div>
+            <IconButton label="Close" icon={<PiXBold />} onClick={onClose} />
           </div>
-          <IconButton label="Close" icon={<PiXBold />} onClick={onClose} />
-        </div>
+        )}
         <div className="sheet__body">{children}</div>
         {footer && <div className="sheet__foot">{footer}</div>}
       </div>

@@ -11,6 +11,7 @@ import { platformRoutes } from "./routes/platform.ts";
 import { memberRoutes } from "./routes/admin/members.ts";
 import { billingRoutes } from "./routes/admin/billing.ts";
 import { gymRoutes } from "./routes/admin/gym.ts";
+import { announcementRoutes } from "./routes/announcements.ts";
 import { siteAdminRoutes, sitePublicRoutes, servePhoto } from "./routes/site.ts";
 import { runDueGyms } from "./cron/daily.ts";
 import { runEveningNudges } from "./cron/nudge.ts";
@@ -33,6 +34,7 @@ app.use("*", async (c, next) => {
 });
 
 app.route("/auth", authRoutes);
+app.route("/announcements", announcementRoutes);
 app.route("/public", publicRoutes);
 app.route("/public", sitePublicRoutes);
 app.get("/img/:gymId/:photoId", (c) => servePhoto(c.env.IMAGES, c.req.param("gymId"), c.req.param("photoId")));

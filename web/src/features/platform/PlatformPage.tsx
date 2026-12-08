@@ -16,6 +16,7 @@ import { Badge, EmptyState, ErrorState, ListSkeleton } from "../../components/ui
 import { Sheet } from "../../components/ui/Sheet.tsx";
 import { useToast } from "../../components/ui/Toast.tsx";
 import type { Tone } from "../../lib/states.ts";
+import { AnnouncementSheet } from "../announcements/AnnouncementSheet.tsx";
 import { AnnounceSheet } from "./AnnounceSheet.tsx";
 import { GymCreateForm } from "./GymCreateForm.tsx";
 
@@ -146,6 +147,7 @@ export function PlatformPage() {
         </button>
       )}
 
+      {session?.isPlatformViewer && <AnnouncementSheet />}
       {canEdit && <AnnounceSheet open={announcing} onClose={() => setAnnouncing(false)} />}
 
       <Sheet open={creating} title="Onboard a gym" description="The owner opens it with their own Gmail." onClose={() => setCreating(false)}>

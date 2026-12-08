@@ -1,4 +1,5 @@
 /* The staff app frame: sidebar on desktop; top bar, bottom nav and a "More" sheet on phones. */
+import { AnnouncementSheet } from "../announcements/AnnouncementSheet.tsx";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { PiArrowsClockwiseBold, PiBuildingsBold, PiChartBarBold, PiCheckSquareBold, PiGearSixBold, PiGlobeHemisphereEastBold, PiHouseBold, PiListBold, PiLockSimpleBold, PiPhoneCallBold, PiPlusBold, PiQrCodeBold, PiRepeatBold, PiShieldCheckBold, PiSignOutBold, PiStackBold, PiUserCheckBold, PiUsersThreeBold } from "react-icons/pi";
 import type { GymSettings, PlatformGymDetail, StaffGym } from "../../../../shared/api.ts";
@@ -281,6 +282,7 @@ export function AdminShell({ gymId, children }: { gymId: string; children: React
               back={matchPath("/admin/:gymId/members/:memberId", path) ? { href: `${base}/members`, label: "Members" } : undefined}
               bell={{ href: `${base}/followups`, count: followups.data?.open ?? 0 }}
             />
+            {!viewing && isOwner && <AnnouncementSheet />}
             {!viewing && <PlanAlert access={staff.access} validTill={staff.validTill} role={staff.role} />}
             {children}
             <MadeBy link={{ href: PLANS_PAGE_PATH, label: "View GymDesk plans and pricing" }} />
