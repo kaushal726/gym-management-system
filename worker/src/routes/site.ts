@@ -11,9 +11,8 @@ import { newId, nowIso } from "../lib/ids.ts";
 import { ID_PATTERN, IMAGE_TYPES, readImage, type ImageType } from "../lib/imageBytes.ts";
 import { asBody, bool } from "../lib/validate.ts";
 import { getGymBySlug } from "../db/queries.ts";
-import { tierOf, toPublicGym, type GymRow } from "../db/rows.ts";
+import { toPublicGym, type GymRow } from "../db/rows.ts";
 import { requireFeature } from "../lib/tier.ts";
-import { tierAllows } from "../../../shared/tiers.ts";
 
 /** An uploaded photo never changes under the same id, so browsers and the CDN may keep it for a year. */
 const PHOTO_CACHE = "public, max-age=31536000, immutable";
@@ -68,10 +67,10 @@ async function pageOf(db: D1Database, gym: GymRow, photoIds: string[]): Promise<
   };
 }
 
-/** The public page exists only while the gym's plan includes it and the owner has published it. */
+/** The public page exists once the owner has published it. It stays up if the plan changes; only editing needs the plan. */
 sitePublicRoutes.get("/gyms/:slug/site", async (c) => {
   const gym = await getGymBySlug(c.env.DB, c.req.param("slug"));
-  if (!gym || !gym.site_published_at || !tierAllows(tierOf(gym), "website")) throw notFound();
+  if (!gym || !gym.site_published_at) throw notFound();
   return c.json<GymSitePage>(await pageOf(c.env.DB, gym, await photoIdsOf(c.env.DB, gym.id)));
 });
 

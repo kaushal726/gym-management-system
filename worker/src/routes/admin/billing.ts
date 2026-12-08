@@ -17,7 +17,7 @@ import { ID_PATTERN, IMAGE_TYPES, readImage } from "../../lib/imageBytes.ts";
 import { getMember, getSubscription, paymentRowsOfSubscription, subscriptionsOfMember } from "../../db/queries.ts";
 import type { PlanRow } from "../../db/rows.ts";
 import { notifyUsers, ownerUserIds } from "../../push/notify.ts";
-import { assertRoomForMember } from "../../lib/tier.ts";
+import { assertRoomForMember, requireFeature } from "../../lib/tier.ts";
 
 export const billingRoutes = new Hono<AppEnv>();
 
@@ -379,7 +379,7 @@ async function billKeyOfPayment(db: D1Database, gymId: string, paymentId: string
 }
 
 /** Attaches a bill picture to a payment. One bill per payment; the picture is kept, never replaced. */
-billingRoutes.post("/payments/:paymentId/bill", async (c) => {
+billingRoutes.post("/payments/:paymentId/bill", requireFeature("billPhotos"), async (c) => {
   const { gym } = currentStaff(c);
   const user = currentUser(c);
   const paymentId = c.req.param("paymentId");

@@ -18,7 +18,7 @@ describe("tiers", () => {
   it("every feature is in at least one tier, and the top tier has all of them", () => {
     for (const feature of TIER_FEATURES) {
       expect(TIERS.some((t) => tierAllows(t, feature))).toBe(true);
-      expect(tierAllows("PRO", feature)).toBe(true);
+      expect(tierAllows(TIERS[TIERS.length - 1], feature)).toBe(true);
     }
   });
 

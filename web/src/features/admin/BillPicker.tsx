@@ -6,6 +6,7 @@ import { BILL_LIMITS } from "../../../../shared/bills.ts";
 import { api, announceError, errorMessage } from "../../lib/api.ts";
 import { PhotoTooLargeError, compressImage } from "../../lib/compressImage.ts";
 import { Button } from "../../components/ui/Button.tsx";
+import { useAdmin } from "./AdminShell.tsx";
 
 /** A compressed bill waiting to be saved: the base64 to send, and a small preview to show. */
 export interface PickedBill {
@@ -35,7 +36,9 @@ async function compressBill(file: File): Promise<string> {
   }
 }
 
+/** Shown only when the gym's plan includes bill photos; on other plans the payment forms simply have no bill step. */
 export function BillPicker({ value, onChange, disabled }: { value: PickedBill | null; onChange: (bill: PickedBill | null) => void; disabled?: boolean }) {
+  const { gym } = useAdmin();
   const input = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   useEffect(() => () => (value ? URL.revokeObjectURL(value.previewUrl) : undefined), [value]);
@@ -56,6 +59,7 @@ export function BillPicker({ value, onChange, disabled }: { value: PickedBill | 
     }
   };
 
+  if (!gym.plan.features.billPhotos) return null;
   return (
     <div className="bill-picker">
       <input ref={input} type="file" accept="image/*" capture="environment" hidden onChange={(e) => void pick(e.target.files?.[0])} />

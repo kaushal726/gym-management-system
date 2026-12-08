@@ -30,7 +30,7 @@ describe("sales page", () => {
   });
 
   it("marks exactly the features a tier lacks as not included", () => {
-    const featureText = { checkin: "Check-in", reports: "Reports &amp; CSV", auditLog: "Audit log", monthlyBackup: "Monthly backup", website: "Gym website" } as const;
+    const featureText = { checkin: "Check-in", reports: "Reports &amp; CSV", auditLog: "Audit log", monthlyBackup: "Monthly backup", website: "Gym website", billPhotos: "Bill photos" } as const;
     for (const tier of TIERS) {
       const card = planCard(tier);
       for (const feature of TIER_FEATURES) {

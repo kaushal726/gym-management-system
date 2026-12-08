@@ -154,7 +154,7 @@ export function accessOf(g: Pick<GymRow, "status" | "valid_till" | "timezone">) 
 
 /** The gym's tier. A value the code doesn't know (it can't happen: the column has a CHECK) is treated as the top tier, so a bad row never locks a gym out. */
 export function tierOf(g: Pick<GymRow, "tier">): Tier {
-  return isTier(g.tier) ? g.tier : "PRO";
+  return isTier(g.tier) ? g.tier : "MAX";
 }
 
 /** Check-in runs only when the gym turned it on and its tier includes it. The stored switch stays as the owner left it. */

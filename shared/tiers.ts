@@ -2,11 +2,11 @@
  * the Worker enforces it, the staff app shows it, and the marketing page reads its prices from here.
  * Sign-up, plans, payments, dues, follow-ups and the morning and evening reminders belong to every tier. */
 
-export const TIERS = ["STARTER", "GROWTH", "PRO"] as const;
+export const TIERS = ["STARTER", "GROWTH", "PRO", "MAX"] as const;
 export type Tier = (typeof TIERS)[number];
 
 /** What a tier can switch on or off. The staff and member limits are separate numbers on the tier. */
-export const TIER_FEATURES = ["checkin", "reports", "auditLog", "monthlyBackup", "website"] as const;
+export const TIER_FEATURES = ["checkin", "reports", "auditLog", "monthlyBackup", "website", "billPhotos"] as const;
 export type TierFeature = (typeof TIER_FEATURES)[number];
 
 export interface TierSpec {
@@ -20,9 +20,10 @@ export interface TierSpec {
 }
 
 export const TIER_SPECS: Record<Tier, TierSpec> = {
-  STARTER: { label: "Starter", priceRupeesPerMonth: 199, memberLimit: 50, staffLimit: 0, features: { checkin: false, reports: false, auditLog: false, monthlyBackup: false, website: false } },
-  GROWTH: { label: "Growth", priceRupeesPerMonth: 299, memberLimit: 200, staffLimit: 3, features: { checkin: true, reports: true, auditLog: false, monthlyBackup: false, website: false } },
-  PRO: { label: "Pro", priceRupeesPerMonth: 449, memberLimit: 400, staffLimit: null, features: { checkin: true, reports: true, auditLog: true, monthlyBackup: true, website: true } },
+  STARTER: { label: "Starter", priceRupeesPerMonth: 199, memberLimit: 50, staffLimit: 0, features: { checkin: false, reports: false, auditLog: false, monthlyBackup: false, website: false, billPhotos: false } },
+  GROWTH: { label: "Growth", priceRupeesPerMonth: 299, memberLimit: 200, staffLimit: 3, features: { checkin: true, reports: true, auditLog: false, monthlyBackup: false, website: false, billPhotos: false } },
+  PRO: { label: "Pro", priceRupeesPerMonth: 449, memberLimit: 400, staffLimit: null, features: { checkin: true, reports: true, auditLog: true, monthlyBackup: true, website: false, billPhotos: false } },
+  MAX: { label: "Max", priceRupeesPerMonth: 599, memberLimit: 1000, staffLimit: null, features: { checkin: true, reports: true, auditLog: true, monthlyBackup: true, website: true, billPhotos: true } },
 };
 
 export const FEATURE_LABEL: Record<TierFeature, string> = {
@@ -30,7 +31,8 @@ export const FEATURE_LABEL: Record<TierFeature, string> = {
   reports: "Reports and CSV export",
   auditLog: "Audit log",
   monthlyBackup: "Monthly data backup",
-  website: "Gym website",
+  website: "Gym website editor",
+  billPhotos: "Bill photos",
 };
 
 export function isTier(value: unknown): value is Tier {
@@ -43,7 +45,7 @@ export function tierAllows(tier: Tier, feature: TierFeature): boolean {
 
 /** The cheapest tier that has the feature, for the "available in" line. */
 export function lowestTierWith(feature: TierFeature): Tier {
-  return TIERS.find((t) => tierAllows(t, feature)) ?? "PRO";
+  return TIERS.find((t) => tierAllows(t, feature)) ?? TIERS[TIERS.length - 1];
 }
 
 /** A gym's plan as the staff app needs it: what it may use and how much of it is used. */

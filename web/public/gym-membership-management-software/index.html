@@ -1086,40 +1086,45 @@
       }
 
       .plan--growth {
-        background: var(--ink);
-        border-color: var(--ink);
-        color: #fff;
+        background: #dff3ec;
+        border-color: #8fd1bd;
+        color: var(--ink);
       }
       .plan--growth .plan__ring {
-        border-color: rgba(59, 156, 240, 0.2);
+        border-color: rgba(18, 128, 106, 0.12);
       }
       .plan--growth .plan__icon {
-        background: rgba(59, 156, 240, 0.2);
-        color: var(--panel-accent);
+        background: #fff;
+        color: #0f6f5b;
       }
       .plan--growth .plan__sub,
       .plan--growth .plan__price span {
-        color: var(--on-dark-muted);
+        color: rgba(14, 14, 16, 0.66);
       }
       .plan--growth .plan__year {
-        color: var(--teal);
+        color: #0f6f5b;
       }
       .plan--growth .plan__list {
-        border-top-color: rgba(255, 255, 255, 0.16);
+        border-top-color: rgba(15, 111, 91, 0.22);
       }
       .plan--growth .plan__list .ck {
-        background: var(--panel-accent);
-        color: var(--ink);
+        background: #0f6f5b;
+        color: #fff;
       }
       .plan--growth .plan__list .off {
-        color: #8b8b94;
+        color: #7d9a91;
       }
       .plan--growth .plan__list .off .ck {
-        background: rgba(255, 255, 255, 0.1);
-        color: #8b8b94;
+        background: rgba(15, 111, 91, 0.1);
+        color: #7d9a91;
       }
       .plan--growth .plan__pill {
-        background: var(--accent);
+        background: #0f6f5b;
+        color: #fff;
+      }
+      .plan--growth .btn {
+        background: #0f6f5b;
+        border-color: #0f6f5b;
         color: #fff;
       }
 
@@ -1150,6 +1155,67 @@
       .plan--pro .plan__pill {
         background: #fff;
         color: var(--accent-dark);
+      }
+      .plan__pill--soft {
+        background: var(--surface-2);
+        color: var(--muted);
+      }
+      .plan--max {
+        background: var(--ink);
+        border: 2px solid #c9a24a;
+        color: #fff;
+      }
+      .plan--max .plan__ring {
+        border-color: rgba(201, 162, 74, 0.14);
+      }
+      .plan--max .plan__icon {
+        background: #c9a24a;
+        color: var(--ink);
+      }
+      .plan--max .plan__sub,
+      .plan--max .plan__price span {
+        color: rgba(255, 255, 255, 0.7);
+      }
+      .plan--max .plan__year {
+        color: #e6c36e;
+      }
+      .plan--max .plan__pill {
+        background: #c9a24a;
+        color: var(--ink);
+      }
+      .plan--max .plan__list {
+        border-top-color: rgba(201, 162, 74, 0.35);
+      }
+      .plan--max .plan__list .ck {
+        background: #c9a24a;
+        color: var(--ink);
+      }
+      /* The two things only Max has stand out as their own gold-edged rows. */
+      .plan--max .plan__list .max-only {
+        margin: 2px -8px;
+        padding: 8px;
+        border: 1.5px solid #c9a24a;
+        border-radius: 14px;
+        background: rgba(201, 162, 74, 0.12);
+      }
+      .plan__list .max-only::after {
+        content: "New";
+        margin-left: auto;
+        padding: 2px 9px;
+        border-radius: 999px;
+        background: #c9a24a;
+        color: var(--ink);
+        font-size: 11.5px;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+      }
+      .plan--max .btn {
+        background: #c9a24a;
+        border-color: #c9a24a;
+        color: var(--ink);
+      }
+      .plan--max .btn:hover {
+        background: #e6c36e;
       }
       .plans__note {
         margin-top: 8px;
@@ -1430,15 +1496,30 @@
         .swiper--grid + .dots {
           display: none;
         }
+        /* Wide screens: four equal columns that fill the page, so every row lines up across the plans and they can be compared at a glance. */
+        .plans .wrap {
+          max-width: 1320px;
+        }
         .plans .swiper--grid {
-          gap: 22px;
+          display: grid;
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          gap: 20px;
           align-items: stretch;
+          padding: 28px 0 8px;
         }
         .plan {
-          width: 340px;
+          width: auto;
+          padding: 32px 28px 28px;
         }
-        .plan--growth {
-          transform: translateY(-14px);
+        .plan__price strong {
+          font-size: 64px;
+        }
+        .plan__price span {
+          white-space: nowrap;
+          font-size: 16px;
+        }
+        .plan__list li {
+          white-space: nowrap;
         }
         .step {
           width: 340px;
@@ -1661,12 +1742,12 @@
         </div>
       </section>
 
-      <!-- Scene 5: the gym's own website (Pro) -->
+      <!-- Scene 5: the gym's own website (Max) -->
       <section class="scene scene--tint" aria-labelledby="s5">
         <div class="wrap">
           <div class="scene__copy reveal">
             <h2 id="s5" class="display"><span class="problem">No website for your gym?</span><span class="fix">Publish one. Get a QR.</span></h2>
-            <span class="tag">Pro</span>
+            <span class="tag">Max</span>
           </div>
           <div class="stage stage--pair">
             <figure class="phone phone--a">
@@ -1827,6 +1908,7 @@
           <div class="swiper swiper--grid" data-swiper data-start="1" aria-label="Plans">
             <article class="plan" data-tier="STARTER">
               <span class="plan__ring"></span>
+              <span class="plan__pill plan__pill--soft">For new gyms</span>
               <div class="plan__top">
                 <span class="plan__icon"><svg aria-hidden="true"><use href="#i-dumbbell" /></svg></span>
                 <div>
@@ -1845,6 +1927,7 @@
                 <li class="off"><span class="ck"><svg aria-hidden="true"><use href="#i-minus" /></svg></span>Audit log</li>
                 <li class="off"><span class="ck"><svg aria-hidden="true"><use href="#i-minus" /></svg></span>Monthly backup</li>
                 <li class="off"><span class="ck"><svg aria-hidden="true"><use href="#i-minus" /></svg></span>Gym website</li>
+                <li class="off"><span class="ck"><svg aria-hidden="true"><use href="#i-minus" /></svg></span>Bill photos</li>
               </ul>
               <a class="btn btn--line" data-contact data-plan="Starter" href="#plans" hidden>Get Starter</a>
             </article>
@@ -1870,13 +1953,14 @@
                 <li class="off"><span class="ck"><svg aria-hidden="true"><use href="#i-minus" /></svg></span>Audit log</li>
                 <li class="off"><span class="ck"><svg aria-hidden="true"><use href="#i-minus" /></svg></span>Monthly backup</li>
                 <li class="off"><span class="ck"><svg aria-hidden="true"><use href="#i-minus" /></svg></span>Gym website</li>
+                <li class="off"><span class="ck"><svg aria-hidden="true"><use href="#i-minus" /></svg></span>Bill photos</li>
               </ul>
               <a class="btn btn--accent" data-contact data-plan="Growth" href="#plans" hidden>Get Growth</a>
             </article>
 
             <article class="plan plan--pro" data-tier="PRO">
               <span class="plan__ring"></span>
-              <span class="plan__pill">Everything included</span>
+              <span class="plan__pill">For 200 to 400 members</span>
               <div class="plan__top">
                 <span class="plan__icon"><svg aria-hidden="true"><use href="#i-crown" /></svg></span>
                 <div>
@@ -1894,9 +1978,36 @@
                 <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Reports &amp; CSV</li>
                 <li class="pro-only"><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Audit log</li>
                 <li class="pro-only"><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Monthly backup</li>
-                <li class="pro-only"><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Gym website</li>
+                <li class="off"><span class="ck"><svg aria-hidden="true"><use href="#i-minus" /></svg></span>Gym website</li>
+                <li class="off"><span class="ck"><svg aria-hidden="true"><use href="#i-minus" /></svg></span>Bill photos</li>
               </ul>
               <a class="btn btn--white" data-contact data-plan="Pro" href="#plans" hidden>Get Pro</a>
+            </article>
+
+            <article class="plan plan--max" data-tier="MAX">
+              <span class="plan__ring"></span>
+              <span class="plan__pill">For 400 to 1000 members</span>
+              <div class="plan__top">
+                <span class="plan__icon"><svg aria-hidden="true"><use href="#i-crown" /></svg></span>
+                <div>
+                  <h3 class="plan__name">Max</h3>
+                  <p class="plan__sub">Up to 1000 members</p>
+                </div>
+              </div>
+              <div class="plan__price"><strong>₹599</strong><span>/ month</span></div>
+              <p class="plan__year">₹5,990 a year · 2 months free</p>
+              <ul class="plan__list">
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Unlimited staff</li>
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>QR sign-up and payments</li>
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Follow-ups and reminders</li>
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Check-in</li>
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Reports &amp; CSV</li>
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Audit log</li>
+                <li><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Monthly backup</li>
+                <li class="max-only"><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Gym website</li>
+                <li class="max-only"><span class="ck"><svg aria-hidden="true"><use href="#i-check" /></svg></span>Bill photos</li>
+              </ul>
+              <a class="btn btn--accent" data-contact data-plan="Max" href="#plans" hidden>Get Max</a>
             </article>
           </div>
           <div class="dots" data-dots></div>
