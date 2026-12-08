@@ -11,7 +11,6 @@ import {
   ART_LABEL,
   TEMPLATE_FIELDS,
   TEMPLATE_LABEL,
-  emptyDesign,
   type AnnouncementDesign,
   type AnnouncementInput,
   type AnnouncementReach,
