@@ -11,7 +11,7 @@ import { useApi } from "../../lib/useApi.ts";
 import { Button, ButtonLink } from "../../components/ui/Button.tsx";
 import { MoneyField, Segmented, SelectField, Switch, TextField } from "../../components/ui/Field.tsx";
 import { ReasonField } from "../../components/ui/ReasonField.tsx";
-import { EmptyState, Skeleton } from "../../components/ui/Feedback.tsx";
+import { EmptyState, Notice, Skeleton } from "../../components/ui/Feedback.tsx";
 import { Sheet } from "../../components/ui/Sheet.tsx";
 import { useAdmin } from "./AdminShell.tsx";
 import { BillPicker, uploadBill, type PickedBill } from "./BillPicker.tsx";
@@ -67,6 +67,8 @@ export function ActivateSheet({ open, detail, kind, onClose, onDone }: Props) {
   const total = (pricePaise ?? 0) + (feePaise ?? 0);
   useEffect(() => setAmount(total > 0 ? paiseToInput(total) : ""), [total]);
   const amountPaise = payNow ? rupeesToPaise(amount) : 0;
+  const newDues = Math.max(0, total - (amountPaise ?? 0));
+  const duesAfter = detail.duesTotalPaise + newDues;
   const endDate = plan && startDate ? planEndDate(startDate, { durationMonths: plan.durationMonths, durationDays: plan.durationDays }) : null;
   const backdated = startDate < detail.today;
   const discounted = plan != null && pricePaise != null && pricePaise !== plan.pricePaise;
@@ -92,7 +94,7 @@ export function ActivateSheet({ open, detail, kind, onClose, onDone }: Props) {
     };
     try {
       const saved = await api.post<{ paymentId: string | null }>(`/gyms/${gymId}/members/${detail.member.id}/subscriptions`, body);
-      await uploadBill(gymId, saved.paymentId, bill);
+      if (saved.paymentId) await uploadBill(gymId, saved.paymentId, bill);
       onDone();
     } catch (err) {
       setError({ message: errorMessage(err), field: errorField(err) });
@@ -114,7 +116,7 @@ export function ActivateSheet({ open, detail, kind, onClose, onDone }: Props) {
           <>
             <Button onClick={onClose}>Cancel</Button>
             <Button variant="primary" loading={busy} onClick={() => void submit()}>
-              {payNow && amountPaise ? `Save · collect ${formatRupees(amountPaise)}` : "Save"}
+              {!payNow && total > 0 ? "Save as due" : amountPaise ? `Save · collect ${formatRupees(amountPaise)}` : "Save"}
             </Button>
           </>
         )
@@ -159,7 +161,21 @@ export function ActivateSheet({ open, detail, kind, onClose, onDone }: Props) {
           {firstMembership && <MoneyField label="Joining fee" value={joiningFee} onChange={(e) => setJoiningFee(e.target.value)} error={fieldError("joiningFeePaise")} hint="Only on the first membership. Set 0 to waive." />}
 
           <hr className="divider" />
-          <Switch checked={payNow} onChange={setPayNow} label="Take payment now" hint="Turn off if they will pay later. It shows as dues." />
+          {kind === "MEMBERSHIP" ? (
+            <Segmented
+              label="Payment"
+              value={payNow ? "now" : "later"}
+              options={[{ value: "now", label: "Collect now" }, { value: "later", label: "Not paid yet" }]}
+              onChange={(choice) => setPayNow(choice === "now")}
+            />
+          ) : (
+            <Switch checked={payNow} onChange={setPayNow} label="Take payment now" hint="Turn off if they will pay later. It shows as dues." />
+          )}
+          {!payNow && total > 0 && (
+            <Notice tone="warning">
+              {formatRupees(total)} will appear in Members → Dues immediately. Use Take payment when the member pays.
+            </Notice>
+          )}
           {payNow && (
             <div className="form-grid form-grid--2">
               <MoneyField label="Amount received" value={amount} onChange={(e) => setAmount(e.target.value)} error={fieldError("amountPaise")} hint={amountPaise != null && amountPaise < total ? `${formatRupees(total - amountPaise)} will show as dues` : undefined} />
@@ -173,9 +189,13 @@ export function ActivateSheet({ open, detail, kind, onClose, onDone }: Props) {
               <dd className="tabular">{formatRupees(total)}</dd>
               <dt>Collecting now</dt>
               <dd className="tabular">{formatRupees(payNow ? (amountPaise ?? 0) : 0)}</dd>
-              <dt>Dues after this</dt>
-              <dd className="tabular" style={{ color: total - (payNow ? (amountPaise ?? 0) : 0) > 0 ? "var(--warning)" : undefined }}>
-                {formatRupees(Math.max(0, total - (payNow ? (amountPaise ?? 0) : 0)))}
+              {detail.duesTotalPaise > 0 && <>
+                <dt>Previous dues</dt>
+                <dd className="tabular">{formatRupees(detail.duesTotalPaise)}</dd>
+              </>}
+              <dt>Total dues after saving</dt>
+              <dd className="tabular" style={{ color: duesAfter > 0 ? "var(--warning)" : undefined }}>
+                {formatRupees(duesAfter)}
               </dd>
             </dl>
           </div>

@@ -97,6 +97,34 @@ ok(r.status === 201, "owner invites a manager", r.body);
 r = await manager.get("/api/auth/session");
 ok(r.body.staffOf.some((s) => s.gymId === gymId && s.role === "MANAGER"), "invite is accepted by the existing account", r.body);
 
+// Run independently against local D1 with npm run smoke -- http://localhost:8787 --dues.
+if (process.argv.includes("--dues")) {
+  const added = await manager.post(`${G}/members`, { email: `dues-${RUN}@gymdesk.test`, name: "Pay Later", phone: phone(925) });
+  ok(added.status === 201, "desk adds a new member", added.body);
+  const memberId = added.body.id;
+  const outstanding = async () => {
+    const list = await manager.get(`${G}/members?filter=dues`);
+    ok(list.status === 200, "the desk can open Dues");
+    return list.body.items.find((item) => item.id === memberId);
+  };
+  const unpaid = { planId: monthly, finalPricePaise: 150000, payment: null };
+  const path = `${G}/members/${memberId}`;
+  const first = await manager.post(`${path}/subscriptions`, { ...unpaid, startDate: today, joiningFeePaise: 50000 });
+  ok(first.status === 201 && first.body.paymentId === null, "unpaid joining creates no receipt", first.body);
+  ok((await outstanding())?.duePaise === 200000, "Dues includes the first plan and joining fee");
+  const detail = await manager.get(path);
+  const renewal = await manager.post(`${path}/subscriptions`, { ...unpaid, startDate: detail.body.nextStartDate, joiningFeePaise: 0 });
+  ok(renewal.status === 201 && renewal.body.paymentId === null, "unpaid renewal creates no receipt", renewal.body);
+  ok((await outstanding())?.duePaise === 350000, "a future renewal adds to existing dues immediately");
+  for (const [sub, amountPaise] of [[first, 200000], [renewal, 150000]]) {
+    const paid = await manager.post(`${G}/subscriptions/${sub.body.subscriptionId}/payments`, { amountPaise, mode: "CASH", note: null });
+    ok(paid.status === 201, "the desk can collect payment later", paid.body);
+    if (sub === first) ok((await outstanding())?.duePaise === 150000, "only the renewal remains due");
+  }
+  ok(!(await outstanding()), "settling the balance removes the member from Dues");
+  process.exit(0);
+}
+
 // Self-registration from the QR
 r = await ravi.get(`/api/public/gyms/${slug}`);
 ok(r.status === 200 && r.body.member === null, "member opens the gym QR page");
