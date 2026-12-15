@@ -102,8 +102,8 @@ if (process.argv.includes("--dues")) {
   const added = await manager.post(`${G}/members`, { email: `dues-${RUN}@gymdesk.test`, name: "Pay Later", phone: phone(925) });
   ok(added.status === 201, "desk adds a new member", added.body);
   const memberId = added.body.id;
-  const outstanding = async () => {
-    const list = await manager.get(`${G}/members?filter=dues`);
+  const outstanding = async (query = "") => {
+    const list = await manager.get(`${G}/members?filter=dues&q=${encodeURIComponent(query)}`);
     ok(list.status === 200, "the desk can open Dues");
     return list.body.items.find((item) => item.id === memberId);
   };
@@ -116,12 +116,15 @@ if (process.argv.includes("--dues")) {
   const renewal = await manager.post(`${path}/subscriptions`, { ...unpaid, startDate: detail.body.nextStartDate, joiningFeePaise: 0 });
   ok(renewal.status === 201 && renewal.body.paymentId === null, "unpaid renewal creates no receipt", renewal.body);
   ok((await outstanding())?.duePaise === 350000, "a future renewal adds to existing dues immediately");
-  for (const [sub, amountPaise] of [[first, 200000], [renewal, 150000]]) {
+  const partial = await manager.post(`${G}/subscriptions/${first.body.subscriptionId}/payments`, { amountPaise: 50000, mode: "UPI", note: null });
+  ok(partial.status === 201 && (await outstanding("Pay Later"))?.duePaise === 300000, "a partial payment reduces the balance in Dues search");
+  for (const [sub, amountPaise] of [[first, 150000], [renewal, 150000]]) {
     const paid = await manager.post(`${G}/subscriptions/${sub.body.subscriptionId}/payments`, { amountPaise, mode: "CASH", note: null });
     ok(paid.status === 201, "the desk can collect payment later", paid.body);
     if (sub === first) ok((await outstanding())?.duePaise === 150000, "only the renewal remains due");
   }
   ok(!(await outstanding()), "settling the balance removes the member from Dues");
+  ok(!(await outstanding("Pay Later")), "a settled member also disappears from Dues search");
   process.exit(0);
 }
 

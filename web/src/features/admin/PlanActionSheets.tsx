@@ -41,7 +41,7 @@ function useSubmit() {
   return { busy, error, setError, run };
 }
 
-export function PaymentSheet({ open, gymId, sub, onClose, onDone }: BaseProps) {
+export function PaymentSheet({ open, gymId, sub, onClose, onDone, memberName }: BaseProps & { memberName?: string }) {
   const [amount, setAmount] = useState("");
   const [mode, setMode] = useState<PaymentMode>("CASH");
   const [note, setNote] = useState("");
@@ -68,7 +68,7 @@ export function PaymentSheet({ open, gymId, sub, onClose, onDone }: BaseProps) {
     <Sheet
       open={open}
       title="Take payment"
-      description={`${sub.planName} · ${formatRupees(sub.duePaise)} due`}
+      description={`${memberName ? memberName + " · " : ""}${sub.planName} · ${formatRupees(sub.duePaise)} due`}
       onClose={onClose}
       footer={
         <>

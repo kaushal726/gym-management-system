@@ -1,7 +1,6 @@
 /* Members: four tabs (Active, Expired, Dues, Leads), search by name or mobile, a few small pills inside the open tab (same rules
  * as the dashboard counts), and the list, A to Z with a letter bar to jump through it. Each filter has its own natural order, so
- * there is no sort switch: new requests newest first, plans ending soonest first, everything else by name. Searching looks at
- * every member, not only the open tab, so nobody is missed. */
+ * there is no sort switch: new requests newest first, plans ending soonest first, everything else by name. Search spans all members except in Dues, where it stays limited to outstanding balances. */
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   PiMagnifyingGlassBold,
@@ -35,6 +34,8 @@ import { useAdmin } from "./AdminShell.tsx";
 import { JUMP_GAP_PX, scrollToLetter, topBarBottom } from "./letterJump.ts";
 import { MemberFormSheet } from "./MemberFormSheet.tsx";
 import { MemberListRow } from "./MemberListRow.tsx";
+import { DuesPayment } from "./DuesPayment.tsx";
+import { useToast } from "../../components/ui/Toast.tsx";
 import { MembersTable } from "./MembersTable.tsx";
 
 const SEARCH_DELAY_MS = 250;
@@ -57,6 +58,9 @@ export function MembersPage() {
   const gender: GenderChoice =
     genderParam === "MALE" || genderParam === "FEMALE" ? genderParam : "ALL";
   const addOpen = useQueryParam("add") === "1";
+  const toast = useToast();
+  const [payer, setPayer] = useState<MemberListItem | null>(null);
+  const onPay = filter === "dues" ? setPayer : undefined;
   const [query, setQuery] = useState("");
   const [debounced, setDebounced] = useState("");
   useEffect(() => {
@@ -68,7 +72,7 @@ export function MembersPage() {
     items: MemberListItem[];
     counts: Record<MemberFilter, number>;
   }>(
-    `/gyms/${gymId}/members?filter=${debounced ? "all" : filter}&q=${encodeURIComponent(debounced)}${gender === "ALL" ? "" : `&gender=${gender}`}`,
+    `/gyms/${gymId}/members?filter=${debounced && filter !== "dues" ? "all" : filter}&q=${encodeURIComponent(debounced)}${gender === "ALL" ? "" : `&gender=${gender}`}`,
   );
   // The address keeps the tab, pill and gender, so a refresh or a shared link opens the same list.
   const listUrl = (f: MemberFilter, g: GenderChoice = gender) => {
@@ -161,7 +165,7 @@ export function MembersPage() {
             />
           )}
         </div>
-        {error && !data ? (
+        {error && (!data || filter === "dues") ? (
           <ErrorState message={error.message} onRetry={reload} />
         ) : loading && !data ? (
           <ListSkeleton rows={6} />
@@ -173,7 +177,7 @@ export function MembersPage() {
                 ? "No match"
                 : filter === "current"
                   ? "No members yet"
-                  : `No ${FILTER_LABEL[filter].toLowerCase()} members`
+                  : filter === "dues" ? "No outstanding dues" : `No ${FILTER_LABEL[filter].toLowerCase()} members`
             }
             text={
               debounced
@@ -213,6 +217,7 @@ export function MembersPage() {
                         <MemberListRow
                           key={m.id}
                           member={m}
+                          onPay={onPay}
                           href={`${base}/members/${m.id}`}
                         />
                       ))}
@@ -222,6 +227,7 @@ export function MembersPage() {
                     <MemberListRow
                       key={m.id}
                       member={m}
+                      onPay={onPay}
                       href={`${base}/members/${m.id}`}
                     />
                   ))}
@@ -229,6 +235,7 @@ export function MembersPage() {
             <div className="only-desktop" data-rail={lettered || undefined}>
               <MembersTable
                 items={shown}
+                onPay={onPay}
                 groups={lettered ? groups : undefined}
                 base={base}
               />
@@ -255,6 +262,19 @@ export function MembersPage() {
         <span>Add</span>
       </button>
 
+      {payer && (
+        <DuesPayment
+          key={payer.id}
+          gymId={gymId}
+          member={payer}
+          onClose={() => setPayer(null)}
+          onDone={(message) => {
+            setPayer(null);
+            toast(message);
+            reload();
+          }}
+        />
+      )}
       <MemberFormSheet
         open={addOpen}
         gymId={gymId}

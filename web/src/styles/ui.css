@@ -2466,6 +2466,33 @@ a.stat:hover {
 .mlist > section:last-child > .mrow:last-child {
   border-bottom: 0;
 }
+.dues-row {
+  display: flex;
+  align-items: center;
+  padding-right: var(--space-3);
+  border-bottom: 1px solid var(--border);
+}
+.mlist[data-rail] .dues-row {
+  padding-right: 44px;
+}
+.mlist .dues-row .mrow {
+  flex: 1;
+  min-width: 0;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+  padding-right: var(--space-2);
+  border: 0;
+}
+.dues-row .mrow__due {
+  flex-direction: row;
+  gap: var(--space-1);
+  width: 100%;
+  padding-left: 48px;
+}
+.dues-row .btn {
+  min-height: var(--touch);
+  flex-shrink: 0;
+}
 .mrow__body {
   display: flex;
   flex: 1;

@@ -3,12 +3,13 @@
 import type { MemberListItem } from "../../../../shared/api.ts";
 import { formatRupees } from "../../../../shared/money.ts";
 import { Link } from "../../lib/router.tsx";
+import { Button } from "../../components/ui/Button.tsx";
 import { Avatar } from "../../components/ui/Feedback.tsx";
 import { memberFact } from "./memberFact.ts";
 
-export function MemberListRow({ member, href }: { member: MemberListItem; href: string }) {
+export function MemberListRow({ member, href, onPay }: { member: MemberListItem; onPay?: (member: MemberListItem) => void; href: string }) {
   const fact = memberFact(member);
-  return (
+  const link = (
     <Link href={href} className="mrow">
       <Avatar name={member.name} src={member.pictureUrl} size={40} />
       <span className="mrow__body">
@@ -24,5 +25,14 @@ export function MemberListRow({ member, href }: { member: MemberListItem; href: 
         </span>
       )}
     </Link>
+  );
+  if (!onPay || member.duePaise <= 0) return link;
+  return (
+    <div className="dues-row">
+      {link}
+      <Button size="sm" variant="primary" aria-label={`Take payment for ${member.name}`} onClick={() => onPay(member)}>
+        Take payment
+      </Button>
+    </div>
   );
 }
