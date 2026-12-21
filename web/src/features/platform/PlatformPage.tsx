@@ -9,6 +9,7 @@ import { formatDate } from "../../lib/format.ts";
 import { Link, navigate } from "../../lib/router.tsx";
 import { useApi } from "../../lib/useApi.ts";
 import { useSession } from "../../lib/session.tsx";
+import { ShareLinks } from "../../components/ShareLinks.tsx";
 import { NarrowLayout } from "../../components/layout/NarrowLayout.tsx";
 import { Button } from "../../components/ui/Button.tsx";
 import { SelectField } from "../../components/ui/Field.tsx";
@@ -59,9 +60,12 @@ export function PlatformPage() {
           <p>{canEdit ? "Every gym on GymDesk." : "Every gym on GymDesk. View only."}</p>
         </div>
         {canEdit && (
-          <Button icon={<PiBellRingingBold />} onClick={() => setAnnouncing(true)}>
-            Notify
-          </Button>
+          <div className="page-head__actions">
+            <ShareLinks />
+            <Button icon={<PiBellRingingBold />} onClick={() => setAnnouncing(true)}>
+              Notify
+            </Button>
+          </div>
         )}
       </div>
 

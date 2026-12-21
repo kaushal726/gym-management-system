@@ -5,6 +5,7 @@ import { PiArrowsClockwiseBold, PiBuildingsBold, PiChartBarBold, PiCheckSquareBo
 import type { GymSettings, PlatformGymDetail, StaffGym } from "../../../../shared/api.ts";
 import type { StaffRole } from "../../../../shared/constants.ts";
 import type { TierFeature } from "../../../../shared/tiers.ts";
+import { PLANS_PAGE_PATH } from "../../lib/publicLinks.ts";
 import { syncCheckins } from "../../lib/offlineCheckins.ts";
 import { ROLE_LABEL } from "../../lib/states.ts";
 import { Link, matchPath, navigate, usePath } from "../../lib/router.tsx";
@@ -119,9 +120,6 @@ function ShellSkeleton() {
     </div>
   );
 }
-
-/** The public page that sells GymDesk, with every plan and its price. */
-const PLANS_PAGE_PATH = "/gym-membership-management-software/";
 
 export function AdminShell({ gymId, children }: { gymId: string; children: ReactNode }) {
   const { session, signOut } = useSession();
