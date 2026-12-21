@@ -3,6 +3,7 @@ import type { CSSProperties } from "react";
 import { PiArrowUpRightBold, PiClockBold, PiMapPinBold, PiPhoneBold, PiWhatsappLogoBold } from "react-icons/pi";
 import type { GymSitePage } from "../../../../shared/api.ts";
 import { callLink, whatsappLink } from "../../../../shared/phone.ts";
+import { PLANS_PAGE_PATH } from "../../lib/publicLinks.ts";
 import { initials } from "../../lib/format.ts";
 import { SectionLabel, revealDelay } from "./SiteSections.tsx";
 import { Swiper } from "./Swiper.tsx";
@@ -192,7 +193,7 @@ export function SiteFooter({ page }: { page: GymSitePage }) {
     <footer className="gs-footer">
       <div className="gs-wrap gs-footer__row">
         <span className="gs-footer__name">{page.gym.name}</span>
-        <a className="gs-footer__by" href="/gym-membership-management-software/">
+        <a className="gs-footer__by" href={PLANS_PAGE_PATH}>
           Website by <strong>GymDesk</strong>
         </a>
       </div>

@@ -1,0 +1,28 @@
+.share-links__url {
+  display: flex;
+  align-items: center;
+  min-height: var(--touch);
+  overflow-wrap: anywhere;
+  user-select: all;
+  font-size: var(--text-sm);
+}
+
+.share-links__actions {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.share-links__actions .btn {
+  flex: 1;
+  padding-inline: 0;
+  font-size: var(--text-sm);
+}
+
+@media (max-width: 480px) {
+  .share-links__actions .btn {
+    flex-direction: column;
+    gap: var(--space-1);
+    padding-block: var(--space-2);
+    border-radius: var(--radius);
+  }
+}
