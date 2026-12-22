@@ -3,6 +3,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import { TIERS, TIER_FEATURES, TIER_SPECS, tierAllows } from "../shared/tiers.ts";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "../web/src/lib/publicLinks.ts";
 
 /** The sales page is a static file with its own copy of the plans, so this keeps it in step with shared/tiers.ts. */
 const PAGE_DIR = join(dirname(fileURLToPath(import.meta.url)), "..", "web", "public", "gym-membership-management-software");
@@ -63,6 +64,11 @@ describe("sales page", () => {
   it("is contacted by email only, so no phone number is on the page", () => {
     expect(html).not.toMatch(/wa\.me|tel:/);
     expect(html).not.toMatch(/\b91\d{10}\b/);
+  });
+
+  it("links to the same Instagram as the app", () => {
+    expect(html).toContain(`href="${INSTAGRAM_URL}"`);
+    expect(html).toContain(INSTAGRAM_HANDLE);
   });
 
   it("keeps the header out of the way and puts contact in one floating button", () => {

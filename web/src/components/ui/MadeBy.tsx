@@ -1,4 +1,6 @@
-/* The maker line at the foot of every page: the Axiom Labs mark, and under it who made the app. The company name lives here, so it is changed in one place. */
+/* The maker line at the foot of every page: the Axiom Labs mark, who made the app, and their Instagram. The company name lives here, so it is changed in one place. */
+import { PiInstagramLogoBold } from "react-icons/pi";
+import { INSTAGRAM_HANDLE, INSTAGRAM_URL } from "../../lib/publicLinks.ts";
 import { AxiomMark } from "./AxiomMark.tsx";
 
 const MAKER = "Axiom";
@@ -20,6 +22,10 @@ export function MadeBy({ link }: MadeByProps) {
           {link.label}
         </a>
       )}
+      <a className="made-by__social" href={INSTAGRAM_URL} target="_blank" rel="noopener" aria-label={`Instagram ${INSTAGRAM_HANDLE}`}>
+        <PiInstagramLogoBold aria-hidden />
+        {INSTAGRAM_HANDLE}
+      </a>
     </p>
   );
 }
