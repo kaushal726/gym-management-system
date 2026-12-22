@@ -51,20 +51,25 @@ describe("sales page", () => {
     expect(existsSync(join(PAGE_DIR, "img", "og.jpg"))).toBe(true);
   });
 
-  it("has no dead button: the contact buttons start hidden and a number is needed to show them", () => {
+  it("has no dead button: the contact buttons start hidden and an email address is needed to show them", () => {
     const contactTags = [...html.matchAll(/<a [^>]*data-contact[^>]*>/g)].map((m) => m[0]);
     expect(contactTags.length).toBeGreaterThan(3);
     for (const tag of contactTags) {
       expect(tag.includes("hidden") || tag.includes('href="#plans"'), tag).toBe(true);
     }
-    expect(html).toMatch(/var WHATSAPP_NUMBER = "\d*";/);
+    expect(html).toMatch(/var CONTACT_EMAIL = "[^"]*";/);
   });
 
-  it("keeps the header out of the way and puts chat in one floating button", () => {
+  it("is contacted by email only, so no phone number is on the page", () => {
+    expect(html).not.toMatch(/wa\.me|tel:/);
+    expect(html).not.toMatch(/\b91\d{10}\b/);
+  });
+
+  it("keeps the header out of the way and puts contact in one floating button", () => {
     expect(html).not.toMatch(/position:\s*sticky/);
     expect(html).not.toContain("Talk to us");
     const fab = html.match(/<a class="chatfab"[^>]*>/);
-    expect(fab, "a floating chat button").not.toBeNull();
+    expect(fab, "a floating contact button").not.toBeNull();
     expect(fab![0]).toContain("hidden");
     expect(fab![0]).toContain("aria-label");
   });
