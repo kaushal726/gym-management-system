@@ -315,6 +315,9 @@
   background: var(--poster-bg);
   box-shadow: var(--shadow-card);
 }
+.qr-poster--light {
+  background: var(--poster-bg-light);
+}
 .qr-poster__canvas {
   display: block;
   width: 100%;
@@ -369,6 +372,10 @@
   display: grid;
   gap: var(--space-6);
   padding: var(--space-5);
+}
+.qr-card__side {
+  display: grid;
+  gap: var(--space-5);
 }
 @media (min-width: 768px) {
   .qr-card {

@@ -15,7 +15,7 @@ export function GymQrPage() {
           <p>Put it at the desk and the entrance. New members scan it to sign up{gym.checkinEnabled ? ", members scan it to check in" : ""}.</p>
         </div>
       </div>
-      <QrPosterCard poster={{ gymId: gym.id, gymName: gym.name, joinUrl, lead }} fileName={`${gym.slug}-qr.png`} printHref={`/poster/${gym.slug}`} />
+      <QrPosterCard poster={{ gymId: gym.id, gymName: gym.name, joinUrl, lead }} fileBase={`${gym.slug}-qr`} printHref={`/poster/${gym.slug}`} />
     </div>
   );
 }

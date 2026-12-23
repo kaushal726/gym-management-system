@@ -76,8 +76,9 @@
   --axiom-3: #596374;
   --axiom-4: #111a28;
   --axiom-5: #394455;
-  /* The dark QR poster card: dark in both themes. */
+  /* The QR poster's two looks. The owner picks one; the app's own theme does not change it. */
   --poster-bg: #0e0e10;
+  --poster-bg-light: #f4f4f1;
   --neutral-soft: #efefeb;
 
   --overlay: rgba(14, 14, 16, 0.5);

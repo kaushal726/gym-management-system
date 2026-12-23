@@ -198,7 +198,7 @@ export function WebsitePage() {
         <CollapseCard title="Website QR" summary="Print it or share it, so people can open your website" bodyClassName="ws-qr">
           <QrPosterCard
             poster={{ gymId, gymName: gym.name, joinUrl: siteUrl(gym.slug), lead: "Scan to see our gym", steps: WEBSITE_QR_STEPS }}
-            fileName={`${gym.slug}-website-qr.png`}
+            fileBase={`${gym.slug}-website-qr`}
           />
         </CollapseCard>
       )}

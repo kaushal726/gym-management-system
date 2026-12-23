@@ -1,8 +1,9 @@
 /* The gym's join poster, drawn in the browser on a canvas: the gym's photo and name, a styled QR code on a card,
  * "Scan me" and three steps. The same drawing is shown on the QR page, printed, and downloaded as a PNG, so what
  * the owner sees is what the walls get. Nothing is uploaded; there is deliberately no web address on it. */
-import { brandOf } from "../../../shared/brands.ts";
+import { brandOf, type GymBrand } from "../../../shared/brands.ts";
 import { drawStyledQr } from "./styledQr.ts";
+import type { Theme } from "./theme.ts";
 
 export const POSTER_WIDTH = 1080;
 export const POSTER_HEIGHT = 1560;
@@ -13,8 +14,41 @@ const CARD_SIDE = 760;
 const CARD_TOP = 490;
 const CARD_PAD = 30;
 const INK = "#0e0e10";
-const MUTED = "rgba(255, 255, 255, 0.62)";
-const DEFAULT_ACCENT = "#3b9cf0";
+const WHITE = "#ffffff";
+
+interface PosterLook {
+  base: string;
+  /** Laid over the top of the photo, which then fades into `base`. */
+  photoTint: string;
+  text: string;
+  muted: string;
+  cardShadow: string;
+  accent: (brand: GymBrand | null) => string;
+  onAccent: (brand: GymBrand | null) => string;
+}
+
+/** The poster's two looks. The code itself is dark on white in both: many cameras can't read a light code on a dark card. */
+const LOOKS: Record<Theme, PosterLook> = {
+  dark: {
+    base: INK,
+    photoTint: "rgba(14, 14, 16, 0.55)",
+    text: WHITE,
+    muted: "rgba(255, 255, 255, 0.62)",
+    cardShadow: "rgba(0, 0, 0, 0.5)",
+    accent: (brand) => brand?.panelAccent ?? "#3b9cf0",
+    onAccent: (brand) => brand?.onAccent ?? INK,
+  },
+  light: {
+    base: "#f4f4f1",
+    photoTint: "rgba(244, 244, 241, 0.88)",
+    text: INK,
+    muted: "#66666e",
+    cardShadow: "rgba(14, 14, 16, 0.16)",
+    accent: (brand) => brand?.accentInk ?? "#1479c8",
+    onAccent: (brand) => brand?.onAccent ?? WHITE,
+  },
+};
+export const DEFAULT_POSTER_THEME: Theme = "dark";
 /** The photo on every gym's poster: one of the global gym photos (public/gyms/default). */
 const POSTER_PHOTO = "/gyms/default/gym-dark-tall-1280.webp";
 const FONT = '"Archivo Variable", "Archivo", system-ui, sans-serif';
@@ -32,6 +66,8 @@ export interface QrPosterInput {
   lead: string;
   /** The three steps under the code. Left out, they are the join steps. */
   steps?: readonly string[];
+  /** Light or dark poster. Left out, it is dark. */
+  theme?: Theme;
 }
 
 /** Splits text into at most `maxLines` lines that fit `maxWidth`; the last line gets an ellipsis if cut. */
@@ -66,8 +102,8 @@ function loadImage(src: string): Promise<HTMLImageElement | null> {
   });
 }
 
-/** Fills the top band with the gym's photo (cropped to fit), fading into the poster's dark base. */
-function drawPhoto(ctx: CanvasRenderingContext2D, img: HTMLImageElement) {
+/** Fills the top band with the gym's photo (cropped to fit), fading into the poster's base. */
+function drawPhoto(ctx: CanvasRenderingContext2D, img: HTMLImageElement, look: PosterLook) {
   const scale = Math.max(POSTER_WIDTH / img.width, HERO_HEIGHT / img.height);
   const w = img.width * scale;
   const h = img.height * scale;
@@ -78,8 +114,8 @@ function drawPhoto(ctx: CanvasRenderingContext2D, img: HTMLImageElement) {
   ctx.drawImage(img, (POSTER_WIDTH - w) / 2, 0, w, h);
   ctx.restore();
   const fade = ctx.createLinearGradient(0, 0, 0, HERO_HEIGHT);
-  fade.addColorStop(0, "rgba(14, 14, 16, 0.55)");
-  fade.addColorStop(1, INK);
+  fade.addColorStop(0, look.photoTint);
+  fade.addColorStop(1, look.base);
   ctx.fillStyle = fade;
   ctx.fillRect(0, 0, POSTER_WIDTH, HERO_HEIGHT);
 }
@@ -103,7 +139,9 @@ function setSpacing(ctx: CanvasRenderingContext2D, px: number) {
 /** Draws the poster onto `canvas`, resizing it to POSTER_WIDTH x POSTER_HEIGHT. */
 export async function drawQrPoster(canvas: HTMLCanvasElement, input: QrPosterInput): Promise<void> {
   const brand = brandOf(input.gymId);
-  const accent = brand?.panelAccent ?? DEFAULT_ACCENT;
+  const look = LOOKS[input.theme ?? DEFAULT_POSTER_THEME];
+  const accent = look.accent(brand);
+  const onAccent = look.onAccent(brand);
   await Promise.all([document.fonts?.load(`900 100px ${FONT}`), document.fonts?.load(`600 30px ${FONT}`)]);
   const photo = await loadImage(POSTER_PHOTO);
 
@@ -112,9 +150,9 @@ export async function drawQrPoster(canvas: HTMLCanvasElement, input: QrPosterInp
   const ctx = canvas.getContext("2d");
   if (!ctx) throw new Error("Couldn't make the image on this device.");
 
-  ctx.fillStyle = INK;
+  ctx.fillStyle = look.base;
   ctx.fillRect(0, 0, POSTER_WIDTH, POSTER_HEIGHT);
-  if (photo) drawPhoto(ctx, photo);
+  if (photo) drawPhoto(ctx, photo, look);
   else drawRing(ctx, accent);
 
   ctx.textAlign = "left";
@@ -125,7 +163,7 @@ export async function drawQrPoster(canvas: HTMLCanvasElement, input: QrPosterInp
   ctx.fillText(input.lead.toUpperCase(), PAD, 128);
   setSpacing(ctx, 0);
 
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = look.text;
   const name = input.gymName.toUpperCase();
   const nameWidth = POSTER_WIDTH - PAD * 2;
   // The biggest size at which the whole name fits on two lines; a very long name is cut with "…" at the smallest.
@@ -146,10 +184,10 @@ export async function drawQrPoster(canvas: HTMLCanvasElement, input: QrPosterInp
 
   const cardX = (POSTER_WIDTH - CARD_SIDE) / 2;
   ctx.save();
-  ctx.shadowColor = "rgba(0, 0, 0, 0.5)";
+  ctx.shadowColor = look.cardShadow;
   ctx.shadowBlur = 60;
   ctx.shadowOffsetY = 24;
-  ctx.fillStyle = "#ffffff";
+  ctx.fillStyle = WHITE;
   ctx.beginPath();
   ctx.roundRect(cardX, CARD_TOP, CARD_SIDE, CARD_SIDE, 64);
   ctx.fill();
@@ -160,7 +198,7 @@ export async function drawQrPoster(canvas: HTMLCanvasElement, input: QrPosterInp
     y: CARD_TOP + CARD_PAD,
     size: CARD_SIDE - CARD_PAD * 2,
     ink: INK,
-    paper: "#ffffff",
+    paper: WHITE,
   });
 
   const pillW = 260;
@@ -170,7 +208,7 @@ export async function drawQrPoster(canvas: HTMLCanvasElement, input: QrPosterInp
   ctx.beginPath();
   ctx.roundRect((POSTER_WIDTH - pillW) / 2, pillY, pillW, pillH, pillH / 2);
   ctx.fill();
-  ctx.fillStyle = brand?.onAccent ?? INK;
+  ctx.fillStyle = onAccent;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.font = `900 34px ${FONT}`;
@@ -187,17 +225,17 @@ export async function drawQrPoster(canvas: HTMLCanvasElement, input: QrPosterInp
     ctx.beginPath();
     ctx.arc(cx, stepsTop + 30, 30, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = brand?.onAccent ?? INK;
+    ctx.fillStyle = onAccent;
     ctx.textBaseline = "middle";
     ctx.font = `900 32px ${FONT}`;
     ctx.fillText(String(i + 1), cx, stepsTop + 32);
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = look.text;
     ctx.textBaseline = "alphabetic";
     ctx.font = `700 27px ${FONT}`;
     wrapLines(ctx, label, colW - 24, 1).forEach((l) => ctx.fillText(l, cx, stepsTop + 98));
   });
 
-  ctx.fillStyle = MUTED;
+  ctx.fillStyle = look.muted;
   ctx.textBaseline = "alphabetic";
   ctx.font = `600 26px ${FONT}`;
   setSpacing(ctx, 3);
